@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { RadialNav } from './RadialNav';
+import { LettraKineticPlayground } from './LettraKineticPlayground';
+import { InteractiveTiltCard } from './InteractiveTiltCard';
 import {
   motion,
   useScroll,
@@ -655,9 +657,9 @@ export const LandingHeroV2: React.FC<LandingHeroProps> = ({
         </header>
 
         {/* ════════════════════════════════════════════════════════════════
-            HERO SECTION — Cinematic Video Backdrop + Blur-Rise Entrance
+            HERO SECTION — Lettra-Inspired 3D Kinetic Typography & Specimen Studio
         ════════════════════════════════════════════════════════════════ */}
-        <section id="lhv2-hero" className="relative min-h-[92vh] flex flex-col justify-between pt-10 sm:pt-16 pb-12 overflow-hidden">
+        <section id="lhv2-hero" className="relative min-h-[95vh] flex flex-col justify-between pt-8 sm:pt-12 pb-12 overflow-hidden">
           {/* MotionSites Video Foundation (Circuit Glow loop) */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden>
             <video
@@ -665,54 +667,106 @@ export const LandingHeroV2: React.FC<LandingHeroProps> = ({
               muted
               loop
               playsInline
-              className="w-full h-full object-cover opacity-30 filter contrast-125"
+              className="w-full h-full object-cover opacity-25 filter contrast-125"
             >
               <source src={MOTIONSITES_VIDEO_URL} type="video/mp4" />
             </video>
             {/* Edge-blend scrim: guarantees 100% text contrast and seamless bottom transition */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#08080a]/90 via-[#08080a]/50 to-[#08080a]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#08080a]/90 via-[#08080a]/60 to-[#08080a]" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#08080a_85%)]" />
           </div>
 
-          {/* Main content grid */}
-          <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center max-w-7xl mx-auto w-full px-6 sm:px-12 py-8">
+          {/* Lettra Floating Sticker Badges Cluster */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-12 pt-2 pb-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-black text-[10px] font-mono font-bold tracking-wider uppercase shadow-xl hover:scale-105 transition-transform cursor-pointer"
+                style={{ transform: 'rotate(-2deg)' }}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-cyan-500 fill-cyan-500" />
+                <span>LETTRA 3D KINETIC TYPE ENGINE</span>
+              </motion.div>
 
-            {/* LEFT: Editorial Typography */}
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass border border-cyan-400/30 text-cyan-300 text-[10px] font-mono tracking-wider uppercase shadow-lg hover:scale-105 transition-transform"
+                style={{ transform: 'rotate(1.5deg)' }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                <span>0ms Local Latency</span>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass border border-emerald-400/30 text-emerald-300 text-[10px] font-mono tracking-wider uppercase shadow-lg hover:scale-105 transition-transform"
+                style={{ transform: 'rotate(-1deg)' }}
+              >
+                <TrendingUp className="w-3 h-3 text-emerald-400" />
+                <span>(1.01)³⁶⁵ = 37.78× Law</span>
+              </motion.div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/40 hidden lg:inline">
+                INTERACTIVE TYPE SPECIMEN
+              </span>
+              <span className="px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-[9px] font-mono text-white/60">
+                DRAG & SCRUB TO DISTORT
+              </span>
+            </div>
+          </div>
+
+          {/* MAIN KINETIC CENTERPIECE (Lettra-Inspired Playground) */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-12 mb-8">
+            <LettraKineticPlayground
+              initialText="CHRONO MATRIX"
+              showControls={true}
+            />
+          </div>
+
+          {/* SECONDARY ROW: Editorial Manifesto + Interactive Ritual Matrix */}
+          <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-14 items-center max-w-7xl mx-auto w-full px-6 sm:px-12 py-4">
+
+            {/* LEFT: Editorial Rigor & CTAs */}
             <div className="space-y-6">
-              {/* Protocol chip */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass border border-white/12 text-[10px] font-mono tracking-[0.25em] opacity-80 uppercase">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                <span>THE MONOCHROME HABIT ARCHITECTURE</span>
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-glass border border-white/10 text-[10px] font-mono tracking-[0.25em] opacity-80 uppercase">
+                  <Flame className="w-3 h-3 text-amber-400" />
+                  <span>THE AIR-GAPPED DISCIPLINE APPARATUS</span>
+                </div>
+                
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.08]">
+                  <BlurReveal text="Mathematical rigor." delay={0.1} splitBy="word" />{' '}
+                  <span className="font-serif-app italic font-normal text-white/70 block sm:inline">
+                    <BlurReveal text="Zero distractions." delay={0.25} splitBy="word" />
+                  </span>
+                </h2>
               </div>
 
-              {/* Display Headline */}
-              <div className="space-y-1">
-                <h1 className="leading-[0.94] tracking-[-0.04em] text-white">
-                  <span className="block font-bold text-[8vw] sm:text-[6vw] md:text-[4.5vw] lg:text-[3.8rem] xl:text-[4.4rem] tracking-[-0.04em] whitespace-nowrap">
-                    <BlurReveal
-                      text="MATHEMATICAL"
-                      delay={0.1}
-                    />
-                  </span>
-                  <span className="block font-serif-app italic font-normal text-[7.5vw] sm:text-[5.5vw] md:text-[4vw] lg:text-[3.5rem] xl:text-[4.0rem] opacity-75 tracking-[-0.03em] mt-1 text-[#f4f4f5] whitespace-nowrap">
-                    <BlurReveal text="DISCIPLINE." delay={0.25} />
-                  </span>
-                </h1>
-              </div>
-
-              {/* Editorial Subline */}
-              <p className="text-sm sm:text-base font-serif-app italic opacity-70 max-w-md leading-relaxed text-[#d4d4d8]">
-                An air-gapped apparatus for atomic habit compounding. Built on mathematical rigor: (1.01)³⁶⁵ = 37.78×. Zero gamified distractions, zero cloud latency.
+              <p className="text-sm sm:text-base font-serif-app italic opacity-70 max-w-lg leading-relaxed text-[#d4d4d8]">
+                An uncompromising ritual operating system for compounding exponential momentum. Built on mathematical truth: (1.01)³⁶⁵ = 37.78×. Zero ads, zero paywalls, zero cloud latency.
               </p>
 
-              {/* Telemetry pill */}
-              <div className="flex items-center gap-3 pt-1 text-xs font-mono opacity-50">
-                <div className="w-2 h-2 rounded-full bg-emerald-400 beacon-pulse" />
-                <span className="tracking-widest uppercase">SYSTEM OPERATIONAL · 0ms OFFLINE LATENCY</span>
+              {/* Live Status Telemetry */}
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono opacity-60">
+                <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 beacon-pulse" />
+                  <span>SYSTEM OPERATIONAL</span>
+                </div>
+                <span>·</span>
+                <span>AIR-GAPPED PWA</span>
+                <span>·</span>
+                <span className="text-cyan-300">WEB AUDIO HAPTICS</span>
               </div>
 
-              {/* CTA Triggers */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-3">
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2">
                 <button
                   onClick={onGetStarted}
                   className="group w-full sm:w-auto px-8 py-4 rounded-full btn-solid-invert font-semibold text-sm tracking-wide flex items-center justify-center gap-3 btn-press btn-shimmer cursor-pointer shadow-2xl"
@@ -722,17 +776,21 @@ export const LandingHeroV2: React.FC<LandingHeroProps> = ({
                 </button>
                 <button
                   onClick={onExploreOffline}
-                  className="text-xs font-mono opacity-50 hover:opacity-100 transition-opacity flex items-center gap-2 cursor-pointer underline underline-offset-4 decoration-white/20"
+                  className="text-xs font-mono opacity-60 hover:opacity-100 transition-opacity flex items-center gap-2 cursor-pointer underline underline-offset-4 decoration-white/20"
                 >
                   <HardDrive className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Explore Offline Guest Mode</span>
+                  <span>Launch Offline Guest Mode</span>
                 </button>
               </div>
             </div>
 
-            {/* RIGHT: Interactive Specimen Ritual Matrix */}
+            {/* RIGHT: Interactive Ritual Matrix in 3D Tilt Card */}
             <div className="relative">
-              <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/15 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)]">
+              <InteractiveTiltCard
+                glowColor="rgba(34, 211, 238, 0.16)"
+                maxTilt={6}
+                className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/15 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)]"
+              >
                 {/* Window Chrome */}
                 <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/10 text-xs font-mono">
                   <div className="flex items-center gap-2">
@@ -796,7 +854,7 @@ export const LandingHeroV2: React.FC<LandingHeroProps> = ({
                   </span>
                   <span className="opacity-40 text-[10px]">100% Client-Side Storage</span>
                 </div>
-              </div>
+              </InteractiveTiltCard>
             </div>
           </div>
 

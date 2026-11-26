@@ -119,3 +119,9 @@ export const playSceneWhoosh = (): void => {
     osc.stop(ctx.currentTime + 0.4);
   } catch {}
 };
+
+// Ergonomic aliases for micro-interactions
+export const playClickHaptic = playTactileClick;
+export const playWhooshHaptic = playSceneWhoosh;
+export const playHarmonicChime = playCompletionChime;
+
