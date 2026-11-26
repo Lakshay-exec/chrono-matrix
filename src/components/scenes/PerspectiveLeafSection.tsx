@@ -1,175 +1,212 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Plus } from 'lucide-react';
+import * as THREE from 'three';
+import { WebGPURenderer } from 'three/webgpu';
+import { createText, wipe } from 'lettra/three';
+import { getLettraFont, loadTex } from '../../services/lettraLoader';
 
 interface PerspectiveLeafSectionProps {
   onOpenDrawer: () => void;
 }
 
 export const PerspectiveLeafSection: React.FC<PerspectiveLeafSectionProps> = ({ onOpenDrawer }) => {
-  const [tilt, setTilt] = useState({ x: 8, y: -10, z: -4 });
-  const [time, setTime] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, isDown: false });
 
   useEffect(() => {
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      setTime((now - start) / 1000);
-      raf = requestAnimationFrame(tick);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let isDisposed = false;
+    let rafId = 0;
+    let renderer: WebGPURenderer | null = null;
+    let textMesh1: any = null;
+    let textMesh2: any = null;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0e8bf7); // Vibrant cobalt sky
+
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 0, 7.2);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.8);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5ea, 2.0);
+    dirLight.position.set(6, 6, 6);
+    scene.add(dirLight);
+
+    const leafGroup = new THREE.Group();
+    scene.add(leafGroup);
+
+    const init = async () => {
+      try {
+        renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true });
+        await renderer.init();
+      } catch {
+        renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL: true });
+        await renderer.init();
+      }
+
+      if (isDisposed || !renderer) return;
+
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      // 1. Add Curved 3D Leaf Mesh
+      try {
+        const leafTex = await loadTex('/lettra-assets/textures/hero/falling-leaf.webp');
+        const leafGeo = new THREE.PlaneGeometry(4.8, 4.8, 24, 24);
+        
+        // Curve leaf subtly in 3D along spine and edges
+        const pos = leafGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const zCurvature = -Math.sin((x / 2.4) * Math.PI * 0.5) * 0.45 + (y * y * 0.04);
+          pos.setZ(i, zCurvature);
+        }
+        leafGeo.computeVertexNormals();
+
+        const leafMat = new THREE.MeshStandardMaterial({
+          map: leafTex,
+          transparent: true,
+          side: THREE.DoubleSide,
+          roughness: 0.4,
+          metalness: 0.1,
+        });
+
+        const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+        leafMesh.position.set(0, 0, 0);
+        leafGroup.add(leafMesh);
+      } catch (e) {
+        console.warn('Leaf texture error:', e);
+      }
+
+      // 2. Add Lettra MSDF 3D Typography Onto The Leaf
+      try {
+        const { font, map } = await getLettraFont('display500');
+
+        // Headline
+        textMesh1 = createText({
+          font,
+          map,
+          text: 'From every angle',
+          layout: { align: 'center', maxWidth: 800 },
+          geometry: { anchor: 'ink-center', scale: 0.0036 },
+          material: {
+            fill: '#ffffff',
+            effect: wipe({ band: 0.25 }),
+          },
+        });
+        textMesh1.mesh.position.set(0, 0.45, 0.15);
+        leafGroup.add(textMesh1.mesh);
+        await textMesh1.warmup(renderer, camera, scene);
+        textMesh1.uniforms.wipeIn.value = 1.0;
+
+        // Subtitle
+        const { font: subFont, map: subMap } = await getLettraFont('italic400');
+        textMesh2 = createText({
+          font: subFont,
+          map: subMap,
+          text: 'Turn it in space. See how the letters hold.',
+          layout: { align: 'center', maxWidth: 750 },
+          geometry: { anchor: 'ink-center', scale: 0.0022 },
+          material: {
+            fill: '#ffe5b4',
+            effect: wipe({ band: 0.25 }),
+          },
+        });
+        textMesh2.mesh.position.set(0, -0.4, 0.18);
+        leafGroup.add(textMesh2.mesh);
+        await textMesh2.warmup(renderer, camera, scene);
+        textMesh2.uniforms.wipeIn.value = 1.0;
+      } catch (e) {
+        console.warn('Lettra perspective text error:', e);
+      }
+
+      // 3. Render Loop
+      const clock = new THREE.Clock();
+      const animate = () => {
+        if (isDisposed || !renderer) return;
+        const elapsed = clock.getElapsedTime();
+
+        // Target rotation from mouse
+        mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.06;
+        mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.06;
+
+        // Natural organic leaf drift + interactive mouse tilt
+        leafGroup.rotation.x = -mouseRef.current.y * 0.8 + Math.sin(elapsed * 0.8) * 0.08 + 0.1;
+        leafGroup.rotation.y = mouseRef.current.x * 0.95 + Math.cos(elapsed * 0.6) * 0.12 - 0.2;
+        leafGroup.rotation.z = mouseRef.current.x * -0.25 + Math.sin(elapsed * 0.4) * 0.05;
+
+        leafGroup.position.y = Math.sin(elapsed * 1.1) * 0.15;
+
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(animate);
+      };
+      animate();
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+
+    init();
+
+    const handleResize = () => {
+      if (!renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+    window.addEventListener('resize', handleResize);
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+      mouseRef.current.targetX = nx;
+      mouseRef.current.targetY = ny;
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+      isDisposed = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      if (textMesh1) textMesh1.dispose();
+      if (textMesh2) textMesh2.dispose();
+      if (renderer) renderer.dispose();
+    };
   }, []);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-    const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-    setTilt({
-      x: ny * -20 + 6,
-      y: nx * 24 - 8,
-      z: nx * 6 - 3,
-    });
-  };
-
-  const ambientX = Math.sin(time * 0.9) * 8 + tilt.x;
-  const ambientY = Math.cos(time * 0.7) * 10 + tilt.y;
-  const ambientZ = Math.sin(time * 0.5) * 4 + tilt.z;
 
   return (
     <section
       id="perspective"
-      onMouseMove={handleMouseMove}
-      className="relative w-full h-[145vh] overflow-hidden select-none"
-      style={{
-        background: 'linear-gradient(180deg, #0077ea 0%, #0d96f7 58%, #85ccff 88%, #d7f0ff 100%)',
-      }}
+      ref={containerRef}
+      className="relative w-full h-screen overflow-hidden select-none bg-gradient-to-b from-[#0077ea] via-[#0d96f7] to-[#85ccff]"
     >
-      {/* Cloud streaks & atmospheric drifting leaves behind big hero leaf */}
-      <div className="sticky top-0 w-full h-[100svh] flex items-center justify-center overflow-hidden" style={{ perspective: '1100px' }}>
-        {/* Painterly white cumulus bottoms */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-44 pointer-events-none opacity-85"
-          style={{
-            background:
-              'radial-gradient(circle at 12% 100%, #fff 0%, #fff 18%, transparent 19%), radial-gradient(circle at 38% 110%, #fff 0%, #fff 24%, transparent 25%), radial-gradient(circle at 72% 105%, #fff 0%, #fff 22%, transparent 23%), radial-gradient(circle at 92% 95%, #fff 0%, #fff 16%, transparent 17%)',
-          }}
-        />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing" />
 
-        {/* Diagonal cirrus streaks */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-25"
-          style={{
-            background:
-              'repeating-linear-gradient(-42deg, transparent 0 44px, rgba(255,255,255,0.45) 44px 52px, transparent 52px 140px)',
-          }}
-        />
-
-        {/* ─── GIANT 3D TUMBLING AUTUMN LEAF WITH WORDS BAKED IN UV SPACE ─── */}
-        <div
-          className="relative flex items-center justify-center transition-transform duration-150 ease-out"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: `rotateX(${ambientX}deg) rotateY(${ambientY}deg) rotateZ(${ambientZ}deg)`,
-          }}
+      {/* Floating Read More Pill */}
+      <div className="absolute bottom-10 left-10 z-20 pointer-events-auto">
+        <button
+          onClick={onOpenDrawer}
+          className="group flex items-center gap-3 px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-md text-white border border-white/30 shadow-lg transition-all duration-300 hover:scale-105 active:scale-95"
         >
-          {/* SVG Painted Autumn Leaf with midrib veins & serrated warm orange-red gradient */}
-          <div className="relative w-[min(86vw,580px)] aspect-[1/1.12] drop-shadow-[0_32px_48px_rgba(12,48,108,0.42)]">
-            <svg viewBox="0 0 500 560" className="w-full h-full overflow-visible">
-              <defs>
-                <linearGradient id="leafBodyGrad" x1="15%" y1="5%" x2="88%" y2="92%">
-                  <stop offset="0%" stopColor="#8d150b" />
-                  <stop offset="28%" stopColor="#d9380d" />
-                  <stop offset="65%" stopColor="#f77f00" />
-                  <stop offset="100%" stopColor="#fcbf49" />
-                </linearGradient>
-                <radialGradient id="leafSpecGrad" cx="40%" cy="38%" r="55%">
-                  <stop offset="0%" stopColor="rgba(255, 225, 160, 0.35)" />
-                  <stop offset="100%" stopColor="transparent" />
-                </radialGradient>
-              </defs>
+          <span className="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center group-hover:rotate-90 transition-transform duration-300">
+            <Plus className="w-3.5 h-3.5 text-white" />
+          </span>
+          <span className="text-[13px] font-medium tracking-wide">Read more</span>
+        </button>
+      </div>
 
-              {/* Stem from top */}
-              <path
-                d="M272 -40 C268 18, 258 45, 252 68"
-                stroke="#6b1a0c"
-                strokeWidth="9"
-                strokeLinecap="round"
-                fill="none"
-              />
-
-              {/* Leaf Silhouette */}
-              <path
-                d="M252 56
-                   C290 66, 365 88, 412 135
-                   L396 146 L432 174 L414 185
-                   C446 218, 474 268, 476 318
-                   L454 328 L468 358 L446 364
-                   C442 406, 418 454, 378 492
-                   C338 525, 290 526, 250 510
-                   C195 498, 128 458, 92 400
-                   L108 386 L74 358 L92 344
-                   C66 296, 58 242, 74 192
-                   L98 185 L88 152 L118 148
-                   C142 104, 198 70, 252 56 Z"
-                fill="url(#leafBodyGrad)"
-              />
-              <path
-                d="M252 56 C290 66, 365 88, 412 135 C446 218, 474 268, 476 318 C442 406, 418 454, 378 492 C338 525, 290 526, 250 510 C195 498, 128 458, 92 400 C66 296, 58 242, 74 192 C142 104, 198 70, 252 56 Z"
-                fill="url(#leafSpecGrad)"
-              />
-
-              {/* Dark organic leaf veins */}
-              <g stroke="rgba(96, 18, 8, 0.45)" strokeWidth="2.4" fill="none" strokeLinecap="round">
-                <path d="M252 56 Q278 270 374 494" strokeWidth="3.8" />
-                <path d="M262 140 Q335 150 400 142" />
-                <path d="M270 220 Q365 225 444 218" />
-                <path d="M292 315 Q395 318 468 326" />
-                <path d="M264 175 Q175 182 108 162" />
-                <path d="M274 268 Q170 284 82 260" />
-                <path d="M295 366 Q185 388 94 374" />
-              </g>
-            </svg>
-
-            {/* "From every / angle" mapped directly onto leaf surface (catches light & turns in 3D!) */}
-            <div
-              className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center"
-              style={{
-                transform: 'translateZ(6px) rotate(-4deg)',
-              }}
-            >
-              <div
-                className="font-serif-lettra font-medium text-[#fff4ea] leading-[0.96] tracking-[-0.03em] drop-shadow-[0_2px_10px_rgba(110,16,8,0.45)]"
-                style={{ fontSize: 'clamp(36px, 5.2vw, 66px)' }}
-              >
-                From every
-                <br />
-                angle
-              </div>
-            </div>
-
-            {/* + Read More trigger pill sitting right beside the words (matches step_28_shot_2.png) */}
-            <div
-              data-pill-theme="light"
-              className="absolute top-[52%] -right-4 sm:-right-12 -translate-y-1/2 z-30 flex items-center lettra-pill-group"
-            >
-              <button
-                type="button"
-                onClick={onOpenDrawer}
-                aria-label="Expand Words on a leaf explanation"
-                className="lettra-pill w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 text-white" />
-              </button>
-              <span className="lettra-pill-bridge w-2 h-3 -mx-1 pointer-events-none" aria-hidden />
-              <button
-                type="button"
-                onClick={onOpenDrawer}
-                className="lettra-pill h-8 px-4 rounded-full font-serif-lettra font-medium text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap"
-              >
-                Read More
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* Subtle Bottom Instruction */}
+      <div className="absolute bottom-10 right-10 z-20 pointer-events-none text-white/70 text-[12px] font-mono tracking-wider uppercase">
+        Move pointer to inspect perspective
       </div>
     </section>
   );
