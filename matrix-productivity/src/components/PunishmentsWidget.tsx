@@ -18,13 +18,13 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
   return (
     <div className="w-full space-y-4 page-enter">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl liquid-glass border border-white/10">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-current">
-            Accountability Tribunal
+          <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-white">
+            Discipline Tribunal
           </h2>
-          <p className="text-[11px] font-mono opacity-50 mt-0.5">
-            Automatic disciplinary sanctions triggered upon 2-day ritual breaches
+          <p className="text-[11px] font-mono opacity-50 mt-0.5 text-white">
+            Automated disciplinary sanctions triggered upon 48-hour ritual breaches
           </p>
         </div>
 
@@ -32,10 +32,10 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
         {onOpenResetModal && (
           <button
             onClick={onOpenResetModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-current/[0.04] hover:bg-current/[0.08] border border-current/[0.1] text-xs font-mono opacity-75 hover:opacity-100 transition-all cursor-pointer self-start sm:self-auto"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono opacity-80 hover:opacity-100 transition-all cursor-pointer self-start sm:self-auto text-white"
             title="Returned after a break? Reset strikes and start fresh today"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
             <span>Fresh Start / Reset</span>
           </button>
         )}
@@ -45,14 +45,14 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono uppercase tracking-wider opacity-60">Active Strikes</span>
+            <span className="text-xs font-mono uppercase tracking-wider opacity-60 text-white">Active Strikes</span>
             {pending.length > 0 ? (
-              <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-[10px] font-mono font-bold text-rose-400 border border-rose-500/25">
+              <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-[10px] font-mono font-bold text-rose-300 border border-rose-500/30">
                 {pending.length} Ritual{pending.length > 1 ? 's' : ''} Frozen
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-[10px] font-mono font-bold text-emerald-400 border border-emerald-500/25">
-                All Clear
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30">
+                All Systems Clear
               </span>
             )}
           </div>
@@ -68,51 +68,53 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
         </div>
 
         {pending.length === 0 ? (
-          <div className="glass-card rounded-2xl p-6 sm:p-8 text-center border border-current/[0.08] space-y-2">
-            <ShieldCheck className="w-8 h-8 text-emerald-400 mx-auto opacity-80" />
-            <h4 className="font-serif-app font-semibold text-base text-current">Sovereign Discipline Intact</h4>
-            <p className="font-serif-app italic text-xs opacity-50 max-w-sm mx-auto">
-              No 2-day breaches detected. Keep maintaining consistency every day to prevent your rituals from being locked.
+          <div className="liquid-glass rounded-3xl p-8 sm:p-12 text-center border border-white/12 space-y-3 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-6 h-6 text-emerald-400" />
+            </div>
+            <h4 className="font-serif-app font-semibold text-lg text-white">Sovereign Discipline Intact</h4>
+            <p className="font-serif-app italic text-xs sm:text-sm opacity-60 max-w-md mx-auto text-[#d4d4d8]">
+              No 48-hour breaches recorded. Keep maintaining consistency every single day to prevent your ritual matrix from freezing.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {pending.map((p) => (
               <div
                 key={p.id}
-                className="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-l-2 border-l-rose-500 border-current/[0.08] relative"
+                className="liquid-glass rounded-3xl p-5 space-y-3 border-l-2 border-l-rose-500 border-white/12 relative shadow-xl"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono">
                   <span className="font-bold text-rose-400 flex items-center gap-1">
-                    <Lock className="w-3 h-3" />
+                    <Lock className="w-3.5 h-3.5" />
                     2-Day Breach Penalty
                   </span>
-                  <span className="opacity-50">{p.assignedAt.split('T')[0]}</span>
+                  <span className="opacity-50 text-white">{p.assignedAt.split('T')[0]}</span>
                 </div>
 
                 <div>
-                  <h4 className="text-sm sm:text-base font-semibold text-current font-serif-app">
+                  <h4 className="text-base font-semibold text-white font-serif-app">
                     {p.taskName}
                   </h4>
-                  <p className="text-[10px] font-mono opacity-50 mt-0.5">
+                  <p className="text-[10px] font-mono opacity-50 mt-0.5 text-white">
                     Missed Dates: {p.missedDates.join(', ')}
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-current/[0.03] border border-current/[0.08] text-xs font-serif-app italic leading-relaxed text-current/90">
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-serif-app italic leading-relaxed text-[#f4f4f5]">
                   "{p.punishmentText}"
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-current/[0.06]">
-                  <span className="text-[10px] font-mono opacity-40">
-                    Task is locked until served
+                <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                  <span className="text-[10px] font-mono opacity-40 text-white">
+                    Ritual locked until served
                   </span>
                   <button
                     onClick={() => onMarkServed(p.id)}
-                    className="px-3 py-1.5 rounded-xl btn-solid-invert font-mono text-xs font-medium transition-all btn-press flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl btn-solid-invert font-mono text-xs font-bold transition-all btn-press flex items-center gap-1.5 cursor-pointer shadow-md"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Mark Served & Unlock</span>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Serve & Unlock</span>
                   </button>
                 </div>
               </div>

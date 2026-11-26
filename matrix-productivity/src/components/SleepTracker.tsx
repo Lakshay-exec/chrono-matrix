@@ -160,56 +160,65 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
   return (
     <div className="w-full space-y-4 page-enter">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold font-serif-app tracking-tight text-current">
-          Circadian Sleep & Recovery
-        </h2>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-2xl liquid-glass border border-white/10">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-white">
+            Circadian Sleep & Recovery Engine
+          </h2>
+          <p className="text-[11px] font-mono opacity-50 mt-0.5 text-white">
+            Correlative telemetry linking sleep latency to daily ritual execution velocity
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 font-mono text-xs font-bold self-start sm:self-auto">
+          <Moon className="w-3.5 h-3.5 text-indigo-400" />
+          <span>Optimal Circadian Window: 8.0h</span>
+        </div>
       </div>
 
       {/* Minimal Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-card rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-mono opacity-50">
-            <span>Average</span>
-            <Clock className="w-3.5 h-3.5" />
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
+          <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
+            <span>Average Duration</span>
+            <Clock className="w-3.5 h-3.5 text-cyan-400" />
           </div>
           <div className="flex items-baseline gap-1.5 pt-1">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-current">{avg}</span>
-            <span className="text-xs font-mono opacity-40">hrs</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{avg}</span>
+            <span className="text-xs font-mono opacity-50 text-white">hrs</span>
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-mono opacity-50">
-            <span>Restful</span>
-            <TrendingUp className="w-3.5 h-3.5" />
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
+          <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
+            <span>Restful Efficiency</span>
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
           </div>
           <div className="pt-1">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-current">{qualityPct}%</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{qualityPct}%</span>
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-mono opacity-50">
-            <span>Sessions</span>
-            <Calendar className="w-3.5 h-3.5" />
+        <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
+          <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
+            <span>Logged Cycles</span>
+            <Calendar className="w-3.5 h-3.5 text-purple-400" />
           </div>
           <div className="pt-1">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-current">{total}</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{total}</span>
           </div>
         </div>
       </div>
 
       {/* 14-Night Consistency Chart */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5 border border-current/[0.08]">
-        <div className="flex items-center justify-between mb-3 text-xs font-mono opacity-60">
-          <span className="uppercase tracking-wider text-[10px]">14-Night Consistency</span>
-          <div className="flex items-center gap-3">
+      <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+        <div className="flex items-center justify-between mb-4 text-xs font-mono text-white">
+          <span className="uppercase tracking-widest text-[10px] opacity-40">14-NIGHT CONSISTENCY TELEMETRY</span>
+          <div className="flex items-center gap-4 opacity-70">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2 rounded-sm bg-current inline-block" /> Hours
+              <span className="w-2.5 h-2 rounded-sm bg-indigo-400 inline-block" /> Hours Logged
             </span>
             <span className="flex items-center gap-1.5 opacity-50">
-              <span className="w-3 h-px border-t border-dashed border-current inline-block" /> 8h Target
+              <span className="w-3 h-px border-t border-dashed border-white inline-block" /> 8h Target
             </span>
           </div>
         </div>
@@ -262,41 +271,46 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
       {/* Sleep Log Form & Google Fit Side by Side */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Logger Form */}
-        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-current/[0.08]">
-          <div className="flex items-center gap-2 mb-3">
-            <Moon className="w-4 h-4 opacity-70" />
-            <h3 className="text-base font-bold font-serif-app text-current">Log Sleep & Midday Naps</h3>
+        <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+          <div className="flex items-center gap-2.5 mb-4">
+            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/90">
+              <Moon className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold font-serif-app text-white tracking-tight">Log Sleep & Midday Naps</h3>
+              <p className="text-[11px] font-mono text-white/40">Circadian recovery session input</p>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="grid grid-cols-3 gap-2">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[10px] font-mono opacity-50 mb-1">Date</label>
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-white/40 mb-1">Date</label>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full bg-current/[0.03] border border-current/[0.08] rounded-xl px-2.5 py-1.5 text-xs font-mono text-current focus:outline-none"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-white/30 transition-colors"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono opacity-50 mb-1">Bedtime</label>
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-white/40 mb-1">Bedtime</label>
                 <input
                   type="time"
                   value={bedTime}
                   onChange={(e) => handleTimeChange(e.target.value, wakeTime)}
-                  className="w-full bg-current/[0.03] border border-current/[0.08] rounded-xl px-2.5 py-1.5 text-xs font-mono text-current focus:outline-none"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-white/30 transition-colors"
                   required
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono opacity-50 mb-1">Wake Time</label>
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-white/40 mb-1">Wake Time</label>
                 <input
                   type="time"
                   value={wakeTime}
                   onChange={(e) => handleTimeChange(bedTime, e.target.value)}
-                  className="w-full bg-current/[0.03] border border-current/[0.08] rounded-xl px-2.5 py-1.5 text-xs font-mono text-current focus:outline-none"
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-white/30 transition-colors"
                   required
                 />
               </div>
@@ -304,17 +318,19 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
 
             {/* Quality Selector */}
             <div>
-              <label className="block text-[10px] font-mono opacity-50 mb-1">Quality ({duration}h calculated)</label>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-white/40 mb-1.5">
+                Quality <span className="text-emerald-400">({duration}h calculated)</span>
+              </label>
               <div className="grid grid-cols-4 gap-1.5">
                 {(['Deep', 'Restful', 'Light', 'Restless'] as SleepRecord['quality'][]).map((q) => (
                   <button
                     key={q}
                     type="button"
                     onClick={() => setQuality(q)}
-                    className={`py-1.5 px-2 rounded-xl text-xs font-mono transition-all ${
+                    className={`py-2 px-2 rounded-xl text-xs font-mono transition-all duration-150 cursor-pointer ${
                       quality === q
-                        ? 'btn-solid-invert font-semibold shadow-sm'
-                        : 'bg-current/[0.03] opacity-60 hover:opacity-100 border border-current/[0.06]'
+                        ? 'bg-white text-black font-semibold shadow-[0_0_15px_rgba(255,255,255,0.3)] scale-[1.02]'
+                        : 'bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/[0.08] border border-white/10'
                     }`}
                   >
                     {q}
@@ -324,44 +340,44 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
             </div>
 
             {/* Midday Nap Section */}
-            <div className="pt-2 border-t border-current/[0.06]">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-mono opacity-50">Midday Power Nap</span>
+            <div className="pt-2.5 border-t border-white/[0.08]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-white/40">Midday Power Nap</span>
                 <button
                   type="button"
                   onClick={() => setShowNapForm(!showNapForm)}
-                  className="text-xs font-mono opacity-70 hover:opacity-100 underline"
+                  className="text-xs font-mono text-white/70 hover:text-white underline cursor-pointer"
                 >
                   {showNapForm ? 'Cancel Nap' : '+ Add Nap'}
                 </button>
               </div>
 
               {showNapForm && (
-                <div className="p-2.5 rounded-xl bg-current/[0.02] border border-current/[0.08] space-y-2 mb-2">
+                <div className="p-3 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2.5 mb-2.5">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[9px] font-mono opacity-40 mb-0.5">Nap Start</label>
+                      <label className="block text-[9px] font-mono text-white/40 mb-1 uppercase">Nap Start</label>
                       <input
                         type="time"
                         value={napStart}
                         onChange={(e) => setNapStart(e.target.value)}
-                        className="w-full bg-current/[0.03] border border-current/[0.08] rounded-lg px-2 py-1 text-xs font-mono text-current focus:outline-none"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-mono opacity-40 mb-0.5">Nap End</label>
+                      <label className="block text-[9px] font-mono text-white/40 mb-1 uppercase">Nap End</label>
                       <input
                         type="time"
                         value={napEnd}
                         onChange={(e) => setNapEnd(e.target.value)}
-                        className="w-full bg-current/[0.03] border border-current/[0.08] rounded-lg px-2 py-1 text-xs font-mono text-current focus:outline-none"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none"
                       />
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={addNap}
-                    className="w-full py-1 rounded-lg btn-solid-invert text-xs font-mono font-medium"
+                    className="w-full py-1.5 rounded-xl bg-white text-black text-xs font-mono font-medium hover:bg-white/90 transition-all cursor-pointer shadow-sm"
                   >
                     Confirm Nap ({Math.round(calcDuration(napStart, napEnd) * 60)} min)
                   </button>
@@ -371,7 +387,7 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
               {naps.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {naps.map((n, i) => (
-                    <span key={i} className="px-2 py-0.5 rounded-md bg-current/[0.05] text-[10px] font-mono border border-current/[0.08]">
+                    <span key={i} className="px-2.5 py-1 rounded-lg bg-white/[0.05] text-[10px] font-mono border border-white/10 text-white/80">
                       Nap: {n.startTime}-{n.endTime} ({n.durationMinutes}m)
                     </span>
                   ))}
@@ -385,40 +401,45 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional sleep notes (e.g. coffee cutoff, room temp)..."
-              className="w-full bg-current/[0.03] border border-current/[0.08] rounded-xl px-3 py-1.5 text-xs text-current placeholder-current/35 focus:outline-none"
+              className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:border-white/30 transition-colors"
             />
 
             <button
               type="submit"
-              className="w-full py-2 rounded-xl btn-solid-invert text-xs font-mono font-medium transition-all btn-press"
+              className="w-full py-2.5 rounded-xl bg-white text-black text-xs font-mono font-semibold transition-all hover:bg-white/90 shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer"
             >
               Record Sleep Session
             </button>
           </form>
         </div>
 
-        {/* Google Fit & Wearable Telemetry Card (Coming Soon + Community Vote) */}
-        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-current/[0.08] flex flex-col justify-between space-y-4">
+        {/* Google Fit & Wearable Telemetry Card */}
+        <div className="liquid-glass rounded-3xl p-5 sm:p-6 border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl flex flex-col justify-between space-y-4">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 opacity-70" />
-                <h3 className="text-base font-bold font-serif-app text-current">Google Fit & Wearables</h3>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-cyan-400">
+                  <Activity className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-semibold font-serif-app text-white tracking-tight">Google Fit & Wearables</h3>
+                  <p className="text-[11px] font-mono text-white/40">Biometric step & calorie sync</p>
+                </div>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 Coming Soon
               </span>
             </div>
 
             {/* Voting Feature Poll */}
-            <div className="p-3.5 rounded-xl bg-current/[0.02] border border-current/[0.07] space-y-2.5 mb-3">
+            <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-2.5 mb-4">
               <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="opacity-75">Community Priority Poll:</span>
-                <span className="text-[10px] text-emerald-400 font-semibold">
+                <span className="text-white/70">Community Priority Poll:</span>
+                <span className="text-[11px] text-emerald-400 font-semibold">
                   {Math.round((fitVoteCounts.needed / (fitVoteCounts.needed + fitVoteCounts.notNeeded)) * 100)}% want this
                 </span>
               </div>
-              <p className="text-xs font-serif-app italic opacity-60 leading-relaxed">
+              <p className="text-xs font-serif-app italic text-white/60 leading-relaxed">
                 Automated Google Fit and smartwatch telemetry sync is in development. Would you use this feature?
               </p>
 
@@ -427,10 +448,10 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
                 <button
                   type="button"
                   onClick={() => handleVote('needed')}
-                  className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-mono font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-mono font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     fitVote === 'needed'
-                      ? 'btn-solid-invert shadow-md'
-                      : 'bg-current/[0.04] hover:bg-current/[0.08] border border-current/10'
+                      ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.3)]'
+                      : 'bg-white/[0.04] text-white/70 hover:text-white hover:bg-white/[0.08] border border-white/10'
                   }`}
                 >
                   <span>👍 Needed</span>
@@ -439,10 +460,10 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
                 <button
                   type="button"
                   onClick={() => handleVote('not-needed')}
-                  className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-mono font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-mono font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     fitVote === 'not-needed'
-                      ? 'btn-solid-invert shadow-md'
-                      : 'bg-current/[0.04] hover:bg-current/[0.08] border border-current/10'
+                      ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.3)]'
+                      : 'bg-white/[0.04] text-white/70 hover:text-white hover:bg-white/[0.08] border border-white/10'
                   }`}
                 >
                   <span>👎 Not Needed</span>
@@ -452,39 +473,39 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
             </div>
 
             {/* Daily Calibrated Steps / Manual Logging */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-mono opacity-70">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] font-mono text-white/70">
                 <span>Daily Calibrated Steps:</span>
                 {fitData ? (
                   <span className="text-cyan-400 font-semibold">{fitData.lastSyncedAt}</span>
                 ) : (
-                  <span className="opacity-50">Not logged</span>
+                  <span className="text-white/40">Not logged</span>
                 )}
               </div>
 
               {fitData ? (
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="p-2.5 rounded-xl bg-current/[0.02] border border-current/[0.06] text-center">
-                    <span className="block text-[10px] font-mono opacity-50 uppercase">Steps</span>
-                    <span className="text-base font-bold font-mono text-current">{fitData.steps.toLocaleString()}</span>
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 text-center">
+                    <span className="block text-[10px] font-mono text-white/40 uppercase tracking-wider">Steps</span>
+                    <span className="text-base font-bold font-mono text-white">{fitData.steps.toLocaleString()}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-current/[0.02] border border-current/[0.06] text-center">
-                    <span className="block text-[10px] font-mono opacity-50 uppercase">Active</span>
-                    <span className="text-base font-bold font-mono text-current">{fitData.activeMinutes}m</span>
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 text-center">
+                    <span className="block text-[10px] font-mono text-white/40 uppercase tracking-wider">Active</span>
+                    <span className="text-base font-bold font-mono text-white">{fitData.activeMinutes}m</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-current/[0.02] border border-current/[0.06] text-center">
-                    <span className="block text-[10px] font-mono opacity-50 uppercase">Calories</span>
-                    <span className="text-base font-bold font-mono text-current">{fitData.calories.toLocaleString()}</span>
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 text-center">
+                    <span className="block text-[10px] font-mono text-white/40 uppercase tracking-wider">Calories</span>
+                    <span className="text-base font-bold font-mono text-white">{fitData.calories.toLocaleString()}</span>
                   </div>
                 </div>
               ) : null}
 
               {/* Manual Input Drawer */}
               {showManualInput ? (
-                <div className="p-3 rounded-xl bg-current/[0.03] border border-current/15 space-y-2 mt-2">
-                  <div className="text-[11px] font-mono opacity-80 flex items-center justify-between">
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/15 space-y-2 mt-2">
+                  <div className="text-[11px] font-mono text-white/80 flex items-center justify-between">
                     <span>Log Daily Steps:</span>
-                    <span className="text-[10px] opacity-50">(From Watch / Phone)</span>
+                    <span className="text-[10px] text-white/40">(From Watch / Phone)</span>
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -495,19 +516,19 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
                       value={customSteps}
                       onChange={(e) => setCustomSteps(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleManualStepsSave(); }}
-                      className="flex-1 bg-current/[0.03] border border-current/15 rounded-lg px-2.5 py-1 text-xs font-mono text-current focus:outline-none"
+                      className="flex-1 bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-white/30"
                     />
                     <button
                       type="button"
                       onClick={() => handleManualStepsSave()}
-                      className="px-3 py-1 rounded-lg btn-solid-invert text-xs font-mono font-medium cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-mono font-semibold cursor-pointer hover:bg-white/90"
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowManualInput(false)}
-                      className="px-2 py-1 rounded-lg border border-current/15 text-xs font-mono opacity-60 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl border border-white/15 text-xs font-mono text-white/60 hover:text-white cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -518,11 +539,11 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
           </div>
 
           {/* Action Bar */}
-          <div className="pt-2 border-t border-current/[0.06] flex items-center gap-2">
+          <div className="pt-3 border-t border-white/[0.08] flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowManualInput(!showManualInput)}
-              className="flex-1 py-2 rounded-xl btn-solid-invert text-xs font-mono font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-white text-black text-xs font-mono font-semibold transition-all hover:bg-white/90 shadow-[0_0_20px_rgba(255,255,255,0.2)] flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>{fitData ? 'Update Step Count' : 'Log Steps Manually'}</span>
@@ -531,7 +552,7 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
               <button
                 type="button"
                 onClick={disconnectGoogleFit}
-                className="p-2 rounded-xl border border-current/15 text-xs opacity-50 hover:opacity-100 hover:text-rose-400 transition-all cursor-pointer"
+                className="p-2.5 rounded-xl border border-white/15 text-xs text-white/50 hover:text-rose-400 hover:border-rose-400/40 transition-all cursor-pointer"
                 title="Clear logged steps"
               >
                 <Unlink className="w-3.5 h-3.5" />

@@ -175,19 +175,19 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
   return (
     <div className="w-full space-y-3.5 page-enter">
       {/* Header Controls: Month/Week Selector, Mode Toggle, Add Ritual */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl liquid-glass border border-white/10">
         
         {/* Left: Month/Week Title & Arrows */}
         <div className="flex items-center gap-2.5 flex-wrap">
           {viewMode === 'week' ? (
             <div className="flex items-center gap-2">
-              <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-current">
+              <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-white">
                 {weekHeaderLabel}
               </h2>
-              <div className="flex items-center gap-0.5 bg-current/[0.03] p-0.5 rounded-xl border border-current/[0.08]">
+              <div className="flex items-center gap-0.5 bg-white/[0.04] p-0.5 rounded-xl border border-white/10">
                 <button
                   onClick={() => setWeekOffset((prev) => prev - 1)}
-                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-current/[0.05] transition-all cursor-pointer"
+                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-white/[0.08] transition-all cursor-pointer"
                   title="Previous Week"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                 {weekOffset !== 0 && (
                   <button
                     onClick={() => setWeekOffset(0)}
-                    className="px-1.5 py-0.5 text-[10px] font-mono font-bold opacity-70 hover:opacity-100 transition-all cursor-pointer"
+                    className="px-2 py-0.5 text-[10px] font-mono font-bold text-cyan-400 opacity-90 hover:opacity-100 transition-all cursor-pointer"
                     title="Jump to Current Week"
                   >
                     Today
@@ -203,7 +203,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                 )}
                 <button
                   onClick={() => setWeekOffset((prev) => prev + 1)}
-                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-current/[0.05] transition-all cursor-pointer"
+                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-white/[0.08] transition-all cursor-pointer"
                   title="Next Week"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -212,18 +212,18 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <div className="flex items-baseline gap-1.5">
-                <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-current">
+              <div className="flex items-baseline gap-2">
+                <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-white">
                   {MONTHS[month]}
                 </h2>
-                <span className="text-lg sm:text-xl font-light font-serif-app opacity-50">
+                <span className="text-lg sm:text-xl font-light font-serif-app opacity-50 text-white">
                   {year}
                 </span>
               </div>
-              <div className="flex items-center gap-0.5 bg-current/[0.03] p-0.5 rounded-xl border border-current/[0.08]">
+              <div className="flex items-center gap-0.5 bg-white/[0.04] p-0.5 rounded-xl border border-white/10">
                 <button
                   onClick={() => setCur(new Date(year, month - 1, 1))}
-                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-current/[0.05] transition-all cursor-pointer"
+                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-white/[0.08] transition-all cursor-pointer"
                   title="Previous Month"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -231,7 +231,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                 {isThisMonth && (
                   <button
                     onClick={scrollToToday}
-                    className="px-1.5 py-0.5 text-[10px] font-mono font-bold text-amber-500 opacity-80 hover:opacity-100 transition-all cursor-pointer"
+                    className="px-2 py-0.5 text-[10px] font-mono font-bold text-amber-400 opacity-90 hover:opacity-100 transition-all cursor-pointer"
                     title="Center on Today"
                   >
                     Today
@@ -239,7 +239,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                 )}
                 <button
                   onClick={() => setCur(new Date(year, month + 1, 1))}
-                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-current/[0.05] transition-all cursor-pointer"
+                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-white/[0.08] transition-all cursor-pointer"
                   title="Next Month"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -252,13 +252,13 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
         {/* Right: View Toggle (Week / Month) & Add Ritual */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
           {/* Segmented View Mode Toggle */}
-          <div className="flex items-center p-0.5 rounded-xl bg-current/[0.04] border border-current/[0.09] text-xs font-mono">
+          <div className="flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-mono">
             <button
               onClick={() => setViewMode('week')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all cursor-pointer ${
                 viewMode === 'week'
-                  ? 'btn-solid-invert font-bold shadow-sm'
-                  : 'opacity-50 hover:opacity-90'
+                  ? 'btn-solid-invert font-bold shadow-md'
+                  : 'opacity-50 hover:opacity-100 text-white'
               }`}
               title="7-Day Week View (Best for Mobile)"
             >
@@ -267,10 +267,10 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
             </button>
             <button
               onClick={() => setViewMode('month')}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all cursor-pointer ${
                 viewMode === 'month'
-                  ? 'btn-solid-invert font-bold shadow-sm'
-                  : 'opacity-50 hover:opacity-90'
+                  ? 'btn-solid-invert font-bold shadow-md'
+                  : 'opacity-50 hover:opacity-100 text-white'
               }`}
               title="Full 30-Day Month Matrix"
             >
@@ -281,7 +281,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
 
           <button
             onClick={onAddTaskClick}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-solid-invert text-xs font-mono font-medium transition-all btn-press cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl btn-solid-invert text-xs font-mono font-bold tracking-wide transition-all btn-press btn-shimmer cursor-pointer shadow-md"
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden xs:inline">Add Ritual</span>
@@ -291,12 +291,12 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
 
       {/* TODAY'S MOMENTUM & VELOCITY TELEMETRY RIBBON */}
       {tasks.length > 0 && (
-        <div className="glass-card rounded-2xl p-3 sm:p-4 border border-current/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
-          <div className="flex items-center gap-3">
-            <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
+        <div className="liquid-glass rounded-2xl p-3.5 sm:p-4 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+          <div className="flex items-center gap-3.5">
+            <div className="relative w-10 h-10 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path
-                  className="text-current opacity-10"
+                  className="text-white opacity-10"
                   strokeWidth="3.5"
                   stroke="currentColor"
                   fill="none"
@@ -309,16 +309,17 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                   strokeLinecap="round"
                   stroke="currentColor"
                   fill="none"
+                  style={{ filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }}
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
               </svg>
-              <span className="absolute text-[10px] font-bold text-current font-mono">
+              <span className="absolute text-[10px] font-bold text-white font-mono">
                 {todayProgressPct}%
               </span>
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-current">
+                <span className="font-bold text-white">
                   {completedTodayCount} of {totalTasks} Rituals Fulfilled Today
                 </span>
                 {is100PctToday && (
@@ -327,7 +328,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                   </span>
                 )}
               </div>
-              <div className="text-[10px] opacity-50 font-serif-app italic">
+              <div className="text-[10px] opacity-60 font-serif-app italic text-[#d4d4d8]">
                 {is100PctToday
                   ? "All daily commitments fulfilled. Mathematical compound secured."
                   : completedTodayCount > 0
@@ -338,24 +339,24 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
           </div>
 
           <div className="flex items-center gap-3 self-end sm:self-auto text-[11px] opacity-70">
-            <span className="hidden sm:inline-block px-2.5 py-1 rounded-xl bg-current/[0.03] border border-current/[0.08] text-[10px]">
-              Keyboard: <span className="font-bold opacity-90">1–4</span> switch tabs
+            <span className="hidden sm:inline-block px-3 py-1 rounded-xl bg-white/[0.04] border border-white/10 text-[10px] text-white">
+              Keyboard: <span className="font-bold text-cyan-400">1–4</span> switch tabs
             </span>
           </div>
         </div>
       )}
 
       {/* MATRIX TABLE CONTAINER */}
-      <div className="glass-card rounded-2xl overflow-hidden border border-current/[0.08]">
+      <div className="liquid-glass rounded-3xl overflow-hidden border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
         
         {/* ===================== VIEW 1: WEEK VIEW (100% Screen Fit on Mobile) ===================== */}
         {viewMode === 'week' && (
           <div className="w-full overflow-x-auto">
             <table className="w-full table-fixed border-collapse">
               <thead>
-                <tr className="border-b border-current/[0.07] bg-current/[0.015]">
+                <tr className="border-b border-white/10 bg-white/[0.02]">
                   {/* Sticky Ritual Column Header */}
-                  <th className="sticky left-0 z-20 bg-[var(--bg-app)] px-2 sm:px-3 py-2 text-left text-[10px] sm:text-[11px] font-mono uppercase tracking-wider opacity-60 w-[130px] sm:w-[220px] border-r border-current/[0.07]">
+                  <th className="sticky left-0 z-20 bg-[#08080a]/95 backdrop-blur-md px-3 py-3 text-left text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-white/50 w-[140px] sm:w-[220px] border-r border-white/10">
                     Ritual
                   </th>
 
@@ -365,27 +366,27 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                     return (
                       <th
                         key={wd.dayKey}
-                        className={`text-center py-2 px-0.5 border-r border-current/[0.04] transition-colors ${
-                          wd.isToday ? 'bg-current/[0.06] font-bold' : ''
+                        className={`text-center py-2.5 px-0.5 border-r border-white/[0.06] transition-colors ${
+                          wd.isToday ? 'bg-white/[0.07] font-bold' : ''
                         }`}
-                        style={{ width: 'calc((100% - 130px) / 7)' }}
+                        style={{ width: 'calc((100% - 140px) / 7)' }}
                         title={dayEntry ? `Thought: "${dayEntry.line}" (${dayEntry.mood})` : undefined}
                       >
                         <div className="flex flex-col items-center">
-                          <span className="text-[8px] sm:text-[9px] font-mono opacity-40 uppercase">{wd.wday}</span>
-                          <span className={`text-[11px] sm:text-xs font-mono ${wd.isToday ? 'font-extrabold text-current' : 'opacity-65'}`}>
+                          <span className="text-[8px] sm:text-[9px] font-mono opacity-40 uppercase text-white">{wd.wday}</span>
+                          <span className={`text-[11px] sm:text-xs font-mono ${wd.isToday ? 'font-extrabold text-cyan-400' : 'text-white/70'}`}>
                             {wd.dayNum}
                           </span>
                           {wd.isToday ? (
-                            <div className="w-1 h-1 rounded-full bg-current mt-0.5" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 beacon-pulse mt-0.5" />
                           ) : dayEntry ? (
                             <div
                               className={`w-1 h-1 rounded-full mt-0.5 ${
                                 dayEntry.mood === 'good'
-                                  ? 'bg-emerald-500'
+                                  ? 'bg-emerald-400'
                                   : dayEntry.mood === 'bad'
-                                  ? 'bg-rose-500'
-                                  : 'bg-current opacity-40'
+                                  ? 'bg-rose-400'
+                                  : 'bg-white opacity-40'
                               }`}
                             />
                           ) : null}
@@ -395,7 +396,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-current/[0.05]">
+              <tbody className="divide-y divide-white/[0.06]">
                 {tasks.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center">
@@ -409,19 +410,19 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                     const locked = isTaskLocked(task.id, punishments);
 
                     return (
-                      <tr key={task.id} className="group hover:bg-current/[0.015] transition-colors">
-                        {/* Sticky Ritual Column: 2-Line Layout for 100% Full Text Visibility */}
-                        <td className="sticky left-0 z-10 bg-[var(--bg-app)] px-2 sm:px-3 py-2 border-r border-current/[0.07] w-[130px] sm:w-[220px]">
+                      <tr key={task.id} className="group hover:bg-white/[0.02] transition-colors">
+                        {/* Sticky Ritual Column */}
+                        <td className="sticky left-0 z-10 bg-[#08080a]/95 backdrop-blur-md px-3 py-2.5 border-r border-white/10 w-[140px] sm:w-[220px]">
                           <div className="flex flex-col justify-center min-w-0">
                             
-                            {/* Row 1: Color Tag + Full Ritual Name (NO aggressive truncate!) */}
-                            <div className="flex items-start gap-1.5 min-w-0">
+                            {/* Row 1: Color Tag + Full Ritual Name */}
+                            <div className="flex items-start gap-2 min-w-0">
                               <div
                                 className="w-2 h-2 rounded-full shrink-0 mt-1"
                                 style={{ backgroundColor: task.colorTag || '#71717a' }}
                               />
                               <span 
-                                className="text-[11px] sm:text-xs font-semibold text-current leading-snug break-words"
+                                className="text-[11px] sm:text-xs font-semibold text-white leading-snug break-words"
                                 title={task.name}
                               >
                                 {task.name}
@@ -429,21 +430,21 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                             </div>
 
                             {/* Row 2: Category + Streak + Warning/Lock Badges + Delete */}
-                            <div className="flex items-center gap-1.5 pl-3.5 mt-1 flex-wrap">
-                              <span className="text-[9px] opacity-40 font-mono">
+                            <div className="flex items-center gap-1.5 pl-4 mt-1 flex-wrap">
+                              <span className="text-[9px] opacity-40 font-mono text-white">
                                 {task.category}
                               </span>
 
                               {s > 0 && (
-                                <span className="flex items-center gap-0.5 text-[9px] font-mono font-bold text-amber-500">
-                                  <Flame className="w-2.5 h-2.5 fill-amber-500" />
+                                <span className="flex items-center gap-0.5 text-[9px] font-mono font-bold text-amber-400">
+                                  <Flame className="w-2.5 h-2.5 fill-amber-400" />
                                   {s}d
                                 </span>
                               )}
 
                               {locked ? (
                                 <span 
-                                  className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-rose-500/15 text-[8px] font-mono text-rose-400 font-bold"
+                                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-500/20 text-[8px] font-mono text-rose-300 font-bold border border-rose-500/30"
                                   title="Ritual Locked by Tribunal Penalty"
                                 >
                                   <Lock className="w-2 h-2" />
@@ -451,7 +452,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                                 </span>
                               ) : isDay2Risk ? (
                                 <span 
-                                  className="inline-flex items-center gap-0.5 text-[8px] font-mono text-rose-500 font-bold bg-rose-500/10 px-1 py-0.2 rounded"
+                                  className="inline-flex items-center gap-0.5 text-[8px] font-mono text-rose-400 font-bold bg-rose-500/15 border border-rose-500/25 px-1.5 py-0.5 rounded"
                                   title="Day 2 Risk: Complete today's target to clear warning!"
                                 >
                                   <AlertTriangle className="w-2.5 h-2.5" />
@@ -464,7 +465,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                                 title="Delete ritual"
                                 className="opacity-30 hover:opacity-100 hover:text-rose-400 transition-all p-0.5 cursor-pointer ml-auto"
                               >
-                                <Trash2 className="w-2.5 h-2.5" />
+                                <Trash2 className="w-3 h-3" />
                               </button>
                             </div>
 
@@ -477,18 +478,18 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                           return (
                             <td
                               key={wd.dayKey}
-                              className={`p-0.5 sm:p-1 text-center border-r border-current/[0.04] ${
-                                wd.isToday ? 'bg-current/[0.03]' : ''
+                              className={`p-1 text-center border-r border-white/[0.05] ${
+                                wd.isToday ? 'bg-white/[0.04]' : ''
                               }`}
                             >
                               <button
                                 onClick={() => handleClick(task, wd.dayKey, wd.isToday)}
-                                className={`w-6 h-6 sm:w-7 sm:h-7 mx-auto rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                                className={`w-7 h-7 sm:w-8 sm:h-8 mx-auto rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                                   locked
-                                    ? 'opacity-40 cursor-not-allowed bg-rose-500/10 border border-rose-500/30'
+                                    ? 'opacity-40 cursor-not-allowed bg-rose-500/15 border border-rose-500/35 text-rose-400'
                                     : done
-                                    ? 'cell-checked'
-                                    : 'cell-unchecked'
+                                    ? 'bg-white text-black font-bold shadow-[0_0_14px_rgba(255,255,255,0.35)] scale-105 active:scale-95'
+                                    : 'border border-white/15 bg-white/[0.03] hover:border-white/40 hover:bg-white/[0.08] hover:scale-105 active:scale-95 text-transparent'
                                 }`}
                                 title={
                                   locked
@@ -497,9 +498,9 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                                 }
                               >
                                 {locked ? (
-                                  <Lock className="w-3 h-3 text-rose-400" />
+                                  <Lock className="w-3.5 h-3.5 text-rose-400" />
                                 ) : done ? (
-                                  <Check className="w-3 h-3" style={{ strokeWidth: 3 }} />
+                                  <Check className="w-3.5 h-3.5 stroke-[3]" />
                                 ) : null}
                               </button>
                             </td>
@@ -519,8 +520,8 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
           <div ref={scrollContainerRef} className="overflow-x-auto touch-pan-x">
             <table className="w-full border-collapse min-w-[780px] sm:min-w-[950px]">
               <thead>
-                <tr className="border-b border-current/[0.07] bg-current/[0.015]">
-                  <th className="sticky left-0 z-20 bg-[var(--bg-app)] px-2 sm:px-3 py-2.5 text-left text-[11px] font-mono uppercase tracking-wider opacity-60 w-[130px] sm:w-[220px] border-r border-current/[0.07]">
+                <tr className="border-b border-white/10 bg-white/[0.02]">
+                  <th className="sticky left-0 z-20 bg-[#08080a]/95 backdrop-blur-md px-3 py-3 text-left text-[11px] font-mono uppercase tracking-widest text-white/50 w-[140px] sm:w-[220px] border-r border-white/10">
                     Ritual
                   </th>
                   {Array.from({ length: daysInMonth }, (_, i) => {
@@ -532,26 +533,26 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                     return (
                       <th
                         key={d}
-                        className={`text-center py-2 px-1 min-w-[32px] sm:min-w-[34px] border-r border-current/[0.04] transition-colors ${
-                          today ? 'bg-current/[0.06] font-bold' : ''
+                        className={`text-center py-2.5 px-1 min-w-[34px] sm:min-w-[36px] border-r border-white/[0.06] transition-colors ${
+                          today ? 'bg-white/[0.07] font-bold' : ''
                         }`}
                         title={dayEntry ? `Thought on ${dk}: "${dayEntry.line}" (${dayEntry.mood})` : undefined}
                       >
                         <div className="flex flex-col items-center">
-                          <span className="text-[9px] font-mono opacity-40 uppercase">{wd}</span>
-                          <span className={`text-xs font-mono ${today ? 'font-extrabold text-current' : 'opacity-65'}`}>
+                          <span className="text-[9px] font-mono opacity-40 uppercase text-white">{wd}</span>
+                          <span className={`text-xs font-mono ${today ? 'font-extrabold text-cyan-400' : 'text-white/70'}`}>
                             {d}
                           </span>
                           {today ? (
-                            <div className="w-1 h-1 rounded-full bg-current mt-0.5" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 beacon-pulse mt-0.5" />
                           ) : dayEntry ? (
                             <div
                               className={`w-1 h-1 rounded-full mt-0.5 ${
                                 dayEntry.mood === 'good'
-                                  ? 'bg-emerald-500'
+                                  ? 'bg-emerald-400'
                                   : dayEntry.mood === 'bad'
-                                  ? 'bg-rose-500'
-                                  : 'bg-current opacity-40'
+                                  ? 'bg-rose-400'
+                                  : 'bg-white opacity-40'
                               }`}
                             />
                           ) : null}
@@ -561,7 +562,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-current/[0.05]">
+              <tbody className="divide-y divide-white/[0.06]">
                 {tasks.length === 0 ? (
                   <tr>
                     <td colSpan={daysInMonth + 1} className="py-14 text-center">
@@ -575,18 +576,18 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                     const locked = isTaskLocked(task.id, punishments);
 
                     return (
-                      <tr key={task.id} className="group hover:bg-current/[0.015] transition-colors">
-                        <td className="sticky left-0 z-10 bg-[var(--bg-app)] px-2 sm:px-3 py-2 border-r border-current/[0.07] w-[130px] sm:w-[220px]">
+                      <tr key={task.id} className="group hover:bg-white/[0.02] transition-colors">
+                        <td className="sticky left-0 z-10 bg-[#08080a]/95 backdrop-blur-md px-3 py-2.5 border-r border-white/10 w-[140px] sm:w-[220px]">
                           <div className="flex flex-col justify-center min-w-0">
                             
                             {/* Row 1: Color Tag + Full Ritual Name */}
-                            <div className="flex items-start gap-1.5 min-w-0">
+                            <div className="flex items-start gap-2 min-w-0">
                               <div
                                 className="w-2 h-2 rounded-full shrink-0 mt-1"
                                 style={{ backgroundColor: task.colorTag || '#71717a' }}
                               />
                               <span 
-                                className="text-[11px] sm:text-xs font-semibold text-current leading-snug break-words"
+                                className="text-[11px] sm:text-xs font-semibold text-white leading-snug break-words"
                                 title={task.name}
                               >
                                 {task.name}
@@ -594,21 +595,21 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                             </div>
 
                             {/* Row 2: Category + Streak + Warning/Lock Badges + Delete */}
-                            <div className="flex items-center gap-1.5 pl-3.5 mt-1 flex-wrap">
-                              <span className="text-[9px] opacity-40 font-mono">
+                            <div className="flex items-center gap-1.5 pl-4 mt-1 flex-wrap">
+                              <span className="text-[9px] opacity-40 font-mono text-white">
                                 {task.category}
                               </span>
 
                               {s > 0 && (
-                                <span className="flex items-center gap-0.5 text-[9px] font-mono font-bold text-amber-500">
-                                  <Flame className="w-2.5 h-2.5 fill-amber-500" />
+                                <span className="flex items-center gap-0.5 text-[9px] font-mono font-bold text-amber-400">
+                                  <Flame className="w-2.5 h-2.5 fill-amber-400" />
                                   {s}d
                                 </span>
                               )}
 
                               {locked ? (
                                 <span 
-                                  className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-rose-500/15 text-[8px] font-mono text-rose-400 font-bold"
+                                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-500/20 text-[8px] font-mono text-rose-300 font-bold border border-rose-500/30"
                                   title="Ritual Locked by Tribunal Penalty"
                                 >
                                   <Lock className="w-2 h-2" />
@@ -616,7 +617,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                                 </span>
                               ) : isDay2Risk ? (
                                 <span 
-                                  className="inline-flex items-center gap-0.5 text-[8px] font-mono text-rose-500 font-bold bg-rose-500/10 px-1 py-0.2 rounded"
+                                  className="inline-flex items-center gap-0.5 text-[8px] font-mono text-rose-400 font-bold bg-rose-500/15 border border-rose-500/25 px-1.5 py-0.5 rounded"
                                   title="Day 2 Risk: Complete today's target to clear warning!"
                                 >
                                   <AlertTriangle className="w-2.5 h-2.5" />
@@ -629,7 +630,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                                 title="Delete ritual"
                                 className="opacity-30 hover:opacity-100 hover:text-rose-400 transition-all p-0.5 cursor-pointer ml-auto"
                               >
-                                <Trash2 className="w-2.5 h-2.5" />
+                                <Trash2 className="w-3 h-3" />
                               </button>
                             </div>
 
@@ -645,18 +646,18 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                           return (
                             <td
                               key={dk}
-                              className={`p-1 text-center border-r border-current/[0.04] ${
-                                today ? 'bg-current/[0.03]' : ''
+                              className={`p-1 text-center border-r border-white/[0.05] ${
+                                today ? 'bg-white/[0.04]' : ''
                               }`}
                             >
                               <button
                                 onClick={() => handleClick(task, dk, today)}
-                                className={`w-6 h-6 sm:w-7 sm:h-7 mx-auto rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                                className={`w-6 h-6 sm:w-7 sm:h-7 mx-auto rounded-lg sm:rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                                   locked
-                                    ? 'opacity-40 cursor-not-allowed bg-rose-500/10 border border-rose-500/30'
+                                    ? 'opacity-40 cursor-not-allowed bg-rose-500/15 border border-rose-500/35 text-rose-400'
                                     : done
-                                    ? 'cell-checked'
-                                    : 'cell-unchecked'
+                                    ? 'bg-white text-black font-bold shadow-[0_0_12px_rgba(255,255,255,0.3)] scale-105 active:scale-95'
+                                    : 'border border-white/15 bg-white/[0.03] hover:border-white/40 hover:bg-white/[0.08] hover:scale-105 active:scale-95 text-transparent'
                                 }`}
                                 title={
                                   locked
@@ -667,7 +668,7 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                                 {locked ? (
                                   <Lock className="w-3 h-3 text-rose-400" />
                                 ) : done ? (
-                                  <Check className="w-3.5 h-3.5" style={{ strokeWidth: 3 }} />
+                                  <Check className="w-3 h-3 stroke-[3]" />
                                 ) : null}
                               </button>
                             </td>

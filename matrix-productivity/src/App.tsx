@@ -341,15 +341,17 @@ export default function App() {
 
   // 4. Horizontal Scrolling Deck Dashboard
   return (
-    <div className={`h-[100dvh] min-h-[100dvh] w-full max-w-full bg-[var(--bg-app)] text-[var(--text-main)] flex flex-col font-sans-app overflow-x-hidden transition-colors relative ${potatoMode ? 'potato-mode' : ''}`}>
+    <div className={`min-h-[100dvh] w-full max-w-full bg-[#040405] text-[#ededed] p-2 sm:p-4 md:p-6 font-sans-app overflow-x-hidden transition-colors relative selection:bg-white selection:text-black ${potatoMode ? 'potato-mode' : ''}`}>
       {/* Dynamic Cosmic Starfield & Morphing Galaxy Background */}
       <CosmicBackground activeRealm={activeSection} potatoMode={potatoMode} theme={theme} />
 
       {/* Interactive mouse ambient aura */}
       <MouseAura enabled={!potatoMode} />
 
-      {/* Top Navbar with 1-click horizontal jump buttons */}
-      <Navbar
+      {/* INSET STAGE FRAME — Unified with MotionSites Architecture */}
+      <div className="relative w-full max-w-[1536px] mx-auto min-h-[calc(100dvh-1rem)] sm:min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[24px] sm:rounded-[32px] md:rounded-[40px] border border-white/[0.08] bg-[#08080a] overflow-hidden inset-stage-frame flex flex-col justify-between">
+        {/* Top Navbar with 1-click horizontal jump buttons */}
+        <Navbar
         stats={stats}
         potatoMode={potatoMode}
         onTogglePotatoMode={handleTogglePotatoMode}
@@ -529,6 +531,7 @@ export default function App() {
             Privacy
           </button>
         </div>
+      </div>
       </div>
 
       {/* Modals */}
