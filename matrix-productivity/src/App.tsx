@@ -29,6 +29,7 @@ import { SleepTracker } from './components/SleepTracker';
 import { PunishmentsWidget } from './components/PunishmentsWidget';
 import { AddTaskModal } from './components/AddTaskModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DownloadPage } from './components/DownloadPage';
 import { FluidDeck } from './components/FluidDeck';
 import { CinematicDashboardScroller } from './components/CinematicDashboardScroller';
@@ -92,6 +93,19 @@ export default function App() {
   // Modals
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  // Global Ctrl+K / Cmd+K listener
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
 
   const handleConfirmFreshStart = () => {
     resetAccountabilityBaseline();
@@ -407,6 +421,7 @@ export default function App() {
         onOpenDownload={() => setViewMode('download')}
         onOpenAuth={() => setViewMode('auth')}
         activeStrikesCount={activeStrikesCount}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Top Floating Quote & Reflection Bar (pinned right above the horizontal deck) */}
@@ -726,6 +741,18 @@ export default function App() {
         onClose={() => setIsResetModalOpen(false)}
         onConfirmReset={handleConfirmFreshStart}
         activeStrikesCount={activeStrikesCount}
+      />
+
+      {/* Executive Command Palette Modal */}
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onNavigateToSection={handleScrollToSection}
+        onOpenAddTask={() => setIsAddTaskOpen(true)}
+        onOpenReset={() => setIsResetModalOpen(true)}
+        onToggleTheme={handleToggleTheme}
+        onSetLayout={setDashboardLayout}
+        onOpenDownload={() => setViewMode('download')}
       />
     </div>
   );

@@ -17,7 +17,11 @@ import {
   ShieldAlert,
   Clock,
   Activity,
+  Search,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import { isSoundEnabled, setSoundEnabled, playTactileClick } from '../services/audioHaptics';
 
 interface NavbarProps {
   stats: UserStats;
@@ -34,6 +38,7 @@ interface NavbarProps {
   onOpenDownload: () => void;
   onOpenAuth?: () => void;
   activeStrikesCount: number;
+  onOpenCommandPalette?: () => void;
 }
 
 // ─── Live UTC Clock & Audit Countdown ─────────────────────────────────────────
@@ -82,8 +87,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenDownload,
   onOpenAuth,
   activeStrikesCount,
+  onOpenCommandPalette,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-[#08080a]/85 backdrop-blur-xl transition-colors">
@@ -161,6 +168,35 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="font-bold text-amber-300">{stats.activeStreak}d</span>
             </div>
           </div>
+
+          {/* Interactive Quick Command HUD Trigger */}
+          {onOpenCommandPalette && (
+            <button
+              onClick={() => {
+                playTactileClick();
+                onOpenCommandPalette();
+              }}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass border border-white/10 hover:border-white/30 text-xs font-mono text-white/70 hover:text-white transition-all cursor-pointer"
+              title="Open Command Palette (Ctrl+K or ⌘K)"
+            >
+              <Search className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-[10px] font-bold opacity-80">⌘K</span>
+            </button>
+          )}
+
+          {/* Audio Haptics Mute / Unmute Button */}
+          <button
+            onClick={() => {
+              const next = !soundOn;
+              setSoundOn(next);
+              setSoundEnabled(next);
+              if (next) playTactileClick();
+            }}
+            title={soundOn ? "Mute Mechanical Haptics" : "Enable Mechanical Haptics"}
+            className="p-2 rounded-xl opacity-60 hover:opacity-100 hover:bg-white/[0.06] transition-all cursor-pointer"
+          >
+            {soundOn ? <Volume2 className="w-4 h-4 text-cyan-400" /> : <VolumeX className="w-4 h-4 text-white/40" />}
+          </button>
 
           {/* Theme Toggle (Light / Dark) */}
           <button

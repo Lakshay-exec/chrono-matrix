@@ -8,13 +8,15 @@ import {
   Calendar, 
   Activity, 
   Unlink, 
-  Edit3 
+  Edit3
 } from 'lucide-react';
 import {
   getStoredFitTelemetry,
   saveStoredFitTelemetry,
   type GoogleFitTelemetry,
 } from '../services/googleFit';
+import { InteractiveTiltCard } from './InteractiveTiltCard';
+import { playTactileClick, playCompletionChime } from '../services/audioHaptics';
 
 interface NapRecord {
   date: string;
@@ -96,6 +98,7 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    playCompletionChime();
     const napNote = naps.length > 0
       ? `Naps: ${naps.map(n => `${n.startTime}-${n.endTime} (${n.durationMinutes}min)`).join(', ')}`
       : '';
@@ -178,36 +181,42 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
 
       {/* Minimal Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
-          <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
-            <span>Average Duration</span>
-            <Clock className="w-3.5 h-3.5 text-cyan-400" />
+        <InteractiveTiltCard glowColor="rgba(34, 211, 238, 0.15)">
+          <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
+            <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
+              <span>Average Duration</span>
+              <Clock className="w-3.5 h-3.5 text-cyan-400" />
+            </div>
+            <div className="flex items-baseline gap-1.5 pt-1">
+              <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{avg}</span>
+              <span className="text-xs font-mono opacity-50 text-white">hrs</span>
+            </div>
           </div>
-          <div className="flex items-baseline gap-1.5 pt-1">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{avg}</span>
-            <span className="text-xs font-mono opacity-50 text-white">hrs</span>
-          </div>
-        </div>
+        </InteractiveTiltCard>
 
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
-          <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
-            <span>Restful Efficiency</span>
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+        <InteractiveTiltCard glowColor="rgba(16, 185, 129, 0.15)">
+          <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
+            <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
+              <span>Restful Efficiency</span>
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+            </div>
+            <div className="pt-1">
+              <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{qualityPct}%</span>
+            </div>
           </div>
-          <div className="pt-1">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{qualityPct}%</span>
-          </div>
-        </div>
+        </InteractiveTiltCard>
 
-        <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
-          <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
-            <span>Logged Cycles</span>
-            <Calendar className="w-3.5 h-3.5 text-purple-400" />
+        <InteractiveTiltCard glowColor="rgba(168, 85, 247, 0.15)">
+          <div className="liquid-glass rounded-2xl p-4 sm:p-5 border border-white/10 space-y-1">
+            <div className="flex items-center justify-between text-xs font-mono opacity-50 text-white">
+              <span>Logged Cycles</span>
+              <Calendar className="w-3.5 h-3.5 text-purple-400" />
+            </div>
+            <div className="pt-1">
+              <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{total}</span>
+            </div>
           </div>
-          <div className="pt-1">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{total}</span>
-          </div>
-        </div>
+        </InteractiveTiltCard>
       </div>
 
       {/* 14-Night Consistency Chart */}
@@ -291,6 +300,30 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
+            {/* Interactive 1-Click Circadian Presets */}
+            <div className="flex flex-wrap items-center gap-1.5 pb-1">
+              <span className="text-[9px] font-mono text-white/40 uppercase">Circadian Presets:</span>
+              {[
+                { label: '8h Monastic (22:30 → 06:30)', b: '22:30', w: '06:30' },
+                { label: '7h Tactical (23:30 → 06:30)', b: '23:30', w: '06:30' },
+                { label: '9h Restore (21:30 → 06:30)', b: '21:30', w: '06:30' },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    playTactileClick();
+                    setBedTime(preset.b);
+                    setWakeTime(preset.w);
+                    handleTimeChange(preset.b, preset.w);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 text-[10px] font-mono text-indigo-300 hover:text-white transition-all cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-3 gap-2.5">
               <div>
                 <label className="block text-[10px] font-mono uppercase tracking-wider text-white/40 mb-1">Date</label>

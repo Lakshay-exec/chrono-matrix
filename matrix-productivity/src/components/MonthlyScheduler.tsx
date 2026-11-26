@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import type { Task, DailyJournalEntry, PunishmentRecord } from '../types';
 import { 
@@ -14,10 +14,12 @@ import {
   Lock,
   ShieldAlert,
   X,
-  RotateCcw
+  RotateCcw,
+  Filter
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { isDay2WarningActive, isTaskLocked } from '../services/accountability';
+import { playTactileClick, playCompletionChime } from '../services/audioHaptics';
 
 interface MonthlySchedulerProps {
   tasks: Task[];
@@ -65,6 +67,13 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
     penalty: PunishmentRecord | null;
   }>({ isOpen: false, task: null, penalty: null });
 
+  // Interactive Category Filter State
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'Focus' | 'Fitness' | 'Code' | 'Mind'>('all');
+  const filteredTasks = useMemo(() => {
+    if (categoryFilter === 'all') return tasks;
+    return tasks.filter((t) => t.category.toLowerCase() === categoryFilter.toLowerCase());
+  }, [tasks, categoryFilter]);
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to today in Month View on mount or when switching
@@ -101,8 +110,10 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
     }
 
     onToggleCell(task.id, dayKey);
+    playTactileClick();
 
     if (isTodayCell && !potatoMode) {
+      playCompletionChime();
       setTimeout(() => {
         try {
           confetti({
@@ -349,6 +360,33 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
         </div>
       )}
 
+      {/* INTERACTIVE CATEGORY FILTER BAR */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl liquid-glass border border-white/10 text-xs font-mono">
+        <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+          <Filter className="w-3.5 h-3.5 text-cyan-400 shrink-0 mr-1" />
+          <span className="text-[10px] uppercase opacity-40 mr-1 hidden sm:inline">Category:</span>
+          {(['all', 'Focus', 'Fitness', 'Code', 'Mind'] as const).map((cat) => (
+            <button
+              key={cat}
+              onClick={() => {
+                setCategoryFilter(cat);
+                playTactileClick();
+              }}
+              className={`px-3 py-1 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                categoryFilter === cat
+                  ? 'bg-white text-black font-bold shadow-sm'
+                  : 'bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/[0.08]'
+              }`}
+            >
+              {cat === 'all' ? `All (${tasks.length})` : cat}
+            </button>
+          ))}
+        </div>
+        <span className="text-[10px] font-mono text-white/40 shrink-0">
+          Showing {filteredTasks.length} Ritual{filteredTasks.length === 1 ? '' : 's'}
+        </span>
+      </div>
+
       {/* MATRIX TABLE CONTAINER */}
       <div className="liquid-glass rounded-3xl overflow-hidden border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.7)] relative">
         {/* Ambient Radar Laser Scan */}
@@ -406,14 +444,14 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
-                {tasks.length === 0 ? (
+                {filteredTasks.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center">
-                      <p className="font-serif-app italic text-sm opacity-40">No rituals created yet</p>
+                      <p className="font-serif-app italic text-sm opacity-40">No rituals match this category filter</p>
                     </td>
                   </tr>
                 ) : (
-                  tasks.map((task) => {
+                  filteredTasks.map((task) => {
                     const s = streak(task);
                     const isDay2Risk = isDay2WarningActive(task, now);
                     const locked = isTaskLocked(task.id, punishments);
@@ -572,14 +610,14 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
-                {tasks.length === 0 ? (
+                {filteredTasks.length === 0 ? (
                   <tr>
                     <td colSpan={daysInMonth + 1} className="py-14 text-center">
-                      <p className="font-serif-app italic text-sm opacity-40">No rituals created yet</p>
+                      <p className="font-serif-app italic text-sm opacity-40">No rituals match this category filter</p>
                     </td>
                   </tr>
                 ) : (
-                  tasks.map((task) => {
+                  filteredTasks.map((task) => {
                     const s = streak(task);
                     const isDay2Risk = isDay2WarningActive(task, now);
                     const locked = isTaskLocked(task.id, punishments);
