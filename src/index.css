@@ -1,193 +1,286 @@
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════════
+   CHRONO MATRIX — Cinematic Dark Theme
+   ═══════════════════════════════════════════════════════ */
+
 :root {
-  --font-serif: 'Roboto Serif', Georgia, 'Times New Roman', serif;
-  --font-display: 'Playfair Display', 'Roboto Serif', Georgia, serif;
-  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg-void: #050507;
+  --bg-deep: #08090c;
+  --bg-surface: #0e1015;
+  --bg-card: #131519;
+  --bg-card-hover: #1a1d24;
 
-  /* Core overlay & code syntax tokens */
-  --ui-background: #000000;
-  --ui-surface: #1f1f1f;
-  --ui-hover: #101010;
-  --ui-border: #484747;
-  --ui-text: #ffffff;
-  --ui-text-secondary: #f2f2f2;
-  --ui-white-50: rgba(255, 255, 255, 0.5);
-  --ui-white-20: rgba(255, 255, 255, 0.2);
-  --ui-black-20: rgba(0, 0, 0, 0.2);
+  --accent-cyan: #00e5ff;
+  --accent-cyan-dim: rgba(0, 229, 255, 0.15);
+  --accent-amber: #f59e0b;
+  --accent-amber-dim: rgba(245, 158, 11, 0.12);
+  --accent-purple: #a855f7;
 
-  --ui-code-surface: #252525;
-  --ui-code-keyword: #f84d4d;
-  --ui-code-type: #ffa65b;
-  --ui-code-function: #a067b9;
-  --ui-code-value: #4db6f8;
-  --ui-code-comment: rgba(255, 255, 255, 0.35);
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #52525b;
+  --text-dim: #3f3f46;
 
-  /* Dark metaball pill theme (default for Pond, TV Room, Footer) */
-  --ui-pill-fill: rgba(0, 0, 0, 0.2);
-  --ui-pill-item: #000000;
-  --ui-pill-hover: #1f1f1f;
-  --ui-pill-item-shadow: inset 0 -2px 2px 0 rgba(0, 0, 0, 0.25);
-  --ui-pill-text: #ffffff;
-  --ui-pill-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
-  --ui-pill-action: #000000;
-  --ui-pill-action-ink: #ffffff;
-  --ui-pill-action-shadow: inset 0 -2px 2px 0 rgba(0, 0, 0, 0.25);
-  --ui-pill-pressed: #ffffff;
-  --ui-pill-pressed-ink: #1a1a1a;
-  --ui-pill-ring: #ffffff;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-hover: rgba(255, 255, 255, 0.12);
 
-  /* Paper / Docs palette */
-  --paper-page: #f7f3ef;
-  --paper-beige: #f2eeea;
-  --paper-track: #e6e2dd;
-  --paper-item: #d4d2cf;
-  --paper-hover: #e3e0dc;
-  --paper-ink: #787878;
-  --paper-black: #191919;
-  --paper-code-bg: #ebe7e3;
-  --paper-code-border: #d6d2cd;
-}
-
-/* Light / Frosted Crystal Glass pill theme (over bright blue sky scenes) */
-[data-pill-theme='light'] {
-  --ui-pill-fill: rgba(255, 255, 255, 0.22);
-  --ui-pill-item: rgba(255, 255, 255, 0.24);
-  --ui-pill-hover: rgba(255, 255, 255, 0.38);
-  --ui-pill-item-shadow: inset 0 0 12px 0 rgba(255, 255, 255, 0.14), inset 0 0 6px 2px rgba(255, 255, 255, 0.56), inset 0 0 2px 0 rgba(255, 255, 255, 0.72);
-  --ui-pill-text: #ffffff;
-  --ui-pill-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
-  --ui-pill-action: rgba(255, 255, 255, 0.85);
-  --ui-pill-action-ink: #1a1a1a;
-  --ui-pill-action-shadow: inset 0 0 2px 2px #ffffff, inset 0 -1px 2px 0 rgba(39, 255, 255, 0.32);
-  --ui-pill-pressed: #ffffff;
-  --ui-pill-pressed-ink: #1a1a1a;
-  --ui-pill-ring: #ffffff;
-}
-
-[data-docs-scheme='dark'] {
-  --paper-page: #0a0705;
-  --paper-beige: #120e0b;
-  --paper-track: #1c1814;
-  --paper-item: #25201b;
-  --paper-hover: #2d2823;
-  --paper-ink: #7d7771;
-  --paper-black: #d7d2cd;
-  --paper-code-bg: #171411;
-  --paper-code-border: #2a241f;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Roboto Serif', Georgia, serif;
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #27272a transparent;
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  background-color: #f2eeea;
-  color: #1b1b1a;
-  font-family: var(--font-serif);
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  line-height: 1.6;
 }
 
-.font-serif-lettra {
-  font-family: var(--font-serif);
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+::selection {
+  background: rgba(0, 229, 255, 0.25);
+  color: #fff;
 }
 
-.font-mono-lettra {
-  font-family: var(--font-mono);
+/* ── Cinematic Text Animations ───────────────────────── */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 
-/* Gooey metaball pill group styling matching Lettra navbar & docs controls */
-.lettra-pill {
-  background: var(--ui-pill-item);
-  color: var(--ui-pill-text);
-  text-shadow: var(--ui-pill-text-shadow);
-  box-shadow: var(--ui-pill-item-shadow);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: background 180ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease;
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
 }
 
-.lettra-pill:hover {
-  background: var(--ui-pill-hover);
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
 }
 
-.lettra-pill-group {
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.14));
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
 }
 
-.lettra-pill-bridge {
-  background: var(--ui-pill-fill);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+@keyframes driftSlow {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(15px, -8px) rotate(2deg); }
+  50% { transform: translate(-5px, 10px) rotate(-1deg); }
+  75% { transform: translate(-12px, -5px) rotate(1.5deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
 }
 
-/* Sound waveform equalizer inside pill */
-@keyframes waveBar1 {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
-}
-@keyframes waveBar2 {
-  0%, 100% { transform: scaleY(0.9); }
-  50% { transform: scaleY(0.3); }
-}
-@keyframes waveBar3 {
-  0%, 100% { transform: scaleY(0.5); }
-  50% { transform: scaleY(0.95); }
-}
-@keyframes waveBar4 {
-  0%, 100% { transform: scaleY(0.75); }
-  50% { transform: scaleY(0.25); }
+@keyframes scrollChevron {
+  0% { opacity: 0; transform: translateY(-8px); }
+  40% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 0; transform: translateY(8px); }
 }
 
-.wave-active .wbar-1 { animation: waveBar1 0.8s ease-in-out infinite; }
-.wave-active .wbar-2 { animation: waveBar2 0.7s ease-in-out infinite; }
-.wave-active .wbar-3 { animation: waveBar3 0.9s ease-in-out infinite; }
-.wave-active .wbar-4 { animation: waveBar4 0.65s ease-in-out infinite; }
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
 
-/* Read-more drawer warm fade mist */
-.lettra-drawer-bg {
+/* ── Utility Classes ─────────────────────────────────── */
+
+.cinema-reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  filter: blur(8px);
+  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cinema-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.cinema-reveal-delay-1 { transition-delay: 0.15s; }
+.cinema-reveal-delay-2 { transition-delay: 0.3s; }
+.cinema-reveal-delay-3 { transition-delay: 0.45s; }
+.cinema-reveal-delay-4 { transition-delay: 0.6s; }
+.cinema-reveal-delay-5 { transition-delay: 0.75s; }
+
+.glow-cyan {
+  text-shadow: 0 0 30px rgba(0, 229, 255, 0.35), 0 0 60px rgba(0, 229, 255, 0.12);
+}
+
+.glow-amber {
+  text-shadow: 0 0 30px rgba(245, 158, 11, 0.35), 0 0 60px rgba(245, 158, 11, 0.12);
+}
+
+.glow-box-cyan {
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.15), 0 0 60px rgba(0, 229, 255, 0.05), inset 0 0 30px rgba(0, 229, 255, 0.03);
+}
+
+.glow-box-amber {
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.15), 0 0 60px rgba(245, 158, 11, 0.05);
+}
+
+.shimmer-text {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.78) 12%,
-    rgba(255, 255, 255, 0.97) 26%,
-    #ffffff 100%
+    var(--text-secondary) 0%,
+    var(--text-primary) 25%,
+    var(--accent-cyan) 50%,
+    var(--text-primary) 75%,
+    var(--text-secondary) 100%
   );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
 }
 
-/* Custom CRT Scanline Shader overlay */
-.crt-scanlines {
-  background-image: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 50%,
-    rgba(0, 0, 0, 0.28) 50%
-  );
-  background-size: 100% 4px;
+/* ── Feature Card 3D ─────────────────────────────────── */
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 2.5rem;
+  transform-style: preserve-3d;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
 }
 
-/* Parchment watercolor & stain texture */
-.parchment-sheet {
-  background-color: #f4ead6;
-  background-image:
-    radial-gradient(circle at 82% 18%, rgba(196, 152, 86, 0.28) 0%, transparent 45%),
-    radial-gradient(circle at 18% 85%, rgba(182, 138, 72, 0.26) 0%, transparent 48%),
-    radial-gradient(circle at 72% 78%, rgba(175, 132, 68, 0.34) 0%, transparent 38%),
-    linear-gradient(125deg, #f8f0df 0%, #eedfc3 55%, #e7d4b3 100%);
-  box-shadow:
-    inset 0 0 38px rgba(145, 102, 48, 0.22),
-    0 25px 60px rgba(0, 0, 0, 0.36);
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
 }
 
-/* Flower stamp reveal clip wipe */
-@keyframes flowerReveal {
-  0% { clip-path: circle(0% at 50% 50%); }
-  100% { clip-path: circle(135% at 50% 50%); }
+.feature-card:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-card-hover);
+  transform: translateY(-6px) scale(1.01);
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+.feature-card.accent-cyan::before {
+  background: radial-gradient(circle at 30% 30%, rgba(0, 229, 255, 0.06) 0%, transparent 60%);
+}
+
+.feature-card.accent-amber::before {
+  background: radial-gradient(circle at 70% 30%, rgba(245, 158, 11, 0.06) 0%, transparent 60%);
+}
+
+.feature-card.accent-purple::before {
+  background: radial-gradient(circle at 50% 70%, rgba(168, 85, 247, 0.06) 0%, transparent 60%);
+}
+
+.feature-card.accent-green::before {
+  background: radial-gradient(circle at 30% 70%, rgba(16, 185, 129, 0.06) 0%, transparent 60%);
+}
+
+/* ── Notification Cards (Problem Section) ────────────── */
+
+.notification-float {
+  animation: driftSlow 12s ease-in-out infinite;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── CTA Button ──────────────────────────────────────── */
+
+.cta-button {
+  position: relative;
+  padding: 1rem 3rem;
+  border-radius: 60px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  color: #050507;
+  background: linear-gradient(135deg, var(--accent-cyan), #06b6d4);
+  border: none;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.cta-button::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 62px;
+  background: linear-gradient(135deg, var(--accent-cyan), #06b6d4, var(--accent-amber));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  filter: blur(16px);
+}
+
+.cta-button:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.cta-button:hover::after {
+  opacity: 0.6;
+}
+
+.cta-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ── Preloader ───────────────────────────────────────── */
+
+.preloader-bg {
+  background: radial-gradient(ellipse at center, #0a0d14 0%, #050507 100%);
+}
+
+/* ── Section Dividers ────────────────────────────────── */
+
+.section-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
 }
