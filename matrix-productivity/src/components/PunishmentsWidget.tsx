@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import type { PunishmentRecord } from '../types';
 import { CheckCircle2, ShieldCheck, Lock, RotateCcw } from 'lucide-react';
 
@@ -16,9 +17,15 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
   const served = punishments.filter((p) => p.served);
 
   return (
-    <div className="w-full space-y-4 page-enter">
+    <div className="w-full space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl liquid-glass border border-white/10">
+      <motion.div 
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl liquid-glass border border-white/10"
+      >
         <div>
           <h2 className="text-xl sm:text-2xl font-bold font-serif-app tracking-tight text-white">
             Discipline Tribunal
@@ -32,14 +39,14 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
         {onOpenResetModal && (
           <button
             onClick={onOpenResetModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono opacity-80 hover:opacity-100 transition-all cursor-pointer self-start sm:self-auto text-white"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono opacity-80 hover:opacity-100 transition-all cursor-pointer self-start sm:self-auto text-white shadow-sm"
             title="Returned after a break? Reset strikes and start fresh today"
           >
             <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
             <span>Fresh Start / Reset</span>
           </button>
         )}
-      </div>
+      </motion.div>
 
       {/* Active Penalties */}
       <div className="space-y-3">
@@ -51,7 +58,7 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
                 {pending.length} Ritual{pending.length > 1 ? 's' : ''} Frozen
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]">
                 All Systems Clear
               </span>
             )}
@@ -68,20 +75,40 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
         </div>
 
         {pending.length === 0 ? (
-          <div className="liquid-glass rounded-3xl p-8 sm:p-12 text-center border border-white/12 space-y-3 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-6 h-6 text-emerald-400" />
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="liquid-glass rounded-3xl p-8 sm:p-12 text-center border border-white/12 space-y-4 shadow-[0_20px_60px_rgba(0,0,0,0.7)] relative overflow-hidden"
+          >
+            <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
+              {/* Pulsing beacon radar rings */}
+              <motion.div 
+                animate={{ scale: [1, 1.8, 1], opacity: [0.4, 0, 0.4] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-0 rounded-2xl bg-emerald-500/20 border border-emerald-500/30"
+              />
+              <div className="relative w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                <ShieldCheck className="w-6 h-6 text-emerald-400" />
+              </div>
             </div>
-            <h4 className="font-serif-app font-semibold text-lg text-white">Sovereign Discipline Intact</h4>
-            <p className="font-serif-app italic text-xs sm:text-sm opacity-60 max-w-md mx-auto text-[#d4d4d8]">
-              No 48-hour breaches recorded. Keep maintaining consistency every single day to prevent your ritual matrix from freezing.
-            </p>
-          </div>
+            <div>
+              <h4 className="font-serif-app font-semibold text-xl text-white">Sovereign Discipline Intact</h4>
+              <p className="font-serif-app italic text-xs sm:text-sm opacity-60 max-w-md mx-auto text-[#d4d4d8] mt-1">
+                No 48-hour breaches recorded. Keep maintaining consistency every single day to prevent your ritual matrix from freezing.
+              </p>
+            </div>
+          </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {pending.map((p) => (
-              <div
+            {pending.map((p, idx) => (
+              <motion.div
                 key={p.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 className="liquid-glass rounded-3xl p-5 space-y-3 border-l-2 border-l-rose-500 border-white/12 relative shadow-xl"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono">
@@ -111,13 +138,13 @@ export const PunishmentsWidget: React.FC<PunishmentsWidgetProps> = ({
                   </span>
                   <button
                     onClick={() => onMarkServed(p.id)}
-                    className="px-3 py-1.5 rounded-xl btn-solid-invert font-mono text-xs font-bold transition-all btn-press flex items-center gap-1.5 cursor-pointer shadow-md"
+                    className="px-3.5 py-1.5 rounded-xl bg-white text-black font-mono text-xs font-bold transition-all hover:bg-white/90 flex items-center gap-1.5 cursor-pointer shadow-md"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Serve & Unlock</span>
                   </button>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}

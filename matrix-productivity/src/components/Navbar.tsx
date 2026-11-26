@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import type { UserStats, ThemeMode } from '../types';
 import type { User } from '../services/firebase';
 import {
@@ -118,12 +119,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onScrollToSection(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full transition-all cursor-pointer relative ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full transition-all cursor-pointer relative z-10 ${
                   isAct
-                    ? 'btn-solid-invert font-bold shadow-md'
-                    : 'opacity-60 hover:opacity-100 hover:bg-white/[0.06]'
+                    ? 'text-black font-bold'
+                    : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
+                {isAct && (
+                  <motion.div
+                    layoutId="navbar-active-tab-indicator"
+                    className="absolute inset-0 bg-white rounded-full -z-10 shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                  />
+                )}
                 <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
                 {tab.id === 'section-accountability' && activeStrikesCount > 0 && (

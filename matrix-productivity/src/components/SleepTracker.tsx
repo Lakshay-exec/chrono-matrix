@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import type { SleepRecord } from '../types';
 import { 
   Moon, 
@@ -249,12 +250,19 @@ export const SleepTracker: React.FC<SleepTrackerProps> = ({ records, onSaveRecor
                       <div className="opacity-60 text-[10px]">Quality: {c.rec.quality}</div>
                     </div>
                   )}
-                  <div className="w-full max-w-[28px]">
-                    <div
-                      className={`w-full rounded-t-md transition-all ${
-                        c.hrs >= 8 ? 'bg-current opacity-90' : c.hrs > 0 ? 'bg-current/60' : 'bg-current/10'
+                  <div className="w-full max-w-[28px] h-full flex items-end">
+                    <motion.div
+                      initial={{ height: 0 }}
+                      whileInView={{ height: `${pct}%` }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ duration: 0.7, delay: idx * 0.035, ease: [0.16, 1, 0.3, 1] }}
+                      className={`w-full rounded-t-md transition-colors ${
+                        c.hrs >= 8 
+                          ? 'bg-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.5)]' 
+                          : c.hrs > 0 
+                            ? 'bg-white/70' 
+                            : 'bg-white/10'
                       }`}
-                      style={{ height: `${pct}%` }}
                     />
                   </div>
                   <div className="mt-2 text-center w-full">

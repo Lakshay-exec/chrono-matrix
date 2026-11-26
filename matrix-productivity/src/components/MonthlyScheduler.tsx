@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import type { Task, DailyJournalEntry, PunishmentRecord } from '../types';
 import { 
   ChevronLeft, 
@@ -302,14 +303,16 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
                   fill="none"
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
-                <path
-                  className="text-emerald-400 transition-all duration-500 ease-out"
-                  strokeDasharray={`${todayProgressPct}, 100`}
+                <motion.path
+                  className="text-emerald-400"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   stroke="currentColor"
                   fill="none"
-                  style={{ filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }}
+                  style={{ filter: 'drop-shadow(0 0 6px rgba(16,185,129,0.7))' }}
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: todayProgressPct / 100 }}
+                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
               </svg>
@@ -347,7 +350,13 @@ export const MonthlyScheduler: React.FC<MonthlySchedulerProps> = ({
       )}
 
       {/* MATRIX TABLE CONTAINER */}
-      <div className="liquid-glass rounded-3xl overflow-hidden border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+      <div className="liquid-glass rounded-3xl overflow-hidden border border-white/12 shadow-[0_20px_60px_rgba(0,0,0,0.7)] relative">
+        {/* Ambient Radar Laser Scan */}
+        <motion.div
+          className="absolute left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent pointer-events-none z-30"
+          animate={{ top: ['0%', '100%', '0%'] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+        />
         
         {/* ===================== VIEW 1: WEEK VIEW (100% Screen Fit on Mobile) ===================== */}
         {viewMode === 'week' && (

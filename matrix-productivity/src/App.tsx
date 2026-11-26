@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useScroll, useSpring, motion } from 'framer-motion';
 import type { 
   Task, 
   SleepRecord, 
@@ -77,9 +78,15 @@ export default function App() {
   const [potatoMode, setPotatoMode] = useState(() => getPotatoMode());
   const [theme, setTheme] = useState<ThemeMode>(() => getLocalTheme());
 
-  // Active branch section
+  // Active branch section & dashboard layout (Continuous Stream vs Focused Deck)
   const [activeSection, setActiveSection] = useState<string>('section-matrix');
   const [landingRealm, setLandingRealm] = useState<string>('hero');
+  const [dashboardLayout, setDashboardLayout] = useState<'stream' | 'deck'>('stream');
+
+  // Scroll stream ref & progress
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ container: scrollContainerRef });
+  const scrollScaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
   // Modals
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
@@ -105,23 +112,56 @@ export default function App() {
     saveLocalTheme(theme);
   }, [theme]);
 
+  // Scroll spy for Continuous Stream mode
+  useEffect(() => {
+    if (viewMode !== 'app' || dashboardLayout !== 'stream') return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const sectionElements = SLIDE_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (sectionElements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      {
+        root: container,
+        threshold: [0.2, 0.5, 0.8],
+      }
+    );
+
+    sectionElements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [viewMode, dashboardLayout]);
+
   // Keyboard navigation across branches (1, 2, 3, 4, ArrowLeft, ArrowRight)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.key === 'ArrowRight' || e.key === 'j') handleNextSlide();
       if (e.key === 'ArrowLeft' || e.key === 'k') handlePrevSlide();
-      if (e.key === '1') setActiveSection(SLIDE_IDS[0]);
-      if (e.key === '2') setActiveSection(SLIDE_IDS[1]);
-      if (e.key === '3') setActiveSection(SLIDE_IDS[2]);
-      if (e.key === '4') setActiveSection(SLIDE_IDS[3]);
+      if (e.key === '1') handleScrollToSection(SLIDE_IDS[0]);
+      if (e.key === '2') handleScrollToSection(SLIDE_IDS[1]);
+      if (e.key === '3') handleScrollToSection(SLIDE_IDS[2]);
+      if (e.key === '4') handleScrollToSection(SLIDE_IDS[3]);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeSection]);
+  }, [activeSection, dashboardLayout]);
 
   const handleScrollToSection = (sectionId: string) => {
     setActiveSection(sectionId);
+    if (dashboardLayout === 'stream') {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
   };
 
   const handlePrevSlide = () => {
@@ -383,63 +423,147 @@ export default function App() {
         />
       </div>
 
-      {/* Precision Viewport Deck: 100% Screen-Fit with Silky Page Transitions */}
-      <main className="flex-1 w-full min-h-0 flex flex-col overflow-hidden">
-        <FluidDeck
-          activeSection={activeSection}
-          onSectionChange={setActiveSection}
-          modules={[
-            {
-              id: 'section-matrix',
-              label: 'Ritual Matrix',
-              component: (
-                <MonthlyScheduler
-                  tasks={tasks}
-                  journal={journal}
-                  punishments={punishments}
-                  onToggleCell={handleToggleCell}
-                  onAddTaskClick={() => setIsAddTaskOpen(true)}
-                  onDeleteTask={handleDeleteTask}
-                  onNavigateToTribunal={() => setActiveSection('section-accountability')}
-                  onOpenResetModal={() => setIsResetModalOpen(true)}
-                  potatoMode={potatoMode}
-                />
-              ),
-            },
-            {
-              id: 'section-curve',
-              label: '1% Trajectory Curve',
-              component: (
-                <ProductivityCurve
-                  tasks={tasks}
-                  potatoMode={potatoMode}
-                />
-              ),
-            },
-            {
-              id: 'section-sleep',
-              label: 'Circadian Sleep',
-              component: (
-                <SleepTracker
-                  records={sleepRecords}
-                  onSaveRecord={handleSaveSleep}
-                />
-              ),
-            },
-            {
-              id: 'section-accountability',
-              label: 'Discipline Tribunal',
-              component: (
-                <PunishmentsWidget
-                  punishments={punishments}
-                  onMarkServed={handleMarkServed}
-                  onOpenResetModal={() => setIsResetModalOpen(true)}
-                />
-              ),
-            },
-          ]}
-          potatoMode={potatoMode}
-        />
+      {/* Precision Viewport Deck / MotionSites Continuous Scroll Stream */}
+      <main className="flex-1 w-full min-h-0 flex flex-col overflow-hidden relative">
+        {/* Top Glowing MotionSites Scroll Progress Bar */}
+        {dashboardLayout === 'stream' && (
+          <motion.div
+            style={{ scaleX: scrollScaleX }}
+            className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 z-50 origin-left shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+          />
+        )}
+
+        {dashboardLayout === 'stream' ? (
+          <div
+            ref={scrollContainerRef}
+            className="flex-1 w-full overflow-y-auto overflow-x-hidden scroll-smooth px-3 sm:px-6 py-4 space-y-12 max-w-7xl mx-auto"
+            style={{ scrollbarGutter: 'stable' }}
+          >
+            {/* 1. Ritual Matrix Section */}
+            <motion.section
+              id="section-matrix"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="scroll-mt-6 space-y-3"
+            >
+              <MonthlyScheduler
+                tasks={tasks}
+                journal={journal}
+                punishments={punishments}
+                onToggleCell={handleToggleCell}
+                onAddTaskClick={() => setIsAddTaskOpen(true)}
+                onDeleteTask={handleDeleteTask}
+                onNavigateToTribunal={() => handleScrollToSection('section-accountability')}
+                onOpenResetModal={() => setIsResetModalOpen(true)}
+                potatoMode={potatoMode}
+              />
+            </motion.section>
+
+            {/* 2. 1% Compounding Trajectory Section */}
+            <motion.section
+              id="section-curve"
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="scroll-mt-8 pt-8 border-t border-white/[0.08] space-y-3"
+            >
+              <ProductivityCurve
+                tasks={tasks}
+                potatoMode={potatoMode}
+              />
+            </motion.section>
+
+            {/* 3. Circadian Sleep Section */}
+            <motion.section
+              id="section-sleep"
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="scroll-mt-8 pt-8 border-t border-white/[0.08] space-y-3"
+            >
+              <SleepTracker
+                records={sleepRecords}
+                onSaveRecord={handleSaveSleep}
+              />
+            </motion.section>
+
+            {/* 4. Discipline Tribunal Section */}
+            <motion.section
+              id="section-accountability"
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="scroll-mt-8 pt-8 border-t border-white/[0.08] space-y-3 pb-8"
+            >
+              <PunishmentsWidget
+                punishments={punishments}
+                onMarkServed={handleMarkServed}
+                onOpenResetModal={() => setIsResetModalOpen(true)}
+              />
+            </motion.section>
+          </div>
+        ) : (
+          <FluidDeck
+            activeSection={activeSection}
+            onSectionChange={setActiveSection}
+            modules={[
+              {
+                id: 'section-matrix',
+                label: 'Ritual Matrix',
+                component: (
+                  <MonthlyScheduler
+                    tasks={tasks}
+                    journal={journal}
+                    punishments={punishments}
+                    onToggleCell={handleToggleCell}
+                    onAddTaskClick={() => setIsAddTaskOpen(true)}
+                    onDeleteTask={handleDeleteTask}
+                    onNavigateToTribunal={() => setActiveSection('section-accountability')}
+                    onOpenResetModal={() => setIsResetModalOpen(true)}
+                    potatoMode={potatoMode}
+                  />
+                ),
+              },
+              {
+                id: 'section-curve',
+                label: '1% Trajectory Curve',
+                component: (
+                  <ProductivityCurve
+                    tasks={tasks}
+                    potatoMode={potatoMode}
+                  />
+                ),
+              },
+              {
+                id: 'section-sleep',
+                label: 'Circadian Sleep',
+                component: (
+                  <SleepTracker
+                    records={sleepRecords}
+                    onSaveRecord={handleSaveSleep}
+                  />
+                ),
+              },
+              {
+                id: 'section-accountability',
+                label: 'Discipline Tribunal',
+                component: (
+                  <PunishmentsWidget
+                    punishments={punishments}
+                    onMarkServed={handleMarkServed}
+                    onOpenResetModal={() => setIsResetModalOpen(true)}
+                  />
+                ),
+              },
+            ]}
+            potatoMode={potatoMode}
+          />
+        )}
       </main>
 
       {/* Bottom Floating Navigation Dock */}
@@ -466,13 +590,13 @@ export default function App() {
           })}
         </div>
 
-        {/* Desktop View: Left / Right Arrows + Slide Counter + Offline Hub */}
+        {/* Desktop View: Left / Right Arrows + Slide Counter + Layout Switcher */}
         <div className="hidden md:flex items-center gap-3">
           <button
             onClick={handlePrevSlide}
             disabled={SLIDE_IDS.indexOf(activeSection) === 0}
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg glass-card opacity-70 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed btn-press transition-all cursor-pointer"
-            title="Previous Tab"
+            title="Previous Section"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span>Prev</span>
@@ -484,7 +608,7 @@ export default function App() {
               <button
                 key={sId}
                 onClick={() => handleScrollToSection(sId)}
-                title={`Tab ${i + 1}`}
+                title={`Section ${i + 1}`}
                 className={`transition-all duration-300 rounded-full cursor-pointer ${
                   activeSection === sId
                     ? 'w-5 h-1.5 bg-current opacity-90'
@@ -502,11 +626,37 @@ export default function App() {
             onClick={handleNextSlide}
             disabled={SLIDE_IDS.indexOf(activeSection) === SLIDE_IDS.length - 1}
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg glass-card opacity-70 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed btn-press transition-all cursor-pointer"
-            title="Next Tab"
+            title="Next Section"
           >
             <span>Next</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
+
+          {/* Layout Mode Pill (Continuous Stream vs Focused Deck) */}
+          <div className="flex items-center p-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono ml-2">
+            <button
+              onClick={() => setDashboardLayout('stream')}
+              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                dashboardLayout === 'stream'
+                  ? 'bg-white text-black font-bold shadow-sm'
+                  : 'text-white/50 hover:text-white'
+              }`}
+              title="Continuous Scroll Stream (Motion Site)"
+            >
+              Scroll Stream
+            </button>
+            <button
+              onClick={() => setDashboardLayout('deck')}
+              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                dashboardLayout === 'deck'
+                  ? 'bg-white text-black font-bold shadow-sm'
+                  : 'text-white/50 hover:text-white'
+              }`}
+              title="Single Card Deck"
+            >
+              Deck
+            </button>
+          </div>
         </div>
 
         <div className="hidden md:flex items-center gap-3 opacity-60">
