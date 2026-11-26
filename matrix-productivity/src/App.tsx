@@ -31,6 +31,7 @@ import { AddTaskModal } from './components/AddTaskModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { DownloadPage } from './components/DownloadPage';
 import { FluidDeck } from './components/FluidDeck';
+import { CinematicDashboardScroller } from './components/CinematicDashboardScroller';
 import { LegalModal } from './components/LegalPages';
 import { 
   scanAndAutoAssignPunishments, 
@@ -78,10 +79,10 @@ export default function App() {
   const [potatoMode, setPotatoMode] = useState(() => getPotatoMode());
   const [theme, setTheme] = useState<ThemeMode>(() => getLocalTheme());
 
-  // Active branch section & dashboard layout (Continuous Stream vs Focused Deck)
+  // Active branch section & dashboard layout (Cinema Scene vs Continuous Stream vs Focused Deck)
   const [activeSection, setActiveSection] = useState<string>('section-matrix');
   const [landingRealm, setLandingRealm] = useState<string>('hero');
-  const [dashboardLayout, setDashboardLayout] = useState<'stream' | 'deck'>('stream');
+  const [dashboardLayout, setDashboardLayout] = useState<'cinema' | 'stream' | 'deck'>('cinema');
 
   // Scroll stream ref & progress
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -433,7 +434,23 @@ export default function App() {
           />
         )}
 
-        {dashboardLayout === 'stream' ? (
+        {dashboardLayout === 'cinema' ? (
+          <CinematicDashboardScroller
+            tasks={tasks}
+            journal={journal}
+            punishments={punishments}
+            sleepRecords={sleepRecords}
+            onToggleCell={handleToggleCell}
+            onAddTaskClick={() => setIsAddTaskOpen(true)}
+            onDeleteTask={handleDeleteTask}
+            onOpenResetModal={() => setIsResetModalOpen(true)}
+            onSaveSleep={handleSaveSleep}
+            onMarkServed={handleMarkServed}
+            activeSection={activeSection}
+            onSectionChange={setActiveSection}
+            potatoMode={potatoMode}
+          />
+        ) : dashboardLayout === 'stream' ? (
           <div
             ref={scrollContainerRef}
             className="flex-1 w-full overflow-y-auto overflow-x-hidden scroll-smooth px-3 sm:px-6 py-4 space-y-12 max-w-7xl mx-auto"
@@ -632,8 +649,19 @@ export default function App() {
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          {/* Layout Mode Pill (Continuous Stream vs Focused Deck) */}
+          {/* Layout Mode Pill (Cinema vs Continuous Stream vs Focused Deck) */}
           <div className="flex items-center p-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono ml-2">
+            <button
+              onClick={() => setDashboardLayout('cinema')}
+              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                dashboardLayout === 'cinema'
+                  ? 'bg-white text-black font-bold shadow-sm'
+                  : 'text-white/50 hover:text-white'
+              }`}
+              title="Cinematic Movie Scene Scroller"
+            >
+              🎬 Cinema
+            </button>
             <button
               onClick={() => setDashboardLayout('stream')}
               className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
@@ -643,7 +671,7 @@ export default function App() {
               }`}
               title="Continuous Scroll Stream (Motion Site)"
             >
-              Scroll Stream
+              Stream
             </button>
             <button
               onClick={() => setDashboardLayout('deck')}
