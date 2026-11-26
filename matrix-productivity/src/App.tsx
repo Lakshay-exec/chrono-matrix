@@ -16,7 +16,7 @@ import {
 } from './services/storage';
 import { auth, onAuthStateChanged, logoutUser, type User } from './services/firebase';
 
-import { FabianLandingPage as LandingHero } from './components/FabianLandingPage';
+import { FabianSiteShell } from './components/fabian/FabianSiteShell';
 import { AuthGate } from './components/AuthGate';
 import { Navbar } from './components/Navbar';
 import { MouseAura } from './components/MouseAura';
@@ -82,7 +82,6 @@ export default function App() {
 
   // Active branch section & dashboard layout (Cinema Scene vs Continuous Stream vs Focused Deck)
   const [activeSection, setActiveSection] = useState<string>('section-matrix');
-  const [landingRealm, setLandingRealm] = useState<string>('hero');
   const [dashboardLayout, setDashboardLayout] = useState<'cinema' | 'stream' | 'deck'>('cinema');
 
   // Scroll stream ref & progress
@@ -331,24 +330,24 @@ export default function App() {
     );
   }
 
-  // 1. Landing View
-  if (!user && !isGuest && viewMode === 'landing') {
+  // 1. Showcase / Landing View (Works both before login and when switching back from workspace)
+  if (viewMode === 'landing') {
     return (
-      <div className="relative min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-main)] overflow-x-hidden">
-        <CosmicBackground activeRealm={landingRealm} potatoMode={potatoMode} theme={theme} />
-        <MouseAura enabled={!potatoMode} />
-        <LandingHero
-          isLight={theme === 'light'}
-          onGetStarted={() => setViewMode('auth')}
-          onExploreOffline={() => {
-            setIsGuest(true);
-            setViewMode('app');
-          }}
-          onRealmChange={setLandingRealm}
-          onOpenPrivacy={() => setViewMode('privacy')}
-          onOpenTerms={() => setViewMode('terms')}
-        />
-      </div>
+      <FabianSiteShell
+        onGetStarted={() => {
+          if (user || isGuest) setViewMode('app');
+          else setViewMode('auth');
+        }}
+        onExploreOffline={(targetSection) => {
+          if (targetSection) setActiveSection(targetSection);
+          setIsGuest(true);
+          setViewMode('app');
+        }}
+        onOpenDownload={() => setViewMode('download')}
+        onOpenPrivacy={() => setViewMode('privacy')}
+        onOpenTerms={() => setViewMode('terms')}
+        potatoMode={potatoMode}
+      />
     );
   }
 
@@ -396,15 +395,15 @@ export default function App() {
 
   // 4. Horizontal Scrolling Deck Dashboard
   return (
-    <div className={`min-h-[100dvh] w-full max-w-full bg-[#040405] text-[#ededed] p-2 sm:p-4 md:p-6 font-sans-app overflow-x-hidden transition-colors relative selection:bg-white selection:text-black ${potatoMode ? 'potato-mode' : ''}`}>
+    <div className={`min-h-[100dvh] w-full max-w-full bg-[#08080a] text-[#f3f3ef] font-sans-app overflow-x-hidden transition-colors relative selection:bg-[#a2e2e1] selection:text-[#071012] ${potatoMode ? 'potato-mode' : ''}`}>
       {/* Dynamic Cosmic Starfield & Morphing Galaxy Background */}
       <CosmicBackground activeRealm={activeSection} potatoMode={potatoMode} theme={theme} />
 
       {/* Interactive mouse ambient aura */}
       <MouseAura enabled={!potatoMode} />
 
-      {/* INSET STAGE FRAME — Unified with MotionSites Architecture */}
-      <div className="relative w-full max-w-[1536px] mx-auto min-h-[calc(100dvh-1rem)] sm:min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[24px] sm:rounded-[32px] md:rounded-[40px] border border-white/[0.08] bg-[#08080a] overflow-hidden inset-stage-frame flex flex-col justify-between">
+      {/* ARCHITECTURAL WORKSPACE FRAME */}
+      <div className="relative w-full max-w-[1600px] mx-auto min-h-[100dvh] border-x border-white/[0.08] bg-[#08080a]/92 flex flex-col justify-between">
         {/* Top Navbar with 1-click horizontal jump buttons */}
         <Navbar
         stats={stats}
@@ -665,63 +664,61 @@ export default function App() {
           </button>
 
           {/* Layout Mode Pill (Cinema vs Continuous Stream vs Focused Deck) */}
-          <div className="flex items-center p-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono ml-2">
+          <div className="flex items-center p-0.5 border border-white/15 bg-black/40 text-[10px] font-mono-tech ml-2">
             <button
               onClick={() => setDashboardLayout('cinema')}
-              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+              className={`px-2.5 py-1 transition-all cursor-pointer ${
                 dashboardLayout === 'cinema'
-                  ? 'bg-white text-black font-bold shadow-sm'
+                  ? 'bg-[#f3f3ef] text-[#08080a] font-bold'
                   : 'text-white/50 hover:text-white'
               }`}
-              title="Cinematic Movie Scene Scroller"
+              title="Cinematic Scene Mode"
             >
-              🎬 Cinema
+              [ CINEMA ]
             </button>
             <button
               onClick={() => setDashboardLayout('stream')}
-              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+              className={`px-2.5 py-1 transition-all cursor-pointer ${
                 dashboardLayout === 'stream'
-                  ? 'bg-white text-black font-bold shadow-sm'
+                  ? 'bg-[#f3f3ef] text-[#08080a] font-bold'
                   : 'text-white/50 hover:text-white'
               }`}
-              title="Continuous Scroll Stream (Motion Site)"
+              title="Continuous Scroll Stream"
             >
-              Stream
+              [ STREAM ]
             </button>
             <button
               onClick={() => setDashboardLayout('deck')}
-              className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+              className={`px-2.5 py-1 transition-all cursor-pointer ${
                 dashboardLayout === 'deck'
-                  ? 'bg-white text-black font-bold shadow-sm'
+                  ? 'bg-[#f3f3ef] text-[#08080a] font-bold'
                   : 'text-white/50 hover:text-white'
               }`}
               title="Single Card Deck"
             >
-              Deck
+              [ DECK ]
             </button>
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-3 opacity-60">
+        <div className="hidden md:flex items-center gap-4 font-mono-tech text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
           <button
             onClick={() => setViewMode('landing')}
-            className="hover:underline opacity-70 hover:opacity-100 cursor-pointer"
+            className="hover:text-[#a2e2e1] transition-colors cursor-pointer"
           >
-            System
+            [ ↖ SHOWCASE ]
           </button>
-          <span>•</span>
           <button
             onClick={() => setViewMode('download')}
-            className="hover:underline opacity-70 hover:opacity-100 cursor-pointer"
+            className="hover:text-[#f3f3ef] transition-colors cursor-pointer"
           >
-            Offline Hub
+            [ OFFLINE HUB ]
           </button>
-          <span>•</span>
           <button
             onClick={() => setViewMode('privacy')}
-            className="hover:underline opacity-70 hover:opacity-100 cursor-pointer"
+            className="hover:text-[#f3f3ef] transition-colors cursor-pointer"
           >
-            Privacy
+            [ PRIVACY ]
           </button>
         </div>
       </div>

@@ -18,8 +18,6 @@ import {
   Clock,
   Activity,
   Search,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { isSoundEnabled, setSoundEnabled, playTactileClick } from '../services/audioHaptics';
 
@@ -184,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Audio Haptics Mute / Unmute Button */}
+          {/* Audio Haptics Mute / Unmute Button (5x4 Animated LED Meter) */}
           <button
             onClick={() => {
               const next = !soundOn;
@@ -192,10 +190,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               setSoundEnabled(next);
               if (next) playTactileClick();
             }}
-            title={soundOn ? "Mute Mechanical Haptics" : "Enable Mechanical Haptics"}
-            className="p-2 rounded-xl opacity-60 hover:opacity-100 hover:bg-white/[0.06] transition-all cursor-pointer"
+            title={soundOn ? "Mute Audio Engine" : "Enable Audio Engine"}
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg opacity-80 hover:opacity-100 hover:bg-white/[0.06] transition-all cursor-pointer font-mono-tech text-[10px] uppercase text-[#f3f3ef]"
           >
-            {soundOn ? <Volume2 className="w-4 h-4 text-cyan-400" /> : <VolumeX className="w-4 h-4 text-white/40" />}
+            <span className={`site-sound-meter ${!soundOn ? 'is-muted' : ''}`} aria-hidden>
+              <span className="site-sound-bar" />
+              <span className="site-sound-bar" />
+              <span className="site-sound-bar" />
+              <span className="site-sound-bar" />
+              <span className="site-sound-bar" />
+            </span>
+            <span className="hidden xl:inline">{soundOn ? 'Mute' : 'Unmute'}</span>
           </button>
 
           {/* Theme Toggle (Light / Dark) */}

@@ -76,27 +76,27 @@
   --font-signature: 'Blacksword', cursive;
   --font-serif: 'Apple Garamond', 'Garamond', Georgia, serif;
   --font-sans: 'Helvetica', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* Light / Dark Mode Dynamic Variables */
+/* Global architectural tokens & typography scale */
 :root {
   --bg-app: #08080a;
   --bg-card: rgba(255, 255, 255, 0.025);
   --bg-card-hover: rgba(255, 255, 255, 0.045);
-  --border-app: rgba(255, 255, 255, 0.07);
-  --border-focus: rgba(255, 255, 255, 0.2);
-  --text-main: #f5f5f7;
-  --text-muted: #94949e;
+  --border-app: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(255, 255, 255, 0.24);
+  --text-main: #f3f3ef;
+  --text-muted: #9a9da3;
   --text-dim: #63636e;
   --nav-bg: rgba(8, 8, 10, 0.88);
+  --rule: rgba(220, 237, 239, 0.22);
+  --accent-ice: #a2e2e1;
+  --type-scale: 0.86;
+  --page-gutter: clamp(20px, 3vw, 64px);
+  --nav-inset: clamp(18px, 2.1vw, 40px);
+  --nav-font-size: calc(clamp(15px, 1.15vw, 22px) * var(--type-scale));
+  --meta-font-size: clamp(9.5px, 0.68vw, 12px);
 }
 
 html.light {
@@ -665,6 +665,224 @@ html.light .cyber-grid {
 
 .inset-stage-frame {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 100px -20px rgba(0, 0, 0, 0.95);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ARCHITECTURAL INSTALLATION UI SYSTEM (HUD, Sound Meter, Prism, Reticles)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.font-mono-tech {
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-odometer {
+  font-family: 'Space Mono', ui-monospace, monospace !important;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Header gradient backdrop when scrolling case study pages */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  padding: var(--nav-inset) var(--page-gutter);
+  pointer-events: none;
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -48px;
+  background: linear-gradient(to bottom, rgba(8, 8, 10, 0.84) 0%, rgba(8, 8, 10, 0.35) 55%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+
+.site-header.is-scrolled::before {
+  opacity: 1;
+}
+
+/* Role horizontal hairline before [ DISCIPLINE ARCHITECTURE ] */
+.site-role-line::before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: var(--rule);
+  vertical-align: middle;
+}
+
+/* Animated left-in / right-out underline */
+.nav-line-link {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-line-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 320ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.nav-line-link:hover::after,
+.nav-line-link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* 5x4 CSS LED Sound Meter (Fabian Tjoe-A-On exact animation) */
+.site-sound-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+  width: 14px;
+}
+
+.site-sound-bar {
+  width: 2px;
+  height: 11px;
+  background: repeating-linear-gradient(to top, currentColor 0 2px, transparent 2px 3px);
+  transition: opacity 250ms ease;
+}
+
+.site-sound-meter.is-muted .site-sound-bar {
+  opacity: 0.22;
+  clip-path: inset(73% 0 0 0);
+  animation: none !important;
+}
+
+.site-sound-meter:not(.is-muted) .site-sound-bar:nth-child(1) {
+  animation: soundBar1 0.9s steps(4) infinite;
+}
+.site-sound-meter:not(.is-muted) .site-sound-bar:nth-child(2) {
+  animation: soundBar2 0.72s steps(4) infinite;
+}
+.site-sound-meter:not(.is-muted) .site-sound-bar:nth-child(3) {
+  animation: soundBar3 0.85s steps(4) infinite;
+}
+.site-sound-meter:not(.is-muted) .site-sound-bar:nth-child(4) {
+  animation: soundBar4 0.65s steps(4) infinite;
+}
+.site-sound-meter:not(.is-muted) .site-sound-bar:nth-child(5) {
+  animation: soundBar5 0.95s steps(4) infinite;
+}
+
+@keyframes soundBar1 {
+  0%, 100% { clip-path: inset(48% 0 0 0); }
+  50% { clip-path: inset(18% 0 0 0); }
+}
+@keyframes soundBar2 {
+  0%, 100% { clip-path: inset(18% 0 0 0); }
+  50% { clip-path: inset(68% 0 0 0); }
+}
+@keyframes soundBar3 {
+  0%, 100% { clip-path: inset(0% 0 0 0); }
+  50% { clip-path: inset(42% 0 0 0); }
+}
+@keyframes soundBar4 {
+  0%, 100% { clip-path: inset(38% 0 0 0); }
+  50% { clip-path: inset(8% 0 0 0); }
+}
+@keyframes soundBar5 {
+  0%, 100% { clip-path: inset(58% 0 0 0); }
+  50% { clip-path: inset(25% 0 0 0); }
+}
+
+/* Pulsing Availability Halo */
+.availability-halo {
+  animation: availPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes availPulse {
+  0% { transform: scale(1); opacity: 0.75; }
+  75%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* Beveled Frosted Chromatic Prism 3D Frame (Hero Media Viewport) */
+.glass-prism-frame {
+  position: relative;
+  border-radius: 4px;
+  background: rgba(10, 10, 14, 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset 0 0 28px rgba(162, 226, 225, 0.32),
+    inset 0 0 48px rgba(129, 140, 248, 0.16),
+    0 25px 80px -15px rgba(0, 0, 0, 0.92),
+    0 0 36px -8px rgba(162, 226, 225, 0.25);
+  overflow: hidden;
+}
+
+.glass-prism-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  border: 6px solid transparent;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(162, 226, 225, 0.15) 35%, rgba(168, 85, 247, 0.2) 70%, rgba(255, 255, 255, 0.35)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+
+/* Expanding 4-Corner Reticle Brackets for Next Project CTA */
+.project-next-card {
+  position: relative;
+  padding: clamp(36px, 4vw, 72px) clamp(36px, 5vw, 96px);
+}
+
+.project-next-brackets {
+  position: absolute;
+  inset: 0;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: inset 900ms cubic-bezier(0.19, 1, 0.22, 1), color 600ms ease;
+}
+
+.project-next-card:hover .project-next-brackets {
+  inset: -18px -26px;
+  color: var(--text-main);
+}
+
+.project-next-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+}
+
+/* Scroll vertical hairline indicator animation */
+.project-scroll-line {
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(to bottom, currentColor, rgba(255, 255, 255, 0.1));
+  animation: projectScrollLine 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes projectScrollLine {
+  0% { transform: scaleY(0); transform-origin: top center; opacity: 0; }
+  35% { opacity: 1; }
+  70% { transform: scaleY(1); transform-origin: top center; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom center; opacity: 0; }
+}
+
+/* Architectural Overview Statement Indent */
+@media (min-width: 768px) {
+  .statement-indent {
+    display: inline-block;
+    width: calc((100% - 48px) * 1.25 / 3 + 24px);
+  }
 }
 
 /* Accessibility: Respect user motion preferences */
