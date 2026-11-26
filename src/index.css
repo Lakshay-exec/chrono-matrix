@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+:root {
+  --font-serif: 'Roboto Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'Playfair Display', 'Roboto Serif', Georgia, serif;
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Core overlay & code syntax tokens */
+  --ui-background: #000000;
+  --ui-surface: #1f1f1f;
+  --ui-hover: #101010;
+  --ui-border: #484747;
+  --ui-text: #ffffff;
+  --ui-text-secondary: #f2f2f2;
+  --ui-white-50: rgba(255, 255, 255, 0.5);
+  --ui-white-20: rgba(255, 255, 255, 0.2);
+  --ui-black-20: rgba(0, 0, 0, 0.2);
+
+  --ui-code-surface: #252525;
+  --ui-code-keyword: #f84d4d;
+  --ui-code-type: #ffa65b;
+  --ui-code-function: #a067b9;
+  --ui-code-value: #4db6f8;
+  --ui-code-comment: rgba(255, 255, 255, 0.35);
+
+  /* Dark metaball pill theme (default for Pond, TV Room, Footer) */
+  --ui-pill-fill: rgba(0, 0, 0, 0.2);
+  --ui-pill-item: #000000;
+  --ui-pill-hover: #1f1f1f;
+  --ui-pill-item-shadow: inset 0 -2px 2px 0 rgba(0, 0, 0, 0.25);
+  --ui-pill-text: #ffffff;
+  --ui-pill-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+  --ui-pill-action: #000000;
+  --ui-pill-action-ink: #ffffff;
+  --ui-pill-action-shadow: inset 0 -2px 2px 0 rgba(0, 0, 0, 0.25);
+  --ui-pill-pressed: #ffffff;
+  --ui-pill-pressed-ink: #1a1a1a;
+  --ui-pill-ring: #ffffff;
+
+  /* Paper / Docs palette */
+  --paper-page: #f7f3ef;
+  --paper-beige: #f2eeea;
+  --paper-track: #e6e2dd;
+  --paper-item: #d4d2cf;
+  --paper-hover: #e3e0dc;
+  --paper-ink: #787878;
+  --paper-black: #191919;
+  --paper-code-bg: #ebe7e3;
+  --paper-code-border: #d6d2cd;
+}
+
+/* Light / Frosted Crystal Glass pill theme (over bright blue sky scenes) */
+[data-pill-theme='light'] {
+  --ui-pill-fill: rgba(255, 255, 255, 0.22);
+  --ui-pill-item: rgba(255, 255, 255, 0.24);
+  --ui-pill-hover: rgba(255, 255, 255, 0.38);
+  --ui-pill-item-shadow: inset 0 0 12px 0 rgba(255, 255, 255, 0.14), inset 0 0 6px 2px rgba(255, 255, 255, 0.56), inset 0 0 2px 0 rgba(255, 255, 255, 0.72);
+  --ui-pill-text: #ffffff;
+  --ui-pill-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+  --ui-pill-action: rgba(255, 255, 255, 0.85);
+  --ui-pill-action-ink: #1a1a1a;
+  --ui-pill-action-shadow: inset 0 0 2px 2px #ffffff, inset 0 -1px 2px 0 rgba(39, 255, 255, 0.32);
+  --ui-pill-pressed: #ffffff;
+  --ui-pill-pressed-ink: #1a1a1a;
+  --ui-pill-ring: #ffffff;
+}
+
+[data-docs-scheme='dark'] {
+  --paper-page: #0a0705;
+  --paper-beige: #120e0b;
+  --paper-track: #1c1814;
+  --paper-item: #25201b;
+  --paper-hover: #2d2823;
+  --paper-ink: #7d7771;
+  --paper-black: #d7d2cd;
+  --paper-code-bg: #171411;
+  --paper-code-border: #2a241f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f2eeea;
+  color: #1b1b1a;
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.font-serif-lettra {
+  font-family: var(--font-serif);
+}
+
+.font-mono-lettra {
+  font-family: var(--font-mono);
+}
+
+/* Gooey metaball pill group styling matching Lettra navbar & docs controls */
+.lettra-pill {
+  background: var(--ui-pill-item);
+  color: var(--ui-pill-text);
+  text-shadow: var(--ui-pill-text-shadow);
+  box-shadow: var(--ui-pill-item-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 180ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease;
+}
+
+.lettra-pill:hover {
+  background: var(--ui-pill-hover);
+}
+
+.lettra-pill-group {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.14));
+}
+
+.lettra-pill-bridge {
+  background: var(--ui-pill-fill);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Sound waveform equalizer inside pill */
+@keyframes waveBar1 {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes waveBar2 {
+  0%, 100% { transform: scaleY(0.9); }
+  50% { transform: scaleY(0.3); }
+}
+@keyframes waveBar3 {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(0.95); }
+}
+@keyframes waveBar4 {
+  0%, 100% { transform: scaleY(0.75); }
+  50% { transform: scaleY(0.25); }
+}
+
+.wave-active .wbar-1 { animation: waveBar1 0.8s ease-in-out infinite; }
+.wave-active .wbar-2 { animation: waveBar2 0.7s ease-in-out infinite; }
+.wave-active .wbar-3 { animation: waveBar3 0.9s ease-in-out infinite; }
+.wave-active .wbar-4 { animation: waveBar4 0.65s ease-in-out infinite; }
+
+/* Read-more drawer warm fade mist */
+.lettra-drawer-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.78) 12%,
+    rgba(255, 255, 255, 0.97) 26%,
+    #ffffff 100%
+  );
+}
+
+/* Custom CRT Scanline Shader overlay */
+.crt-scanlines {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 0, 0, 0.28) 50%
+  );
+  background-size: 100% 4px;
+}
+
+/* Parchment watercolor & stain texture */
+.parchment-sheet {
+  background-color: #f4ead6;
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(196, 152, 86, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 18% 85%, rgba(182, 138, 72, 0.26) 0%, transparent 48%),
+    radial-gradient(circle at 72% 78%, rgba(175, 132, 68, 0.34) 0%, transparent 38%),
+    linear-gradient(125deg, #f8f0df 0%, #eedfc3 55%, #e7d4b3 100%);
+  box-shadow:
+    inset 0 0 38px rgba(145, 102, 48, 0.22),
+    0 25px 60px rgba(0, 0, 0, 0.36);
+}
+
+/* Flower stamp reveal clip wipe */
+@keyframes flowerReveal {
+  0% { clip-path: circle(0% at 50% 50%); }
+  100% { clip-path: circle(135% at 50% 50%); }
+}
