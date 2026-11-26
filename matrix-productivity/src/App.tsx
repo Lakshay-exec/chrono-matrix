@@ -16,7 +16,7 @@ import {
 } from './services/storage';
 import { auth, onAuthStateChanged, logoutUser, type User } from './services/firebase';
 
-import { LandingHeroV2 as LandingHero } from './components/LandingHeroV2';
+import { FabianLandingPage as LandingHero } from './components/FabianLandingPage';
 import { AuthGate } from './components/AuthGate';
 import { Navbar } from './components/Navbar';
 import { MouseAura } from './components/MouseAura';
