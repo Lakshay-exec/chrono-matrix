@@ -2076,7 +2076,7 @@
         {
           anchorX: 0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.28, hy: 0.48, hz: 0.28 },
-          density: 14.0, offset: 0.60, links: 9, ropeL: 0.06, isBead: false,
+          density: 4.5, linkDensity: 4.0, pushScale: 0.35, offset: 0.60, links: 7, ropeL: 0.06, isBead: false,
           mesh: buildDumbbell()
         },
         {
@@ -2145,7 +2145,7 @@
           );
           world.createCollider(
             RAPIER.ColliderDesc.ball(0.1)
-              .setDensity(1)
+              .setDensity(cfg.linkDensity || 1)
               .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_NONE)),
             lb
           );
@@ -2236,6 +2236,7 @@
           startRing, startMesh,
           endRing, endMesh,
           charmBody, charmMesh: cfg.mesh,
+          pushScale: cfg.pushScale || 1,
           linkBodies, linkDirs, instMesh, isBead: cfg.isBead
         });
         charmEntries.push(charmBody);
@@ -2450,14 +2451,16 @@
               const vy = THREE.MathUtils.clamp(pointerVel.y * 18, -1.6, 1.6);
               const clickBoost = pendingClickFlick ? 2.4 : 1.0;
 
-              for (const cb of charmEntries) {
+              for (let idx = 0; idx < charmEntries.length; idx++) {
+                const cb = charmEntries[idx];
+                const pScale = chains[idx]?.pushScale || 1;
                 const cp = cb.translation();
                 const dx = cp.x - hitPoint.x;
                 const dy = cp.y - hitPoint.y;
                 const dz = cp.z - hitPoint.z;
                 const d = Math.hypot(dx, dy, dz);
                 if (d > 0 && d < 2.2) {
-                  const falloff = Math.pow(1 - d / 2.2, 2);
+                  const falloff = Math.pow(1 - d / 2.2, 2) * pScale;
                   const mag = (5.2 * falloff * clickBoost * FIXED_DT) / d;
                   cb.applyImpulse(
                     {
