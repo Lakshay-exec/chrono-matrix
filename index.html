@@ -1937,6 +1937,7 @@
         const grainGeo = new THREE.SphereGeometry(0.0046, 5, 5);
         const grainInst = new THREE.InstancedMesh(grainGeo, grainMat, grainCount);
         grainInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        grainInst.frustumCulled = false;
         innerHourglass.add(grainInst);
 
         const grains = Array.from({ length: grainCount }, (_, i) => ({
@@ -2231,6 +2232,7 @@
           cfg.links
         );
         instMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        instMesh.frustumCulled = false;
         scene.add(instMesh);
 
         chains.push({
