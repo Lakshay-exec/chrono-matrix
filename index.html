@@ -1,18 +1,1982 @@
 <!doctype html>
-<html lang="en" class="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08080a" />
-    <meta
-      name="description"
-      content="Chrono Matrix — Minimalist monochrome habit tracking & compounding discipline architecture."
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Chrono Matrix — Compounding Discipline</title>
-  </head>
-  <body class="bg-[#08080a] text-zinc-100 antialiased selection:bg-cyan-400/20 selection:text-cyan-200">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glaze — Crafted for Motion</title>
+
+  <style>
+    @font-face {
+      font-family: 'Inter Tight';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@latest/latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter Tight';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@latest/latin-500-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter Tight';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@latest/latin-600-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Kaushan Script';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/kaushan-script@latest/latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Unbounded';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/unbounded@latest/latin-700-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Syncopate';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/syncopate@latest/latin-700-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Michroma';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/michroma@latest/latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Archivo Black';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/archivo-black@latest/latin-400-normal.woff2') format('woff2');
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    :root {
+      --ink: #111418;
+      --bg: #f4f7fb;
+      --pill: rgba(234, 239, 246, .82);
+      --panel: #12151b;
+      --u: calc(100vw / 1536);
+    }
+
+    html {
+      background: var(--bg);
+    }
+
+    body {
+      font-family: 'Inter Tight', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Loader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: inset(0 0 0 0);
+    }
+
+    .loader p {
+      overflow: hidden;
+    }
+
+    .loader span {
+      display: inline-block;
+      font-weight: 500;
+      font-size: calc(34 * var(--u));
+      letter-spacing: -0.01em;
+      transform: translateY(110%);
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: calc(24 * var(--u));
+      left: calc(90 * var(--u));
+      right: calc(90 * var(--u));
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .pill {
+      pointer-events: auto;
+      height: calc(64 * var(--u));
+      border-radius: calc(16 * var(--u));
+      background: var(--pill);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+    }
+
+    .pill-left {
+      width: calc(708 * var(--u));
+      padding: 0 calc(22 * var(--u));
+      overflow: hidden;
+      transition: width 0.6s cubic-bezier(.7, 0, .2, 1);
+    }
+
+    .site-header.compact .pill-left {
+      width: calc(250 * var(--u));
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: baseline;
+      flex-shrink: 0;
+      font-family: 'Kaushan Script', cursive;
+      font-size: calc(31 * var(--u));
+      line-height: 1;
+      letter-spacing: -0.01em;
+      transform: skewX(-6deg);
+    }
+
+    .logo-dot {
+      display: inline-block;
+      width: calc(4 * var(--u));
+      height: calc(4 * var(--u));
+      border-radius: 50%;
+      background: currentColor;
+      margin-left: calc(3 * var(--u));
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      margin-left: calc(52 * var(--u));
+      gap: calc(25 * var(--u));
+      font-size: calc(18 * var(--u));
+      color: #1e2128;
+      white-space: nowrap;
+      transition: opacity 0.35s ease;
+    }
+
+    .header-nav a {
+      transition: opacity 0.2s ease;
+    }
+
+    .header-nav a:hover {
+      opacity: 0.55;
+    }
+
+    .site-header.compact .header-nav {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .more-btn {
+      margin-left: auto;
+      flex-shrink: 0;
+      width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .more-btn svg {
+      width: calc(4 * var(--u));
+      height: calc(16 * var(--u));
+    }
+
+    .pill-right {
+      height: calc(60 * var(--u));
+      margin-top: calc(2 * var(--u));
+      padding: 0 calc(13 * var(--u)) 0 calc(22 * var(--u));
+      gap: calc(18 * var(--u));
+      font-size: calc(18 * var(--u));
+      white-space: nowrap;
+    }
+
+    .login-link {
+      transition: opacity 0.2s ease;
+    }
+
+    .login-link:hover {
+      opacity: 0.55;
+    }
+
+    .try-btn {
+      background: #16191f;
+      color: #fafafa;
+      border-radius: calc(9 * var(--u));
+      padding: calc(8 * var(--u)) calc(16 * var(--u));
+      transition: background 0.2s ease;
+    }
+
+    .try-btn:hover {
+      background: #2b3140;
+    }
+
+    /* Section 1 — Hero */
+    .hero {
+      --u: min(calc(100vw / 1536), calc(100vh / 864));
+      position: relative;
+      height: 100vh;
+      min-height: 560px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #dbe3ee 0%, #eef2f8 62%, #f4f7fb 100%);
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: calc(40 * var(--u));
+      padding: 0 calc(90 * var(--u)) calc(64 * var(--u));
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-weight: 500;
+      font-size: calc(128 * var(--u));
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .hero-title .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+
+    .hero-title .line-inner {
+      display: inline-block;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-bottom: calc(10 * var(--u));
+    }
+
+    .hero-sub {
+      font-size: calc(23.5 * var(--u));
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+    }
+
+    .hero-cta {
+      pointer-events: auto;
+      margin-top: calc(28 * var(--u));
+      height: calc(48 * var(--u));
+      padding: 0 calc(29 * var(--u));
+      border-radius: calc(13 * var(--u));
+      background: #16191f;
+      color: #ffffff;
+      font-size: calc(16 * var(--u));
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s cubic-bezier(.3, 1.6, .5, 1), background 0.2s ease;
+    }
+
+    .hero-cta:hover {
+      transform: scale(1.05);
+      background: #2b3140;
+    }
+
+    /* Section 2 — Logo Ticker */
+    .ticker-section {
+      padding: calc(72 * var(--u)) 0 calc(40 * var(--u));
+      text-align: center;
+    }
+
+    .ticker-caption {
+      font-size: calc(20.66 * var(--u));
+      letter-spacing: 0.033em;
+      color: rgba(15, 20, 30, .38);
+    }
+
+    .marquee {
+      margin-top: calc(52 * var(--u));
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .marquee-list {
+      display: flex;
+      align-items: center;
+      gap: calc(96 * var(--u));
+      padding-right: calc(96 * var(--u));
+      color: #0c0e12;
+      font-size: calc(30 * var(--u));
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .marquee-item {
+      height: calc(48 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .wm-solstiq { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+    .wm-mavero { font-family: 'Unbounded', sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+    .wm-kilnworks { font-family: 'Syncopate', sans-serif; font-weight: 700; font-size: calc(26 * var(--u)); letter-spacing: 0.04em; }
+    .wm-forgely { font-family: 'Michroma', sans-serif; font-size: calc(25 * var(--u)); letter-spacing: 0.06em; }
+    .wm-velda { font-family: 'Inter Tight', sans-serif; font-weight: 300; font-size: calc(28 * var(--u)); letter-spacing: 0.42em; }
+    .wm-novakin { font-family: 'Inter Tight', sans-serif; font-weight: 600; letter-spacing: -0.03em; }
+    .wm-terravo { font-family: 'Unbounded', sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+    .wm-orbelle { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; }
+
+    /* Section 3 — Timeline & Statement */
+    .timeline-statement {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-wrap {
+      position: relative;
+      z-index: 1;
+      padding: calc(150 * var(--u)) calc(68 * var(--u)) calc(60 * var(--u));
+      display: flex;
+      justify-content: center;
+    }
+
+    .timeline-box {
+      position: relative;
+      width: 100%;
+      max-width: calc(1400 * var(--u));
+      aspect-ratio: 1372 / 500;
+    }
+
+    .timeline-panel {
+      position: absolute;
+      inset: 0;
+      border-radius: calc(44 * var(--u));
+      background: var(--panel);
+      box-shadow: 0 calc(40 * var(--u)) calc(70 * var(--u)) rgba(40, 60, 110, .22),
+                  0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(20, 30, 60, .18);
+    }
+
+    .pause-btn {
+      position: absolute;
+      left: 1.7%;
+      top: 4.4%;
+      width: calc(40 * var(--u));
+      height: calc(40 * var(--u));
+      border-radius: calc(11 * var(--u));
+      background: #2a2f39;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .pause-btn:hover {
+      background: #363c48;
+    }
+
+    .pause-btn svg {
+      width: calc(11 * var(--u));
+      height: calc(12 * var(--u));
+    }
+
+    .ruler {
+      position: absolute;
+      left: 8%;
+      right: 2.4%;
+      top: 5.2%;
+      height: calc(28 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ruler-sec {
+      font-size: calc(13 * var(--u));
+      font-weight: 600;
+      color: #e9edf3;
+    }
+
+    .ruler-tick {
+      width: 1px;
+      height: calc(10 * var(--u));
+      background: rgba(255, 255, 255, .22);
+    }
+
+    .track-lane {
+      position: absolute;
+      left: 8%;
+      right: 2.4%;
+      height: 33%;
+      border-radius: calc(14 * var(--u));
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .lane-v1 { top: 16%; }
+    .lane-v2 { top: 56%; }
+
+    .track-label {
+      position: absolute;
+      left: 2.9%;
+      transform: translateY(-50%);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: calc(13 * var(--u));
+      font-weight: 600;
+      color: #8d97a8;
+      letter-spacing: 0.04em;
+    }
+
+    .label-v1 { top: 32.5%; }
+    .label-v2 { top: 72.5%; }
+
+    .clip-slot {
+      position: absolute;
+      height: 28%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .clip-v1 { top: 18.5%; }
+    .clip-v2 { top: 58.5%; }
+
+    .clip-block {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    .clip-inner {
+      width: 100%;
+      height: 100%;
+    }
+
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: url(#squircle-clip);
+      background-image: url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261109_062058_badb8004-99df-4227-91bb-ecd9ca4d0adb.png&w=2048&q=85');
+      background-size: 358.04% 237.76%;
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    .tile-0 { background-position: 5.217% 8.312%; }
+    .tile-1 { background-position: 49.966% 8.312%; }
+    .tile-2 { background-position: 94.851% 8.312%; }
+    .tile-3 { background-position: 5.217% 90.04%; }
+    .tile-4 { background-position: 49.966% 90.04%; }
+
+    .tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 22.4%;
+      box-shadow: inset 0 0 var(--tile-glow, 18px) rgba(255, 255, 255, .55);
+      pointer-events: none;
+    }
+
+    .tile canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .tile canvas.ready {
+      opacity: 1;
+    }
+
+    /* Playhead */
+    .playhead {
+      position: absolute;
+      top: 12.5%;
+      bottom: 4.5%;
+      left: 8%;
+      width: calc(2 * var(--u));
+      background: #ff5512;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .playhead-pill {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff5512;
+      color: #ffffff;
+      font-size: calc(11.5 * var(--u));
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: calc(5 * var(--u)) calc(7 * var(--u));
+      border-radius: calc(6 * var(--u));
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    /* Statement */
+    .statement-wrap {
+      padding: calc(120 * var(--u)) calc(90 * var(--u)) calc(170 * var(--u));
+    }
+
+    .statement-heading {
+      font-weight: 500;
+      font-size: calc(57.2 * var(--u));
+      line-height: 1.08;
+      letter-spacing: -0.012em;
+      text-align: center;
+      max-width: 31.5ch;
+      margin: 0 auto;
+    }
+
+    .sentence-slot {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      margin: 0.1em 0.2em -0.15em 0.2em;
+      vertical-align: baseline;
+    }
+
+    .bottom-spacer {
+      height: calc(160 * var(--u));
+    }
+
+    /* Phone layout (<= 820px) */
+    @media (max-width: 820px) {
+      :root {
+        --u: calc(100vw / 390);
+      }
+
+      .loader span {
+        font-size: 22px;
+      }
+
+      .site-header {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+      }
+
+      .pill {
+        height: 46px;
+        border-radius: 12px;
+      }
+
+      .pill-left,
+      .site-header.compact .pill-left {
+        width: 128px;
+        padding: 0 12px;
+      }
+
+      .logo {
+        font-size: 22px;
+      }
+
+      .logo-dot {
+        width: 3px;
+        height: 3px;
+      }
+
+      .header-nav {
+        display: none;
+      }
+
+      .more-btn {
+        width: 22px;
+        height: 22px;
+      }
+
+      .more-btn svg {
+        width: 3px;
+        height: 12px;
+      }
+
+      .pill-right {
+        height: 46px;
+        margin-top: 0;
+        gap: 12px;
+        font-size: 14px;
+        padding: 0 6px 0 14px;
+      }
+
+      .try-btn {
+        border-radius: 8px;
+        padding: 7px 12px;
+      }
+
+      .hero {
+        --u: calc(100vw / 390);
+        height: 100svh;
+      }
+
+      .hero-content {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 0;
+        padding: 0 20px 30svh;
+      }
+
+      .hero-title {
+        font-size: 15.2vw;
+        line-height: 0.96;
+      }
+
+      .hero-right {
+        padding-bottom: 0;
+      }
+
+      .hero-sub {
+        margin-top: 16px;
+        font-size: 16px;
+      }
+
+      .hero-cta {
+        margin-top: 22px;
+        height: 44px;
+        font-size: 15px;
+        padding: 0 24px;
+        border-radius: 12px;
+      }
+
+      .ticker-section {
+        padding: 44px 0 16px;
+      }
+
+      .ticker-caption {
+        font-size: 14px;
+        padding: 0 24px;
+      }
+
+      .marquee {
+        margin-top: 28px;
+      }
+
+      .marquee-list {
+        gap: 48px;
+        padding-right: 48px;
+        font-size: 22px;
+      }
+
+      .marquee-item {
+        height: 32px;
+      }
+
+      .wm-kilnworks,
+      .wm-forgely,
+      .wm-velda {
+        font-size: 19px;
+      }
+
+      .timeline-wrap {
+        padding: 72px 12px 20px;
+      }
+
+      .timeline-box {
+        aspect-ratio: 1372 / 640;
+      }
+
+      .timeline-panel {
+        border-radius: 16px;
+      }
+
+      .pause-btn {
+        left: 1.6%;
+        top: 3.4%;
+        width: 17px;
+        height: 17px;
+        border-radius: 5px;
+      }
+
+      .pause-btn svg {
+        width: 5px;
+        height: 6px;
+      }
+
+      .ruler {
+        top: 4.6%;
+        height: 14px;
+      }
+
+      .ruler-sec {
+        font-size: 8px;
+      }
+
+      .ruler-tick {
+        height: 5px;
+      }
+
+      .ruler-tick:nth-of-type(even) {
+        display: none;
+      }
+
+      .track-lane {
+        border-radius: 7px;
+      }
+
+      .track-label {
+        left: 2.4%;
+        font-size: 8px;
+      }
+
+      .playhead-pill {
+        font-size: 7.5px;
+        padding: 3px 4px;
+      }
+
+      .statement-wrap {
+        padding: 56px 18px 90px;
+      }
+
+      .statement-heading {
+        font-size: 9.2vw;
+        line-height: 1.12;
+      }
+
+      .sentence-slot {
+        width: 1.15em;
+        height: 1.15em;
+        margin: -0.05em 0.2em -0.2em 0.2em;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .loader {
+        display: none !important;
+      }
+
+      .pill-left,
+      .header-nav {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+      }
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- Hidden SVG squircle clip-path (superellipse exponent 4.2, 160 points) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <clipPath id="squircle-clip" clipPathUnits="objectBoundingBox">
+        <path id="squircle-path" d=""></path>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- Loader -->
+  <div class="loader" id="loader">
+    <p><span id="loader-text">Press play on fresh ideas.</span></p>
+  </div>
+
+  <!-- Fixed Header -->
+  <header class="site-header" id="site-header">
+    <div class="pill pill-left" id="pill-left">
+      <a href="#top" class="logo" aria-label="Glaze home">
+        Glaze<span class="logo-dot" aria-hidden="true"></span>
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#timeline">Co-Create</a>
+        <a href="#timeline">Product</a>
+        <a href="#timeline">Blocks</a>
+        <a href="#timeline">Templates</a>
+        <a href="#timeline">Pricing</a>
+        <a href="#timeline">Blog</a>
+      </nav>
+      <button type="button" class="more-btn" aria-label="More options">
+        <svg viewBox="0 0 4 16" fill="currentColor" aria-hidden="true">
+          <circle cx="2" cy="2" r="2" />
+          <circle cx="2" cy="14" r="2" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="pill pill-right" id="pill-right">
+      <a href="#timeline" class="login-link">Login</a>
+      <a href="#timeline" class="try-btn">Try for free</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Hero -->
+    <section class="hero" id="top">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <span class="line-mask"><span class="line-inner">Crafted for</span></span>
+          <span class="line-mask"><span class="line-inner">Motion</span></span>
+        </h1>
+        <div class="hero-right">
+          <p class="hero-sub">Glaze, the first video editor<br>you can build on.</p>
+          <a href="#timeline" class="hero-cta">Get Started</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Logo Ticker -->
+    <section class="ticker-section" id="ticker">
+      <p class="ticker-caption">Teams from top studios and agencies build with Glaze</p>
+      <div class="marquee">
+        <div class="marquee-track" id="marquee-track">
+          <div class="marquee-list">
+            <span class="marquee-item wm-solstiq">Solstiq</span>
+            <span class="marquee-item wm-mavero">MAVERO</span>
+            <span class="marquee-item wm-kilnworks">KILNWORKS</span>
+            <span class="marquee-item wm-forgely">FORGELY</span>
+            <span class="marquee-item wm-velda">VELDA</span>
+            <span class="marquee-item wm-novakin">Nova&amp;Kin</span>
+            <span class="marquee-item wm-terravo">TERRAVO</span>
+            <span class="marquee-item wm-orbelle">Orbelle</span>
+          </div>
+          <div class="marquee-list" aria-hidden="true">
+            <span class="marquee-item wm-solstiq">Solstiq</span>
+            <span class="marquee-item wm-mavero">MAVERO</span>
+            <span class="marquee-item wm-kilnworks">KILNWORKS</span>
+            <span class="marquee-item wm-forgely">FORGELY</span>
+            <span class="marquee-item wm-velda">VELDA</span>
+            <span class="marquee-item wm-novakin">Nova&amp;Kin</span>
+            <span class="marquee-item wm-terravo">TERRAVO</span>
+            <span class="marquee-item wm-orbelle">Orbelle</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Timeline -> Statement -->
+    <section class="timeline-statement" id="timeline">
+      <div class="timeline-wrap">
+        <div class="timeline-box" id="timeline-box">
+          <div class="timeline-panel">
+            <button type="button" class="pause-btn" id="pause-btn" aria-label="Pause timeline">
+              <svg id="pause-icon" viewBox="0 0 11 12" fill="#ffffff" aria-hidden="true">
+                <rect x="0" y="0" width="3.5" height="12" rx="1" />
+                <rect x="7.5" y="0" width="3.5" height="12" rx="1" />
+              </svg>
+            </button>
+
+            <div class="ruler" aria-hidden="true">
+              <span class="ruler-sec">0s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">1s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">2s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">3s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">4s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">5s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">6s</span>
+            </div>
+
+            <span class="track-label label-v1">V1</span>
+            <div class="track-lane lane-v1"></div>
+
+            <span class="track-label label-v2">V2</span>
+            <div class="track-lane lane-v2"></div>
+
+            <!-- Five clip slots -->
+            <div class="clip-slot clip-v1" style="left: 9.5%;" data-slot="0">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-0"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v2" style="left: 22.9%;" data-slot="1">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-1"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v1" style="left: 34.1%;" data-slot="2">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-2"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v2" style="left: 50.6%;" data-slot="3">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-3"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v1" style="left: 66.2%;" data-slot="4">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-4"><canvas></canvas></div></div></div>
+            </div>
+
+            <div class="playhead" id="playhead">
+              <span class="playhead-pill" id="playhead-pill">00:02.40</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="statement-wrap" id="statement-wrap">
+        <h2 class="statement-heading">
+          Glaze <span class="sentence-slot" data-target="0"></span> is the first video <span class="sentence-slot" data-target="1"></span> editor where
+          creatives can <span class="sentence-slot" data-target="2"></span> build and remix <span class="sentence-slot" data-target="3"></span> custom
+          design tools <span class="sentence-slot" data-target="4"></span> right on timeline.
+        </h2>
+      </div>
+
+      <div class="bottom-spacer"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+    import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+    import RAPIER from 'rapier';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Build squircle clip-path (superellipse exponent 4.2, 160 points)
+    (() => {
+      const n = 4.2;
+      const pts = 160;
+      let d = '';
+      for (let i = 0; i < pts; i++) {
+        const t = (i / pts) * Math.PI * 2;
+        const c = Math.cos(t);
+        const s = Math.sin(t);
+        const x = 0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+        const y = 0.5 + 0.5 * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(4) + ' ' + y.toFixed(4) + ' ';
+      }
+      document.getElementById('squircle-path').setAttribute('d', d + 'Z');
+    })();
+
+    // 2. Header compact state on scroll (> 40px)
+    const header = document.getElementById('site-header');
+    const updateHeader = () => {
+      if (window.scrollY > 40) header.classList.add('compact');
+      else header.classList.remove('compact');
+    };
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    updateHeader();
+
+    // 3. Loader + Entrance coordination
+    const loaderEl = document.getElementById('loader');
+    const loaderText = document.getElementById('loader-text');
+    const loadStart = performance.now();
+    let keychainReady = false;
+    let entranceFired = false;
+    let startPhysicsEntrance = null;
+
+    function runPageEntrance() {
+      if (reducedMotion) return;
+      const heroSpans = document.querySelectorAll('.hero-title .line-inner');
+      const heroSub = document.querySelector('.hero-sub');
+      const heroCta = document.querySelector('.hero-cta');
+      const pills = [document.getElementById('pill-left'), document.getElementById('pill-right')];
+
+      gsap.from(heroSpans, { yPercent: 105, duration: 1.2, delay: 0.35, ease: 'expo.out' });
+      gsap.from([heroSub, heroCta], { y: 24, opacity: 0, duration: 1.0, delay: 0.55, stagger: 0.1, ease: 'expo.out' });
+      gsap.from(pills, { y: -20, opacity: 0, duration: 0.9, delay: 0.4, stagger: 0.08, ease: 'expo.out' });
+      if (startPhysicsEntrance) startPhysicsEntrance();
+    }
+
+    function tryFinishLoader() {
+      if (entranceFired || !keychainReady) return;
+      const elapsed = performance.now() - loadStart;
+      if (elapsed < 1400) {
+        setTimeout(tryFinishLoader, 1400 - elapsed);
+        return;
+      }
+      entranceFired = true;
+      if (reducedMotion) {
+        if (loaderEl) loaderEl.remove();
+        return;
+      }
+      const tl = gsap.timeline();
+      tl.to(loaderText, { yPercent: -110, duration: 0.55, ease: 'expo.in' })
+        .to(loaderEl, {
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.8,
+          ease: 'expo.inOut',
+          onStart: runPageEntrance,
+          onComplete: () => loaderEl && loaderEl.remove()
+        }, '-=0.15');
+    }
+
+    if (!reducedMotion) {
+      gsap.to(loaderText, { yPercent: 0, duration: 0.7, delay: 0.15, ease: 'expo.out' });
+      setTimeout(() => {
+        if (!entranceFired) {
+          keychainReady = true;
+          tryFinishLoader();
+        }
+      }, 6000);
+    } else {
+      if (loaderEl) loaderEl.remove();
+    }
+
+    // 4. Three.js + Rapier 3D Keychain
+    (async () => {
+      const heroEl = document.getElementById('top');
+      const canvas = document.getElementById('hero-canvas');
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0xe3e9f2, 0);
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 1.05;
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 1.6);
+      rimLight.position.set(-29, -14.8, -35);
+      rimLight.target.position.set(0, 2.2, 0);
+      scene.add(rimLight, rimLight.target);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      keyLight.position.set(6, 10, 12);
+      scene.add(keyLight);
+
+      const cameraRig = new THREE.Group();
+      cameraRig.position.set(0, reducedMotion ? 0 : -4, 10);
+      scene.add(cameraRig);
+
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 500);
+      cameraRig.add(camera);
+
+      function updateCameraAndSize() {
+        const w = heroEl.clientWidth;
+        const h = heroEl.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        if (camera.aspect >= 0.9) {
+          camera.position.set(0, 1.06, -4.4);
+        } else {
+          camera.position.set(0, -0.9, 2.2);
+        }
+        camera.updateProjectionMatrix();
+      }
+      updateCameraAndSize();
+      window.addEventListener('resize', updateCameraAndSize);
+
+      // Load Helvetiker font + Rapier in parallel
+      const fontLoader = new FontLoader();
+      const [_, font] = await Promise.all([
+        RAPIER.init(),
+        new Promise((resolve) =>
+          fontLoader.load(
+            'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/fonts/helvetiker_bold.typeface.json',
+            resolve
+          )
+        )
+      ]);
+
+      const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+
+      const GRP_NONE = 0;
+      const GRP_TAGS = 1 << 1;
+      const GRP_CHAIN = 1 << 2;
+      const makeGroups = (membership, filter) => ((membership & 0xffff) << 16) | (filter & 0xffff);
+
+      // Main keyring (visual only at (0, 3.2, 0))
+      const ringCenter = new THREE.Vector3(0, 3.2, 0);
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xa9afba, metalness: 1, roughness: 0.2 });
+      const loopMat = new THREE.MeshStandardMaterial({ color: 0xcfd3da, metalness: 1, roughness: 0.18 });
+
+      const mainRingMesh = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 16, 48), steelMat);
+      mainRingMesh.position.copy(ringCenter);
+      scene.add(mainRingMesh);
+
+      // Charm builders
+      function addLoop(group, y) {
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.0225, 12, 24), loopMat);
+        loop.rotation.y = Math.PI / 2;
+        loop.position.y = y;
+        group.add(loop);
+      }
+
+      function buildCassette() {
+        const g = new THREE.Group();
+        const shellMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe9eeff,
+          roughness: 0.08,
+          transmission: 1,
+          thickness: 0.35,
+          ior: 1.42,
+          iridescence: 1,
+          iridescenceIOR: 1.7,
+          iridescenceThicknessRange: [180, 820],
+          clearcoat: 1,
+          clearcoatRoughness: 0.05
+        });
+        g.add(new THREE.Mesh(new RoundedBoxGeometry(0.8, 1.02, 0.15, 5, 0.06), shellMat));
+
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 320;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 256, 320);
+        ['#b8f1ff', '#c9b8ff', '#ffc2ec', '#fff1b8', '#b8ffd9', '#9fc4ff', '#e2b8ff'].forEach((col, i, a) => {
+          grad.addColorStop(i / (a.length - 1), col);
+        });
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 320);
+        for (let i = 0; i < 26; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(143,160,255,0.18)';
+          ctx.beginPath();
+          ctx.ellipse(
+            Math.random() * 256,
+            Math.random() * 320,
+            18 + Math.random() * 38,
+            10 + Math.random() * 26,
+            Math.random() * Math.PI,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+        const holoTex = new THREE.CanvasTexture(c);
+        holoTex.colorSpace = THREE.SRGBColorSpace;
+        const labelMat = new THREE.MeshPhysicalMaterial({
+          map: holoTex,
+          metalness: 0.45,
+          roughness: 0.18,
+          iridescence: 1,
+          iridescenceIOR: 1.9,
+          iridescenceThicknessRange: [250, 900],
+          clearcoat: 1
+        });
+        g.add(new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.8, 0.05, 3, 0.03), labelMat));
+
+        const winMat = new THREE.MeshPhysicalMaterial({
+          color: 0x2a3a8c,
+          metalness: 0.3,
+          roughness: 0.25,
+          clearcoat: 1
+        });
+        g.add(new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.5, 0.07, 3, 0.02), winMat));
+
+        const reelGeo = new THREE.TorusGeometry(0.07, 0.026, 12, 24);
+        [-0.17, 0.17].forEach((ry) => {
+          const r = new THREE.Mesh(reelGeo, steelMat);
+          r.position.set(0, ry, 0.03);
+          g.add(r);
+        });
+        addLoop(g, 0.59);
+        return g;
+      }
+
+      const cobaltMat = new THREE.MeshPhysicalMaterial({
+        color: 0x1430e0,
+        roughness: 0.12,
+        clearcoat: 1,
+        clearcoatRoughness: 0.04
+      });
+
+      function buildBeadCharm() {
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.085, 24, 24), cobaltMat));
+        return g;
+      }
+
+      function buildPearlRing() {
+        const g = new THREE.Group();
+        const pearlMat = new THREE.MeshPhysicalMaterial({
+          color: 0xf7f4f2,
+          metalness: 0.05,
+          roughness: 0.26,
+          iridescence: 0.9,
+          iridescenceIOR: 1.35,
+          iridescenceThicknessRange: [300, 700],
+          sheen: 1,
+          sheenColor: new THREE.Color(0xffe6f6),
+          sheenRoughness: 0.4,
+          clearcoat: 1,
+          clearcoatRoughness: 0.12
+        });
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.15, 36, 72), pearlMat));
+        addLoop(g, 0.56);
+        return g;
+      }
+
+      function buildLetterG() {
+        const g = new THREE.Group();
+        const geo = new TextGeometry('G', {
+          font,
+          size: 0.74,
+          depth: 0.1,
+          curveSegments: 10,
+          bevelEnabled: true,
+          bevelThickness: 0.1,
+          bevelSize: 0.055,
+          bevelSegments: 8
+        });
+        geo.center();
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: 0xff5512,
+          roughness: 0.22,
+          clearcoat: 1,
+          clearcoatRoughness: 0.06
+        });
+        g.add(new THREE.Mesh(geo, mat));
+        addLoop(g, 0.54);
+        return g;
+      }
+
+      function buildHouseKey() {
+        const g = new THREE.Group();
+        const s = new THREE.Shape();
+        s.absarc(0, 0.36, 0.21, -0.32 * Math.PI, 1.32 * Math.PI, false);
+        s.lineTo(-0.06, 0.12);
+        s.lineTo(-0.06, -0.62);
+        s.lineTo(0.01, -0.7);
+        s.lineTo(0.06, -0.66);
+        const teeth = [
+          [0.11, -0.6], [0.065, -0.52], [0.11, -0.45], [0.065, -0.37],
+          [0.11, -0.3], [0.065, -0.22], [0.11, -0.14]
+        ];
+        teeth.forEach(([x, y]) => s.lineTo(x, y));
+        s.lineTo(0.06, -0.08);
+        s.lineTo(0.06, 0.12);
+        s.closePath();
+
+        const hole = new THREE.Path();
+        hole.absarc(0, 0.44, 0.055, 0, Math.PI * 2, true);
+        s.holes.push(hole);
+
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: 0.045,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.012,
+          bevelSegments: 3,
+          curveSegments: 28
+        });
+        geo.translate(0, 0.065, -0.0225);
+
+        const keyMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe4e6ea,
+          metalness: 1,
+          roughness: 0.16,
+          clearcoat: 0.4
+        });
+        g.add(new THREE.Mesh(geo, keyMat));
+
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.021, 12, 24), loopMat);
+        loop.rotation.y = Math.PI / 2;
+        loop.position.y = 0.6;
+        g.add(loop);
+        return g;
+      }
+
+      const charmConfigs = [
+        {
+          theta: -50, phi: -64, z: -0.2,
+          col: { type: 'cuboid', hx: 0.42, hy: 0.52, hz: 0.15 },
+          density: 1.4, offset: 0.64, links: 8, ropeL: 0.06, isBead: false,
+          mesh: buildCassette()
+        },
+        {
+          theta: -18, phi: -16, z: 0.4,
+          col: { type: 'ball', r: 0.12 },
+          density: 30, offset: 0.22, links: 9, ropeL: 0.135, isBead: true,
+          mesh: buildBeadCharm()
+        },
+        {
+          theta: 14, phi: 10, z: 0.8,
+          col: { type: 'cuboid', hx: 0.5, hy: 0.5, hz: 0.12 },
+          density: 1.4, offset: 0.62, links: 9, ropeL: 0.06, isBead: false,
+          mesh: buildPearlRing()
+        },
+        {
+          theta: 40, phi: 46, z: 0.15,
+          col: { type: 'cuboid', hx: 0.42, hy: 0.48, hz: 0.12 },
+          density: 1.4, offset: 0.6, links: 10, ropeL: 0.06, isBead: false,
+          mesh: buildLetterG()
+        },
+        {
+          theta: 84, phi: 88, z: -0.25,
+          col: { type: 'cuboid', hx: 0.22, hy: 0.64, hz: 0.05 },
+          density: 4, offset: 0.7, links: 9, ropeL: 0.06, isBead: false,
+          mesh: buildHouseKey()
+        }
+      ];
+
+      const allBodies = [];
+      const charmEntries = [];
+      const chains = [];
+
+      const linkOvalGeo = new THREE.TorusGeometry(0.062, 0.02, 10, 20);
+      linkOvalGeo.scale(1, 1.5, 1);
+      const beadGeo = new THREE.SphereGeometry(0.068, 16, 16);
+
+      const startRingGeo = new THREE.TorusGeometry(0.12, 0.0144, 10, 24);
+      const endRingGeo = new THREE.TorusGeometry(0.08, 0.0096, 10, 24);
+
+      function makeRigidBody(desc) {
+        const b = world.createRigidBody(desc);
+        allBodies.push(b);
+        return b;
+      }
+
+      for (const cfg of charmConfigs) {
+        const rad = THREE.MathUtils.degToRad(cfg.theta - 90);
+        const bx = ringCenter.x + 0.5 * Math.cos(rad);
+        const by = ringCenter.y + 0.5 * Math.sin(rad);
+
+        const anchor = makeRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(bx, by, 0));
+
+        const startRing = makeRigidBody(
+          RAPIER.RigidBodyDesc.dynamic()
+            .setTranslation(bx, by, 0)
+            .setLinearDamping(2.3)
+            .setAngularDamping(2.9)
+            .setCanSleep(true)
+        );
+        world.createCollider(
+          RAPIER.ColliderDesc.cuboid(0.12 * 0.12, 0.12, 0.12)
+            .setDensity(5)
+            .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_TAGS | GRP_CHAIN)),
+          startRing
+        );
+        world.createImpulseJoint(
+          RAPIER.JointData.spherical({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }),
+          anchor,
+          startRing,
+          true
+        );
+        const startMesh = new THREE.Mesh(startRingGeo, steelMat);
+        startMesh.rotation.y = Math.PI / 2;
+        scene.add(startMesh);
+
+        const linkBodies = [];
+        const linkDirs = [];
+        for (let i = 0; i < cfg.links; i++) {
+          const lb = makeRigidBody(
+            RAPIER.RigidBodyDesc.dynamic()
+              .setTranslation(bx + 0.5, by, 0)
+              .setLinearDamping(2.3)
+              .setAngularDamping(2.9)
+              .setCanSleep(true)
+          );
+          world.createCollider(
+            RAPIER.ColliderDesc.ball(0.1)
+              .setDensity(1)
+              .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_NONE)),
+            lb
+          );
+          if (i === 0) {
+            world.createImpulseJoint(
+              RAPIER.JointData.spherical({ x: 0, y: -0.12, z: 0 }, { x: 0, y: 0, z: 0 }),
+              startRing,
+              lb,
+              true
+            );
+          } else {
+            world.createImpulseJoint(
+              RAPIER.JointData.rope(cfg.ropeL, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }),
+              linkBodies[i - 1],
+              lb,
+              true
+            );
+          }
+          linkBodies.push(lb);
+          linkDirs.push(new THREE.Vector3(0, -1, 0));
+        }
+
+        const endRing = makeRigidBody(
+          RAPIER.RigidBodyDesc.dynamic()
+            .setTranslation(bx, by, 0)
+            .setLinearDamping(2.3)
+            .setAngularDamping(2.9)
+            .setCanSleep(true)
+        );
+        world.createCollider(
+          RAPIER.ColliderDesc.cuboid(0.08 * 0.12, 0.08, 0.08)
+            .setDensity(5)
+            .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_TAGS | GRP_CHAIN)),
+          endRing
+        );
+        world.createImpulseJoint(
+          RAPIER.JointData.spherical({ x: 0, y: -0.08, z: 0 }, { x: 0, y: 0, z: 0 }),
+          linkBodies[linkBodies.length - 1],
+          endRing,
+          true
+        );
+        const endMesh = new THREE.Mesh(endRingGeo, steelMat);
+        endMesh.rotation.y = Math.PI / 2;
+        scene.add(endMesh);
+
+        const charmBody = makeRigidBody(
+          RAPIER.RigidBodyDesc.dynamic()
+            .setTranslation(bx, by, cfg.z)
+            .setLinearDamping(2.3)
+            .setAngularDamping(2.9)
+            .setCanSleep(true)
+        );
+        const colDesc = cfg.col.type === 'ball'
+          ? RAPIER.ColliderDesc.ball(cfg.col.r)
+          : RAPIER.ColliderDesc.cuboid(cfg.col.hx, cfg.col.hy, cfg.col.hz);
+        colDesc.setDensity(cfg.density).setCollisionGroups(makeGroups(GRP_TAGS, GRP_TAGS));
+        world.createCollider(colDesc, charmBody);
+
+        world.createImpulseJoint(
+          RAPIER.JointData.fixed(
+            { x: 0, y: 0, z: 0 },
+            { x: 0, y: 0, z: 0, w: 1 },
+            { x: 0, y: cfg.offset, z: 0 },
+            { x: 0, y: 0, z: 0, w: 1 }
+          ),
+          endRing,
+          charmBody,
+          true
+        );
+
+        const pushRad = THREE.MathUtils.degToRad(cfg.phi - 90);
+        charmBody.addForce({ x: 0.7 * Math.cos(pushRad), y: 0.7 * Math.sin(pushRad), z: cfg.z }, true);
+
+        scene.add(cfg.mesh);
+
+        const instMesh = new THREE.InstancedMesh(
+          cfg.isBead ? beadGeo : linkOvalGeo,
+          cfg.isBead ? cobaltMat : steelMat,
+          cfg.links
+        );
+        instMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(instMesh);
+
+        chains.push({
+          startRing, startMesh,
+          endRing, endMesh,
+          charmBody, charmMesh: cfg.mesh,
+          linkBodies, linkDirs, instMesh, isBead: cfg.isBead
+        });
+        charmEntries.push(charmBody);
+      }
+
+      // Helper for yaw clamping
+      const _q = new THREE.Quaternion();
+      const _v = new THREE.Vector3();
+      const _up = new THREE.Vector3(0, 1, 0);
+      const _idQ = new THREE.Quaternion();
+      const _fixQ = new THREE.Quaternion();
+
+      function clampYaw(body, maxRad) {
+        const rot = body.rotation();
+        _q.set(rot.x, rot.y, rot.z, rot.w);
+        _v.set(0, 0, 1).applyQuaternion(_q);
+        const yaw = Math.atan2(_v.x, _v.z);
+        if (Math.abs(yaw) > maxRad) {
+          const diff = yaw > 0 ? maxRad - yaw : -maxRad - yaw;
+          _fixQ.setFromAxisAngle(_up, diff);
+          _q.premultiply(_fixQ);
+          body.setRotation({ x: _q.x, y: _q.y, z: _q.z, w: _q.w }, false);
+          const av = body.angvel();
+          body.setAngvel({ x: av.x, y: 0, z: av.z }, false);
+        }
+      }
+
+      const max15 = THREE.MathUtils.degToRad(15);
+      const max12 = THREE.MathUtils.degToRad(12);
+
+      // Mouse push field
+      const pointerNDC = new THREE.Vector2();
+      let pointerInside = false;
+      const raycaster = new THREE.Raycaster();
+      const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      const hitPoint = new THREE.Vector3();
+
+      if (!reducedMotion) {
+        window.addEventListener('pointermove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            pointerInside = true;
+            pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          } else {
+            pointerInside = false;
+          }
+        }, { passive: true });
+      }
+
+      // Sync meshes from physics
+      const _m4 = new THREE.Matrix4();
+      const _pos = new THREE.Vector3();
+      const _dir = new THREE.Vector3();
+      const _qAlign = new THREE.Quaternion();
+      const _qTwist = new THREE.Quaternion();
+      const _scale1 = new THREE.Vector3(1, 1, 1);
+
+      function syncVisuals(dt) {
+        for (const ch of chains) {
+          const srP = ch.startRing.translation();
+          const srR = ch.startRing.rotation();
+          ch.startMesh.position.set(srP.x, srP.y, srP.z);
+          ch.startMesh.quaternion.set(srR.x, srR.y, srR.z, srR.w);
+          ch.startMesh.rotateY(Math.PI / 2);
+
+          const erP = ch.endRing.translation();
+          const erR = ch.endRing.rotation();
+          ch.endMesh.position.set(erP.x, erP.y, erP.z);
+          ch.endMesh.quaternion.set(erR.x, erR.y, erR.z, erR.w);
+          ch.endMesh.rotateY(Math.PI / 2);
+
+          const cP = ch.charmBody.translation();
+          const cR = ch.charmBody.rotation();
+          ch.charmMesh.position.set(cP.x, cP.y, cP.z);
+          ch.charmMesh.quaternion.set(cR.x, cR.y, cR.z, cR.w);
+
+          const count = ch.linkBodies.length;
+          for (let i = 0; i < count; i++) {
+            const p = ch.linkBodies[i].translation();
+            _pos.set(p.x, p.y, p.z);
+            if (i < count - 1) {
+              const np = ch.linkBodies[i + 1].translation();
+              _dir.set(np.x - p.x, np.y - p.y, np.z - p.z);
+            } else {
+              const pp = ch.linkBodies[i - 1].translation();
+              _dir.set(p.x - pp.x, p.y - pp.y, p.z - pp.z);
+            }
+            if (_dir.lengthSq() > 1e-6) {
+              _dir.normalize();
+              ch.linkDirs[i].lerp(_dir, Math.min(1, 10 * dt)).normalize();
+            }
+            _qAlign.setFromUnitVectors(_up, ch.linkDirs[i]);
+            if (!ch.isBead) {
+              const twist = THREE.MathUtils.degToRad(i * 16 + (i % 2 === 1 ? 90 : 0));
+              _qTwist.setFromAxisAngle(_up, twist);
+              _qAlign.multiply(_qTwist);
+            }
+            _m4.compose(_pos, _qAlign, _scale1);
+            ch.instMesh.setMatrixAt(i, _m4);
+          }
+          ch.instMesh.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      if (reducedMotion) {
+        for (let i = 0; i < 240; i++) world.step();
+        syncVisuals(0.016);
+        renderer.render(scene, camera);
+        keychainReady = true;
+        return;
+      }
+
+      // Entrance physics callback
+      startPhysicsEntrance = () => {
+        const proxy = { p: 0 };
+        const tl = gsap.timeline({ defaults: { duration: 1.5, delay: 0.5, ease: 'elastic.out(1,1)' } });
+        tl.to(cameraRig.position, { y: 0 }, 0)
+          .to(proxy, {
+            p: 1,
+            onUpdate: () => {
+              const gScale = proxy.p >= 1 ? 1 : -0.25;
+              for (const b of allBodies) b.setGravityScale(gScale, true);
+            },
+            onComplete: () => {
+              for (const b of allBodies) b.setGravityScale(1, true);
+            }
+          }, 0);
+      };
+
+      // Step once so first frame is populated
+      world.step();
+      syncVisuals(1 / 60);
+      renderer.render(scene, camera);
+      keychainReady = true;
+      tryFinishLoader();
+
+      let heroVisible = true;
+      const heroObs = new IntersectionObserver((entries) => {
+        heroVisible = entries[0].isIntersecting;
+      });
+      heroObs.observe(heroEl);
+
+      let lastTime = performance.now();
+      let accumulator = 0;
+      const FIXED_DT = 1 / 60;
+
+      function animateHero(now) {
+        requestAnimationFrame(animateHero);
+        if (!heroVisible) {
+          lastTime = now;
+          return;
+        }
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        accumulator += dt;
+
+        while (accumulator >= FIXED_DT) {
+          if (pointerInside && dt <= 0.1) {
+            raycaster.setFromCamera(pointerNDC, camera);
+            if (raycaster.ray.intersectPlane(zPlane, hitPoint)) {
+              for (const cb of charmEntries) {
+                const cp = cb.translation();
+                const dx = cp.x - hitPoint.x;
+                const dy = cp.y - hitPoint.y;
+                const dz = cp.z - hitPoint.z;
+                const d = Math.hypot(dx, dy, dz);
+                if (d > 0 && d < 2) {
+                  const mag = (4.4 * Math.pow(1 - d / 2, 2) * FIXED_DT) / d;
+                  cb.applyImpulse({ x: dx * mag, y: dy * mag, z: dz * mag }, true);
+                }
+              }
+            }
+          }
+          world.step();
+          accumulator -= FIXED_DT;
+        }
+
+        for (const ch of chains) {
+          clampYaw(ch.startRing, max15);
+          clampYaw(ch.endRing, max12);
+          clampYaw(ch.charmBody, max12);
+          if (!ch.charmBody.isSleeping()) {
+            const cr = ch.charmBody.rotation();
+            _q.set(cr.x, cr.y, cr.z, cr.w).slerp(_idQ, 0.001);
+            ch.charmBody.setRotation({ x: _q.x, y: _q.y, z: _q.z, w: _q.w }, false);
+          }
+        }
+
+        syncVisuals(dt);
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animateHero);
+    })();
+
+    // 5. Section 2 — Logo Ticker
+    (() => {
+      if (reducedMotion) return;
+      const tickerSection = document.getElementById('ticker');
+      const track = document.getElementById('marquee-track');
+      const firstList = track.firstElementChild;
+      let x = 0;
+      let boost = 0;
+      let lastScroll = window.scrollY;
+      let visible = true;
+
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+      }).observe(tickerSection);
+
+      window.addEventListener('scroll', () => {
+        const sy = window.scrollY;
+        boost += Math.abs(sy - lastScroll) * 2.2;
+        lastScroll = sy;
+      }, { passive: true });
+
+      let lastT = performance.now();
+      function tickMarquee(now) {
+        requestAnimationFrame(tickMarquee);
+        const dt = Math.min((now - lastT) / 1000, 0.1);
+        lastT = now;
+        if (!visible) return;
+
+        const listW = firstList.offsetWidth;
+        if (listW <= 0) return;
+        const vw = window.innerWidth;
+        const speedMul = vw <= 820 ? 2.4 : 1;
+        x -= (70 + boost) * dt * (vw / 1536) * speedMul;
+        if (x <= -listW) x += listW;
+        track.style.transform = `translate3d(${x}px, 0, 0)`;
+        boost *= Math.pow(0.04, dt);
+      }
+      requestAnimationFrame(tickMarquee);
+    })();
+
+    // 6. Section 3 — Timeline Video, Playhead & FLIP Flight
+    (() => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const timelineSection = document.getElementById('timeline');
+      const timelineBox = document.getElementById('timeline-box');
+      const statementWrap = document.getElementById('statement-wrap');
+      const pauseBtn = document.getElementById('pause-btn');
+      const pauseIcon = document.getElementById('pause-icon');
+      const playhead = document.getElementById('playhead');
+      const playheadPill = document.getElementById('playhead-pill');
+
+      const slots = Array.from(document.querySelectorAll('.clip-slot'));
+      const blocks = slots.map((s) => s.querySelector('.clip-block'));
+      const tiles = slots.map((s) => s.querySelector('.tile'));
+      const canvases = slots.map((s) => s.querySelector('canvas'));
+      const sentenceSlots = Array.from(document.querySelectorAll('.sentence-slot'));
+
+      // Update tile inner glow proportional to tile width
+      function updateTileGlow() {
+        tiles.forEach((tile) => {
+          const w = tile.getBoundingClientRect().width;
+          if (w > 0) tile.style.setProperty('--tile-glow', `${(w * 0.15).toFixed(1)}px`);
+        });
+      }
+      updateTileGlow();
+      window.addEventListener('resize', updateTileGlow);
+
+      // Playhead & Video state
+      let isPlaying = true;
+      let playheadTime = 2.4;
+      let sectionVisible = false;
+
+      new IntersectionObserver((entries) => {
+        sectionVisible = entries[0].isIntersecting;
+      }, { rootMargin: '200px 0px' }).observe(timelineSection);
+
+      function renderPlayhead() {
+        const pct = 8 + 89.6 * (playheadTime / 6);
+        playhead.style.left = `${pct}%`;
+        const sec = Math.floor(playheadTime);
+        const cs = Math.floor((playheadTime - sec) * 100);
+        playheadPill.textContent = `00:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+      }
+      renderPlayhead();
+
+      let video = null;
+      let videoReady = false;
+      const K = 1280 / 2418;
+      const cropSrc = [
+        [262 * K, 65.5 * (720 / 1360)],
+        [922.5 * K, 65.5 * (720 / 1360)],
+        [1585 * K, 65.5 * (720 / 1360)],
+        [262 * K, 709.5 * (720 / 1360)],
+        [922.5 * K, 709.5 * (720 / 1360)]
+      ];
+      const cropSize = 572 * K;
+
+      if (!reducedMotion) {
+        video = document.createElement('video');
+        video.src = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261109_065027_c89c0a52-25ea-47a9-9e65-f17ff3ea5daf.mp4';
+        video.crossOrigin = 'anonymous';
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+
+        video.addEventListener('loadeddata', () => {
+          videoReady = true;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvases.forEach((cv) => {
+            const w = cv.parentElement.getBoundingClientRect().width || 180;
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round(w * dpr);
+            cv.classList.add('ready');
+          });
+        });
+
+        video.play().catch(() => {});
+
+        pauseBtn.addEventListener('click', () => {
+          isPlaying = !isPlaying;
+          if (isPlaying) {
+            video.play().catch(() => {});
+            pauseIcon.innerHTML = '<rect x="0" y="0" width="3.5" height="12" rx="1" /><rect x="7.5" y="0" width="3.5" height="12" rx="1" />';
+          } else {
+            video.pause();
+            pauseIcon.innerHTML = '<polygon points="1,0 11,6 1,12" />';
+          }
+        });
+
+        let lastLoopT = performance.now();
+        function loopTimeline(now) {
+          requestAnimationFrame(loopTimeline);
+          const dt = Math.min((now - lastLoopT) / 1000, 0.1);
+          lastLoopT = now;
+
+          if (isPlaying) {
+            playheadTime = (playheadTime + dt) % 6;
+            renderPlayhead();
+          }
+          if (sectionVisible && videoReady && video.readyState >= 2) {
+            canvases.forEach((cv, idx) => {
+              const ctx = cv.getContext('2d');
+              const [sx, sy] = cropSrc[idx];
+              ctx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, cv.width, cv.height);
+            });
+          }
+        }
+        requestAnimationFrame(loopTimeline);
+      }
+
+      // FLIP Flight: Timeline <-> Statement
+      let inSentence = false;
+      let activeFlight = null;
+      let firstRevealDone = false;
+
+      function getTargetTransform(i) {
+        const sRect = sentenceSlots[i].getBoundingClientRect();
+        const tRect = slots[i].getBoundingClientRect();
+        return {
+          scale: sRect.width / tRect.width,
+          x: sRect.left - tRect.left + (sRect.width - tRect.width) / 2,
+          y: sRect.top - tRect.top + (sRect.height - tRect.height) / 2
+        };
+      }
+
+      function snapToCurrentState() {
+        if (activeFlight) {
+          activeFlight.kill();
+          activeFlight = null;
+        }
+        blocks.forEach((b, i) => {
+          if (inSentence) {
+            const t = getTargetTransform(i);
+            gsap.set(b, { x: t.x, y: t.y, scale: t.scale, rotation: 0 });
+          } else {
+            gsap.set(b, { x: 0, y: 0, scale: 1, rotation: 0 });
+          }
+        });
+      }
+
+      function flyTo(toSentence) {
+        if (inSentence === toSentence) return;
+        inSentence = toSentence;
+
+        if (reducedMotion) {
+          snapToCurrentState();
+          return;
+        }
+
+        if (activeFlight) activeFlight.kill();
+        const tl = gsap.timeline();
+        activeFlight = tl;
+
+        blocks.forEach((b, i) => {
+          const start = i * (toSentence ? 0.1 : 0.05);
+          const target = toSentence ? getTargetTransform(i) : { x: 0, y: 0, scale: 1 };
+          const wobble = (Math.random() * 30 - 15);
+
+          tl.to(b, {
+            x: target.x,
+            y: target.y,
+            scale: target.scale,
+            duration: 1.5,
+            ease: 'power2.inOut'
+          }, start);
+
+          tl.to(b, {
+            rotation: wobble,
+            duration: 0.75,
+            ease: 'power2.in'
+          }, start).to(b, {
+            rotation: 0,
+            duration: 0.75,
+            ease: 'power2.out'
+          }, start + 0.75);
+        });
+      }
+
+      document.fonts.ready.then(snapToCurrentState);
+      window.addEventListener('resize', snapToCurrentState);
+
+      let prevScrollY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const sy = window.scrollY;
+        const goingDown = sy > prevScrollY;
+        const goingUp = sy < prevScrollY;
+        prevScrollY = sy;
+
+        const vh = window.innerHeight;
+        const sRect = statementWrap.getBoundingClientRect();
+        const sentenceOnScreen = sRect.top < vh && sRect.bottom > 0;
+
+        if (sentenceOnScreen) {
+          if (goingDown) flyTo(true);
+          else if (goingUp) flyTo(false);
+        }
+
+        if (!firstRevealDone && !reducedMotion && !inSentence) {
+          const tRect = timelineBox.getBoundingClientRect();
+          if (tRect.top <= vh + 300) {
+            firstRevealDone = true;
+            const firstInner = slots[0].querySelector('.clip-inner');
+            gsap.from(firstInner, {
+              y: -300,
+              rotation: 15,
+              duration: 2,
+              ease: 'power1.out'
+            });
+          }
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
 </html>
