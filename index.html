@@ -1696,7 +1696,7 @@
           side: THREE.DoubleSide
         });
         const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.75, roughness: 0.15, clearcoat: 1 });
-        const sandMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.9, metalness: 0 });
+        const sandMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.78, metalness: 0.05 });
         themeSandMat = sandMat;
 
         // Outer rectangular metallic frame tied to the chain
@@ -1736,7 +1736,7 @@
         innerHourglass.add(bulbMesh);
 
         // Top sand reservoir (inverted cone, pivot at neck y=0.02)
-        const topSandGeo = new THREE.ConeGeometry(0.17, 0.25, 32);
+        const topSandGeo = new THREE.ConeGeometry(0.17, 0.25, 48);
         topSandGeo.rotateX(Math.PI);
         topSandGeo.translate(0, 0.125, 0);
         const topSand = new THREE.Mesh(topSandGeo, sandMat);
@@ -1744,25 +1744,25 @@
         innerHourglass.add(topSand);
 
         // Bottom sand mound (pivot at base y=-0.34)
-        const botSandGeo = new THREE.ConeGeometry(0.19, 0.22, 32);
+        const botSandGeo = new THREE.ConeGeometry(0.19, 0.22, 48);
         botSandGeo.translate(0, 0.11, 0);
         const botSand = new THREE.Mesh(botSandGeo, sandMat);
         botSand.position.y = -0.34;
         innerHourglass.add(botSand);
 
-        // Falling sand grain particles
-        const grainCount = 120;
-        const grainGeo = new THREE.SphereGeometry(0.0085, 6, 6);
+        // Refined fine falling sand grain particles
+        const grainCount = 260;
+        const grainGeo = new THREE.SphereGeometry(0.0048, 5, 5);
         const grainInst = new THREE.InstancedMesh(grainGeo, sandMat, grainCount);
         grainInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         innerHourglass.add(grainInst);
 
         const grains = Array.from({ length: grainCount }, (_, i) => ({
-          x: (Math.random() - 0.5) * 0.012,
+          x: (Math.random() - 0.5) * 0.006,
           y: -0.01 - (i / grainCount) * 0.31,
-          z: (Math.random() - 0.5) * 0.012,
+          z: (Math.random() - 0.5) * 0.006,
           vx: 0,
-          vy: -0.18 - Math.random() * 0.1,
+          vy: -0.09 - Math.random() * 0.06,
           vz: 0
         }));
 
@@ -2260,7 +2260,7 @@
           let botScale = 0.1;
 
           if (!hourglassRef.flipping) {
-            hourglassRef.cycle += dt / 14.0;
+            hourglassRef.cycle += dt / 28.0;
             if (hourglassRef.cycle >= 1) {
               hourglassRef.cycle = 1;
               hourglassRef.flipping = true;
@@ -2271,7 +2271,7 @@
             botScale = 0.08 + p * 0.92;
             hourglassRef.innerHourglass.rotation.x = 0;
           } else {
-            hourglassRef.flipProgress += dt / 1.5;
+            hourglassRef.flipProgress += dt / 2.0;
             if (hourglassRef.flipProgress >= 1) {
               hourglassRef.flipping = false;
               hourglassRef.flipProgress = 0;
@@ -2308,31 +2308,31 @@
               continue;
             }
 
-            gr.vx += _v.x * dt * 1.4;
-            gr.vy += _v.y * dt * 0.9;
-            gr.vz += _v.z * dt * 1.4;
+            gr.vx += _v.x * dt * 0.9;
+            gr.vy += _v.y * dt * 0.42;
+            gr.vz += _v.z * dt * 0.9;
 
             gr.x += gr.vx * dt;
             gr.y += gr.vy * dt;
             gr.z += gr.vz * dt;
 
-            const maxR = Math.max(0.012, (-gr.y / 0.35) * 0.2);
+            const maxR = Math.max(0.008, (-gr.y / 0.35) * 0.19);
             const r = Math.hypot(gr.x, gr.z);
             if (r > maxR) {
               const s = maxR / r;
               gr.x *= s;
               gr.z *= s;
-              gr.vx *= -0.3;
-              gr.vz *= -0.3;
+              gr.vx *= -0.25;
+              gr.vz *= -0.25;
             }
 
             if (gr.y <= floorY) {
-              gr.x = (Math.random() - 0.5) * 0.012;
+              gr.x = (Math.random() - 0.5) * 0.006;
               gr.y = 0.0;
-              gr.z = (Math.random() - 0.5) * 0.012;
-              gr.vx = (Math.random() - 0.5) * 0.04;
-              gr.vy = -0.22 - Math.random() * 0.16;
-              gr.vz = (Math.random() - 0.5) * 0.04;
+              gr.z = (Math.random() - 0.5) * 0.006;
+              gr.vx = (Math.random() - 0.5) * 0.02;
+              gr.vy = -0.09 - Math.random() * 0.06;
+              gr.vz = (Math.random() - 0.5) * 0.02;
             }
 
             _pos.set(gr.x, gr.y, gr.z);
