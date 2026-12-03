@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Glaze — Crafted for Motion</title>
+  <title>Chrono Matrix — Crafted for Discipline</title>
 
   <style>
     @font-face {
@@ -605,6 +605,200 @@
       height: calc(160 * var(--u));
     }
 
+    /* Section 4 — Interactive Chrono Matrix Workspace */
+    .workspace-section {
+      padding: calc(40 * var(--u)) calc(68 * var(--u)) calc(120 * var(--u));
+      display: flex;
+      justify-content: center;
+    }
+
+    .workspace-shell {
+      width: 100%;
+      max-width: calc(1400 * var(--u));
+      border-radius: calc(36 * var(--u));
+      background: var(--panel);
+      color: #e9edf3;
+      padding: calc(32 * var(--u));
+      box-shadow: 0 calc(40 * var(--u)) calc(70 * var(--u)) rgba(40, 60, 110, .22),
+                  0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(20, 30, 60, .18);
+    }
+
+    .ws-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .ws-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, .05);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .ws-tab {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #8d97a8;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .ws-tab.active {
+      background: #ffffff;
+      color: #111418;
+    }
+
+    .ws-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ws-badge {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .06);
+      color: #e9edf3;
+    }
+
+    .ws-badge strong {
+      color: #ff5512;
+    }
+
+    .ws-panel {
+      display: none;
+      padding-top: 24px;
+    }
+
+    .ws-panel.active {
+      display: block;
+    }
+
+    .ws-table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px;
+    }
+
+    .ws-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .ws-table th, .ws-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .ws-table th:first-child, .ws-table td:first-child {
+      padding-left: 16px;
+      min-width: 190px;
+    }
+
+    .ws-cell-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .ws-cell-btn:active {
+      transform: scale(.88);
+    }
+
+    .ws-cell-btn.done {
+      background: #ffffff;
+      color: #111418;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    .ws-cell-btn.locked {
+      border-color: rgba(255, 85, 18, .45);
+      background: rgba(255, 85, 18, .12);
+      color: #ff5512;
+      cursor: not-allowed;
+    }
+
+    .ws-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .ws-input, .ws-select {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .ws-btn {
+      background: #ff5512;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ws-btn-ghost {
+      background: rgba(255, 255, 255, .08);
+      color: #e9edf3;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .ws-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .ws-card {
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .ws-card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #8d97a8;
+    }
+
+    .ws-card-val {
+      font-size: 26px;
+      font-weight: 600;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Phone layout (<= 820px) */
     @media (max-width: 820px) {
       :root {
@@ -842,22 +1036,22 @@
 
   <!-- Loader -->
   <div class="loader" id="loader">
-    <p><span id="loader-text">Press play on fresh ideas.</span></p>
+    <p><span id="loader-text">Every 1% compounds daily.</span></p>
   </div>
 
   <!-- Fixed Header -->
   <header class="site-header" id="site-header">
     <div class="pill pill-left" id="pill-left">
-      <a href="#top" class="logo" aria-label="Glaze home">
-        Glaze<span class="logo-dot" aria-hidden="true"></span>
+      <a href="#top" class="logo" aria-label="Chrono Matrix home">
+        Chrono<span class="logo-dot" aria-hidden="true"></span>
       </a>
       <nav class="header-nav" aria-label="Primary">
-        <a href="#timeline">Co-Create</a>
-        <a href="#timeline">Product</a>
-        <a href="#timeline">Blocks</a>
-        <a href="#timeline">Templates</a>
-        <a href="#timeline">Pricing</a>
-        <a href="#timeline">Blog</a>
+        <a href="#workspace" data-nav-pillar="matrix">Matrix</a>
+        <a href="#workspace" data-nav-pillar="curve">1% Curve</a>
+        <a href="#workspace" data-nav-pillar="sleep">Sleep</a>
+        <a href="#workspace" data-nav-pillar="tribunal">Tribunal</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#workspace" id="nav-export">Export</a>
       </nav>
       <button type="button" class="more-btn" aria-label="More options">
         <svg viewBox="0 0 4 16" fill="currentColor" aria-hidden="true">
@@ -868,8 +1062,8 @@
     </div>
 
     <div class="pill pill-right" id="pill-right">
-      <a href="#timeline" class="login-link">Login</a>
-      <a href="#timeline" class="try-btn">Try for free</a>
+      <a href="#timeline" class="login-link">Timeline</a>
+      <a href="#workspace" class="try-btn">Enter Matrix</a>
     </div>
   </header>
 
@@ -880,18 +1074,18 @@
       <div class="hero-content">
         <h1 class="hero-title">
           <span class="line-mask"><span class="line-inner">Crafted for</span></span>
-          <span class="line-mask"><span class="line-inner">Motion</span></span>
+          <span class="line-mask"><span class="line-inner">Discipline</span></span>
         </h1>
         <div class="hero-right">
-          <p class="hero-sub">Glaze, the first video editor<br>you can build on.</p>
-          <a href="#timeline" class="hero-cta">Get Started</a>
+          <p class="hero-sub">Chrono Matrix, the first habit system<br>you can compound on.</p>
+          <a href="#workspace" class="hero-cta">Enter Matrix</a>
         </div>
       </div>
     </section>
 
     <!-- Section 2: Logo Ticker -->
     <section class="ticker-section" id="ticker">
-      <p class="ticker-caption">Teams from top studios and agencies build with Glaze</p>
+      <p class="ticker-caption">Trusted by deep-work builders, athletes, and solo founders</p>
       <div class="marquee">
         <div class="marquee-track" id="marquee-track">
           <div class="marquee-list">
@@ -952,10 +1146,10 @@
               <span class="ruler-sec">6s</span>
             </div>
 
-            <span class="track-label label-v1">V1</span>
+            <span class="track-label label-v1">AM</span>
             <div class="track-lane lane-v1"></div>
 
-            <span class="track-label label-v2">V2</span>
+            <span class="track-label label-v2">PM</span>
             <div class="track-lane lane-v2"></div>
 
             <!-- Five clip slots -->
@@ -984,13 +1178,109 @@
 
       <div class="statement-wrap" id="statement-wrap">
         <h2 class="statement-heading">
-          Glaze <span class="sentence-slot" data-target="0"></span> is the first video <span class="sentence-slot" data-target="1"></span> editor where
-          creatives can <span class="sentence-slot" data-target="2"></span> build and remix <span class="sentence-slot" data-target="3"></span> custom
-          design tools <span class="sentence-slot" data-target="4"></span> right on timeline.
+          Chrono <span class="sentence-slot" data-target="0"></span> is the first habit <span class="sentence-slot" data-target="1"></span> system where
+          builders can <span class="sentence-slot" data-target="2"></span> track rituals, sleep <span class="sentence-slot" data-target="3"></span> and
+          compounding <span class="sentence-slot" data-target="4"></span> discipline every day.
         </h2>
       </div>
 
-      <div class="bottom-spacer"></div>
+      <div class="bottom-spacer" style="height: calc(40 * var(--u));"></div>
+    </section>
+
+    <!-- Section 4: Interactive Chrono Matrix Workspace -->
+    <section class="workspace-section" id="workspace">
+      <div class="workspace-shell">
+        <div class="ws-top">
+          <div class="ws-tabs" role="tablist">
+            <button type="button" class="ws-tab active" data-ws-tab="matrix">1. Ritual Matrix</button>
+            <button type="button" class="ws-tab" data-ws-tab="curve">2. 1% Trajectory</button>
+            <button type="button" class="ws-tab" data-ws-tab="sleep">3. Circadian Sleep</button>
+            <button type="button" class="ws-tab" data-ws-tab="tribunal">4. Tribunal <span id="ws-breach-count"></span></button>
+          </div>
+          <div class="ws-stats">
+            <span class="ws-badge">Today: <strong id="ws-daily-pct">0%</strong></span>
+            <button type="button" class="ws-btn-ghost" id="ws-export-btn">Export JSON</button>
+          </div>
+        </div>
+
+        <!-- Pillar 1: Ritual Matrix -->
+        <div class="ws-panel active" id="ws-panel-matrix">
+          <div class="ws-table-wrap">
+            <table class="ws-table">
+              <thead><tr id="ws-matrix-head"></tr></thead>
+              <tbody id="ws-matrix-body"></tbody>
+            </table>
+          </div>
+          <form class="ws-form" id="ws-add-ritual-form">
+            <input class="ws-input" id="ws-ritual-name" placeholder="New daily ritual (e.g. 90m Deep Work)..." style="flex:1;min-width:200px;" />
+            <select class="ws-select" id="ws-ritual-cat">
+              <option value="Focus">Focus</option>
+              <option value="Code">Code</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Mind">Mind</option>
+              <option value="Habit">Habit</option>
+              <option value="Custom">Custom</option>
+            </select>
+            <button type="submit" class="ws-btn">+ Add Ritual</button>
+          </form>
+        </div>
+
+        <!-- Pillar 2: 1% Trajectory -->
+        <div class="ws-panel" id="ws-panel-curve">
+          <div class="ws-grid-3">
+            <div class="ws-card">
+              <div class="ws-card-label">Ideal (1.01^365)</div>
+              <div class="ws-card-val" style="color:#10b981;">37.78×</div>
+            </div>
+            <div class="ws-card">
+              <div class="ws-card-label">Your 14-Day Pace</div>
+              <div class="ws-card-val" id="ws-pace-val" style="color:#ff5512;">1.00×</div>
+            </div>
+            <div class="ws-card">
+              <div class="ws-card-label">Decay (0.99^365)</div>
+              <div class="ws-card-val" style="color:#f43f5e;">0.03×</div>
+            </div>
+          </div>
+          <div class="ws-card">
+            <svg id="ws-curve-svg" viewBox="0 0 760 220" style="width:100%;height:220px;display:block;"></svg>
+          </div>
+        </div>
+
+        <!-- Pillar 3: Circadian Sleep -->
+        <div class="ws-panel" id="ws-panel-sleep">
+          <div class="ws-grid-3">
+            <div class="ws-card">
+              <div class="ws-card-label">Avg Sleep Duration</div>
+              <div class="ws-card-val" id="ws-sleep-avg">0.0h</div>
+            </div>
+            <div class="ws-card">
+              <div class="ws-card-label">Logged Sessions</div>
+              <div class="ws-card-val" id="ws-sleep-count">0</div>
+            </div>
+          </div>
+          <form class="ws-form" id="ws-sleep-form" style="margin-top:0;margin-bottom:16px;">
+            <input type="date" class="ws-input" id="ws-sleep-date" />
+            <input type="time" class="ws-input" id="ws-sleep-bed" value="23:00" />
+            <input type="time" class="ws-input" id="ws-sleep-wake" value="06:30" />
+            <select class="ws-select" id="ws-sleep-quality">
+              <option value="Deep">Deep</option>
+              <option value="Restful" selected>Restful</option>
+              <option value="Fragmented">Fragmented</option>
+              <option value="Restless">Restless</option>
+            </select>
+            <button type="submit" class="ws-btn">Log Sleep</button>
+          </form>
+          <div id="ws-sleep-list" style="display:grid;gap:8px;"></div>
+        </div>
+
+        <!-- Pillar 4: Discipline Tribunal -->
+        <div class="ws-panel" id="ws-panel-tribunal">
+          <div id="ws-tribunal-list" style="display:grid;gap:12px;"></div>
+          <div style="margin-top:16px;">
+            <button type="button" class="ws-btn-ghost" id="ws-reset-btn">Reset Baseline</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -1280,7 +1570,7 @@
 
       function buildLetterG() {
         const g = new THREE.Group();
-        const geo = new TextGeometry('G', {
+        const geo = new TextGeometry('C', {
           font,
           size: 0.74,
           depth: 0.1,
@@ -1976,6 +2266,277 @@
           }
         }
       }, { passive: true });
+    })();
+
+    // 7. Interactive Chrono Matrix 4-Pillar Workspace
+    (() => {
+      const KEY = 'chrono_matrix_v2';
+      const toKey = (d = new Date()) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      const lastNDays = (n) => {
+        const out = [];
+        for (let i = n - 1; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          out.push(toKey(d));
+        }
+        return out;
+      };
+      const SANCTIONS = {
+        Focus: '90m zero-notification deep work block with phone in another room.',
+        Code: 'Ship one clean refactor or fix without AI autocomplete.',
+        Fitness: '100 burpees or 5km brisk run before next meal.',
+        Mind: '20m silent meditation with zero audio.',
+        Habit: 'Wake 45m earlier tomorrow and complete this ritual first.',
+        Custom: 'Complete double volume of this ritual at first opportunity.'
+      };
+
+      const defaultState = () => {
+        const days = lastNDays(14);
+        const created = days[0];
+        const mk = (pat) => {
+          const h = {};
+          days.forEach((d, idx) => {
+            if (idx < days.length - 1 && pat[idx % pat.length]) h[d] = 'done';
+          });
+          return h;
+        };
+        return {
+          rituals: [
+            { id: 'r1', name: '90m Deep Focus Block', category: 'Focus', createdAt: created, history: mk([1, 1, 1, 0, 1, 1, 1]) },
+            { id: 'r2', name: 'Ship Production Code', category: 'Code', createdAt: created, history: mk([1, 1, 0, 1, 1, 1, 1]) },
+            { id: 'r3', name: 'Strength & Conditioning', category: 'Fitness', createdAt: created, history: mk([1, 0, 1, 1, 0, 1, 1]) },
+            { id: 'r4', name: '20m Silent Stillness', category: 'Mind', createdAt: created, history: mk([1, 1, 1, 1, 0, 0, 1]) }
+          ],
+          sleep: [
+            { id: 's1', date: days[11], bed: '23:10', wake: '06:40', hrs: 7.5, quality: 'Deep' },
+            { id: 's2', date: days[12], bed: '23:30', wake: '06:45', hrs: 7.25, quality: 'Restful' }
+          ],
+          sanctions: []
+        };
+      };
+
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
+      } catch {
+        state = defaultState();
+      }
+
+      const evaluateBreaches = () => {
+        const d3 = lastNDays(3);
+        const [dBefore, yest] = [d3[0], d3[1]];
+        state.rituals.forEach((r) => {
+          if (r.createdAt > dBefore) return;
+          if (r.history[dBefore] !== 'done' && r.history[yest] !== 'done') {
+            const exists = state.sanctions.some((s) => s.ritualId === r.id && !s.served);
+            if (!exists) {
+              state.sanctions.push({
+                id: `sanc-${r.id}-${yest}`,
+                ritualId: r.id,
+                ritualName: r.name,
+                category: r.category,
+                missed: [dBefore, yest],
+                text: SANCTIONS[r.category] || SANCTIONS.Custom,
+                served: false
+              });
+            }
+          }
+        });
+      };
+
+      const save = () => {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      };
+
+      const switchTab = (id) => {
+        document.querySelectorAll('[data-ws-tab]').forEach((b) => b.classList.toggle('active', b.dataset.wsTab === id));
+        document.querySelectorAll('.ws-panel').forEach((p) => p.classList.toggle('active', p.id === `ws-panel-${id}`));
+      };
+
+      document.querySelectorAll('[data-ws-tab]').forEach((b) => {
+        b.addEventListener('click', () => switchTab(b.dataset.wsTab));
+      });
+      document.querySelectorAll('[data-nav-pillar]').forEach((a) => {
+        a.addEventListener('click', () => switchTab(a.dataset.navPillar));
+      });
+
+      const render = () => {
+        evaluateBreaches();
+        save();
+        const days = lastNDays(14);
+        const today = toKey();
+        const lockedIds = new Set(state.sanctions.filter((s) => !s.served).map((s) => s.ritualId));
+
+        // Today %
+        const doneToday = state.rituals.filter((r) => r.history[today] === 'done').length;
+        const pct = state.rituals.length ? Math.round((doneToday / state.rituals.length) * 100) : 0;
+        document.getElementById('ws-daily-pct').textContent = `${pct}%`;
+
+        // Breach count
+        const activeBreaches = state.sanctions.filter((s) => !s.served);
+        document.getElementById('ws-breach-count').textContent = activeBreaches.length ? `(${activeBreaches.length})` : '';
+
+        // Matrix head & body
+        const head = document.getElementById('ws-matrix-head');
+        head.innerHTML = '<th>Ritual</th>' + days.map((d) => `<th style="text-align:center;color:${d === today ? '#ff5512' : '#8d97a8'}">${d.slice(8)}</th>`).join('') + '<th style="text-align:right">Streak</th>';
+
+        const body = document.getElementById('ws-matrix-body');
+        body.innerHTML = '';
+        state.rituals.forEach((r) => {
+          const isLocked = lockedIds.has(r.id);
+          let streak = 0;
+          let i = days.length - 1;
+          if (r.history[days[i]] !== 'done') i--;
+          while (i >= 0 && r.history[days[i]] === 'done') { streak++; i--; }
+
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          tdName.innerHTML = `<div style="font-weight:500;">${r.name} ${isLocked ? '<span style="color:#ff5512;font-size:11px;">[LOCKED]</span>' : ''}</div><div style="font-size:11px;color:#8d97a8;">${r.category}</div>`;
+          tr.appendChild(tdName);
+
+          days.forEach((d) => {
+            const td = document.createElement('td');
+            td.style.textAlign = 'center';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ws-cell-btn' + (isLocked ? ' locked' : r.history[d] === 'done' ? ' done' : '');
+            btn.textContent = isLocked ? '!' : r.history[d] === 'done' ? '✓' : '';
+            btn.addEventListener('click', () => {
+              if (isLocked) { switchTab('tribunal'); return; }
+              if (r.history[d] === 'done') delete r.history[d];
+              else r.history[d] = 'done';
+              render();
+            });
+            td.appendChild(btn);
+            tr.appendChild(td);
+          });
+
+          const tdStreak = document.createElement('td');
+          tdStreak.style.textAlign = 'right';
+          tdStreak.style.fontVariantNumeric = 'tabular-nums';
+          tdStreak.textContent = `${streak}d`;
+          tr.appendChild(tdStreak);
+          body.appendChild(tr);
+        });
+
+        // 1% Curve SVG
+        let totalCells = 0, doneCells = 0;
+        days.forEach((d) => state.rituals.forEach((r) => { totalCells++; if (r.history[d] === 'done') doneCells++; }));
+        const rate = totalCells ? doneCells / totalCells : 0;
+        const factor = 0.99 + rate * 0.02;
+        document.getElementById('ws-pace-val').textContent = `${Math.pow(factor, 365).toFixed(2)}×`;
+
+        const svg = document.getElementById('ws-curve-svg');
+        const mkPts = (f) => {
+          const pts = [];
+          const maxV = Math.pow(1.01, 90);
+          for (let k = 0; k <= 30; k++) {
+            const x = 20 + (k / 30) * 720;
+            const val = Math.pow(f, (k / 30) * 90);
+            const y = 200 - Math.min(1, val / maxV) * 180;
+            pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+          return pts.join(' ');
+        };
+        svg.innerHTML = `
+          <polyline fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 4" points="${mkPts(0.99)}" />
+          <polyline fill="none" stroke="#ff5512" stroke-width="3" points="${mkPts(factor)}" />
+          <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${mkPts(1.01)}" />
+        `;
+
+        // Sleep
+        document.getElementById('ws-sleep-count').textContent = String(state.sleep.length);
+        const avg = state.sleep.length ? (state.sleep.reduce((a, b) => a + b.hrs, 0) / state.sleep.length).toFixed(1) : '0.0';
+        document.getElementById('ws-sleep-avg').textContent = `${avg}h`;
+        const sleepList = document.getElementById('ws-sleep-list');
+        sleepList.innerHTML = state.sleep.slice().reverse().map((s) =>
+          `<div class="ws-card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
+            <div><strong>${s.date}</strong> · ${s.bed} → ${s.wake} (${s.hrs}h)</div>
+            <span style="color:#8d97a8;font-size:12px;">${s.quality}</span>
+          </div>`
+        ).join('');
+
+        // Tribunal
+        const tribList = document.getElementById('ws-tribunal-list');
+        if (activeBreaches.length === 0) {
+          tribList.innerHTML = '<div class="ws-card">Standing in Good Order — zero unserved 2-day breaches.</div>';
+        } else {
+          tribList.innerHTML = '';
+          activeBreaches.forEach((s) => {
+            const card = document.createElement('div');
+            card.className = 'ws-card';
+            card.style.borderColor = 'rgba(255,85,18,.45)';
+            card.innerHTML = `<div style="color:#ff5512;font-weight:600;">${s.ritualName} (${s.category})</div>
+              <div style="font-size:12px;color:#8d97a8;margin-top:4px;">Missed: ${s.missed[0]} &amp; ${s.missed[1]}</div>
+              <p style="margin:10px 0 12px;">${s.text}</p>`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ws-btn';
+            btn.textContent = 'Mark Sanction Served & Unlock';
+            btn.addEventListener('click', () => { s.served = true; render(); });
+            card.appendChild(btn);
+            tribList.appendChild(card);
+          });
+        }
+      };
+
+      document.getElementById('ws-sleep-date').value = toKey();
+      document.getElementById('ws-add-ritual-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('ws-ritual-name');
+        const name = inp.value.trim();
+        if (!name) return;
+        state.rituals.push({
+          id: `r-${Date.now()}`,
+          name,
+          category: document.getElementById('ws-ritual-cat').value,
+          createdAt: toKey(),
+          history: {}
+        });
+        inp.value = '';
+        render();
+      });
+
+      document.getElementById('ws-sleep-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('ws-sleep-date').value || toKey();
+        const bed = document.getElementById('ws-sleep-bed').value || '23:00';
+        const wake = document.getElementById('ws-sleep-wake').value || '06:30';
+        const [bh, bm] = bed.split(':').map(Number);
+        const [wh, wm] = wake.split(':').map(Number);
+        let mins = (wh * 60 + wm) - (bh * 60 + bm);
+        if (mins <= 0) mins += 1440;
+        state.sleep.push({
+          id: `s-${Date.now()}`,
+          date, bed, wake,
+          hrs: Math.round((mins / 60) * 100) / 100,
+          quality: document.getElementById('ws-sleep-quality').value
+        });
+        render();
+      });
+
+      const doExport = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `chrono-matrix-${toKey()}.json`;
+        a.click();
+      };
+      document.getElementById('ws-export-btn').addEventListener('click', doExport);
+      const navExp = document.getElementById('nav-export');
+      if (navExp) navExp.addEventListener('click', (e) => { e.preventDefault(); doExport(); });
+
+      document.getElementById('ws-reset-btn').addEventListener('click', () => {
+        state = defaultState();
+        render();
+      });
+
+      render();
     })();
   </script>
 </body>
