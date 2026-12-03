@@ -1601,6 +1601,7 @@
       ]);
 
       const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+      world.numSolverIterations = 16;
 
       const GRP_NONE = 0;
       const GRP_TAGS = 1 << 1;
@@ -2076,7 +2077,7 @@
         {
           anchorX: 0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.28, hy: 0.48, hz: 0.28 },
-          density: 4.5, linkDensity: 4.0, pushScale: 0.35, offset: 0.60, links: 7, ropeL: 0.06, isBead: false,
+          density: 2.2, linkDensity: 12.0, ringDensity: 45.0, pushScale: 0.28, offset: 0.58, links: 7, ropeL: 0.06, isBead: false,
           mesh: buildDumbbell()
         },
         {
@@ -2118,8 +2119,8 @@
             .setCanSleep(true)
         );
         world.createCollider(
-          RAPIER.ColliderDesc.cuboid(0.12 * 0.12, 0.12, 0.12)
-            .setDensity(5)
+          RAPIER.ColliderDesc.ball(0.08)
+            .setDensity(cfg.ringDensity || 25)
             .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_TAGS | GRP_CHAIN)),
           startRing
         );
@@ -2145,7 +2146,7 @@
           );
           world.createCollider(
             RAPIER.ColliderDesc.ball(0.1)
-              .setDensity(cfg.linkDensity || 1)
+              .setDensity(cfg.linkDensity || 6)
               .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_NONE)),
             lb
           );
@@ -2176,8 +2177,8 @@
             .setCanSleep(true)
         );
         world.createCollider(
-          RAPIER.ColliderDesc.cuboid(0.08 * 0.12, 0.08, 0.08)
-            .setDensity(5)
+          RAPIER.ColliderDesc.ball(0.08)
+            .setDensity(cfg.ringDensity || 25)
             .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_TAGS | GRP_CHAIN)),
           endRing
         );
