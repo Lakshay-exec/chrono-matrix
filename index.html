@@ -2016,8 +2016,8 @@
         const startRing = makeRigidBody(
           RAPIER.RigidBodyDesc.dynamic()
             .setTranslation(bx, by, 0)
-            .setLinearDamping(2.3)
-            .setAngularDamping(2.9)
+            .setLinearDamping(1.15)
+            .setAngularDamping(1.45)
             .setCanSleep(true)
         );
         world.createCollider(
@@ -2042,8 +2042,8 @@
           const lb = makeRigidBody(
             RAPIER.RigidBodyDesc.dynamic()
               .setTranslation(bx + 0.5, by, 0)
-              .setLinearDamping(2.3)
-              .setAngularDamping(2.9)
+              .setLinearDamping(1.15)
+              .setAngularDamping(1.45)
               .setCanSleep(true)
           );
           world.createCollider(
@@ -2074,8 +2074,8 @@
         const endRing = makeRigidBody(
           RAPIER.RigidBodyDesc.dynamic()
             .setTranslation(bx, by, 0)
-            .setLinearDamping(2.3)
-            .setAngularDamping(2.9)
+            .setLinearDamping(1.15)
+            .setAngularDamping(1.45)
             .setCanSleep(true)
         );
         world.createCollider(
@@ -2097,14 +2097,18 @@
         const charmBody = makeRigidBody(
           RAPIER.RigidBodyDesc.dynamic()
             .setTranslation(bx, by, cfg.z)
-            .setLinearDamping(2.3)
-            .setAngularDamping(2.9)
+            .setLinearDamping(1.15)
+            .setAngularDamping(1.45)
             .setCanSleep(true)
         );
         const colDesc = cfg.col.type === 'ball'
           ? RAPIER.ColliderDesc.ball(cfg.col.r)
           : RAPIER.ColliderDesc.cuboid(cfg.col.hx, cfg.col.hy, cfg.col.hz);
-        colDesc.setDensity(cfg.density).setCollisionGroups(makeGroups(GRP_TAGS, GRP_TAGS));
+        colDesc
+          .setDensity(cfg.density)
+          .setRestitution(0.35)
+          .setFriction(0.4)
+          .setCollisionGroups(makeGroups(GRP_TAGS, GRP_TAGS));
         world.createCollider(colDesc, charmBody);
 
         world.createImpulseJoint(
@@ -2162,12 +2166,15 @@
         }
       }
 
-      const max15 = THREE.MathUtils.degToRad(15);
-      const max12 = THREE.MathUtils.degToRad(12);
+      const max15 = THREE.MathUtils.degToRad(22);
+      const max12 = THREE.MathUtils.degToRad(24);
 
-      // Mouse push field
+      // Velocity-aware mouse push field + click flick
       const pointerNDC = new THREE.Vector2();
+      const prevPointerNDC = new THREE.Vector2();
+      const pointerVel = new THREE.Vector2();
       let pointerInside = false;
+      let pendingClickFlick = false;
       const raycaster = new THREE.Raycaster();
       const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
       const hitPoint = new THREE.Vector3();
@@ -2176,21 +2183,34 @@
         const updatePointer = (clientX, clientY) => {
           const rect = canvas.getBoundingClientRect();
           if (clientY >= rect.top && clientY <= rect.bottom) {
+            const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+            const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+            if (pointerInside) {
+              pointerVel.set(nx - prevPointerNDC.x, ny - prevPointerNDC.y);
+            }
+            prevPointerNDC.set(nx, ny);
+            pointerNDC.set(nx, ny);
             pointerInside = true;
-            pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-            pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
           } else {
             pointerInside = false;
+            pointerVel.set(0, 0);
           }
         };
         window.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+        window.addEventListener('pointerdown', (e) => {
+          updatePointer(e.clientX, e.clientY);
+          if (pointerInside) pendingClickFlick = true;
+        }, { passive: true });
         window.addEventListener('touchstart', (e) => {
-          if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+          if (e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            pendingClickFlick = true;
+          }
         }, { passive: true });
         window.addEventListener('touchmove', (e) => {
           if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
-        window.addEventListener('touchend', () => { pointerInside = false; }, { passive: true });
+        window.addEventListener('touchend', () => { pointerInside = false; pointerVel.set(0, 0); }, { passive: true });
       }
 
       // Sync meshes from physics
@@ -2304,17 +2324,31 @@
           if (pointerInside && dt <= 0.1) {
             raycaster.setFromCamera(pointerNDC, camera);
             if (raycaster.ray.intersectPlane(zPlane, hitPoint)) {
+              const vx = THREE.MathUtils.clamp(pointerVel.x * 18, -1.6, 1.6);
+              const vy = THREE.MathUtils.clamp(pointerVel.y * 18, -1.6, 1.6);
+              const clickBoost = pendingClickFlick ? 2.4 : 1.0;
+
               for (const cb of charmEntries) {
                 const cp = cb.translation();
                 const dx = cp.x - hitPoint.x;
                 const dy = cp.y - hitPoint.y;
                 const dz = cp.z - hitPoint.z;
                 const d = Math.hypot(dx, dy, dz);
-                if (d > 0 && d < 2) {
-                  const mag = (4.4 * Math.pow(1 - d / 2, 2) * FIXED_DT) / d;
-                  cb.applyImpulse({ x: dx * mag, y: dy * mag, z: dz * mag }, true);
+                if (d > 0 && d < 2.2) {
+                  const falloff = Math.pow(1 - d / 2.2, 2);
+                  const mag = (5.2 * falloff * clickBoost * FIXED_DT) / d;
+                  cb.applyImpulse(
+                    {
+                      x: dx * mag + vx * falloff * FIXED_DT * 1.4,
+                      y: dy * mag + vy * falloff * FIXED_DT * 1.4,
+                      z: dz * mag + (pendingClickFlick ? -0.18 * falloff : 0)
+                    },
+                    true
+                  );
                 }
               }
+              pendingClickFlick = false;
+              pointerVel.multiplyScalar(0.6);
             }
           }
           world.step();
