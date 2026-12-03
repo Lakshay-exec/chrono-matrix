@@ -1625,7 +1625,7 @@
         return g;
       }
 
-      // 3. Clear Transparent Hourglass ("Chrono") with Live Reactive Black Sand
+      // 3. Framed Clear Hourglass ("Chrono") with Auto-Flip & Reactive Black Sand
       let hourglassRef = null;
       function buildHourglass() {
         const g = new THREE.Group();
@@ -1642,49 +1642,85 @@
         const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.7, roughness: 0.15, clearcoat: 1 });
         const sandMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.9, metalness: 0 });
 
-        const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), glassMat);
-        topCone.rotation.x = Math.PI;
-        topCone.position.y = 0.19;
-        topCone.renderOrder = 2;
-        g.add(topCone);
+        // Outer rectangular metallic frame tied to the chain
+        const topBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.05, 0.14, 2, 0.012), steelMat);
+        topBar.position.y = 0.44;
+        const botBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.05, 0.14, 2, 0.012), steelMat);
+        botBar.position.y = -0.44;
+        const leftPost = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.92, 0.14, 2, 0.012), steelMat);
+        leftPost.position.x = -0.335;
+        const rightPost = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.92, 0.14, 2, 0.012), steelMat);
+        rightPost.position.x = 0.335;
+        g.add(topBar, botBar, leftPost, rightPost);
 
-        const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), glassMat);
-        botCone.position.y = -0.19;
+        // Horizontal pivot pins connecting frame to inner hourglass
+        const pinGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.1, 16);
+        pinGeo.rotateZ(Math.PI / 2);
+        const leftPin = new THREE.Mesh(pinGeo, steelMat);
+        leftPin.position.x = -0.28;
+        const rightPin = new THREE.Mesh(pinGeo, steelMat);
+        rightPin.position.x = 0.28;
+        g.add(leftPin, rightPin);
+
+        // Inner pivoting hourglass group
+        const innerHourglass = new THREE.Group();
+        g.add(innerHourglass);
+
+        const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.35, 32), glassMat);
+        topCone.rotation.x = Math.PI;
+        topCone.position.y = 0.175;
+        topCone.renderOrder = 2;
+        innerHourglass.add(topCone);
+
+        const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.35, 32), glassMat);
+        botCone.position.y = -0.175;
         botCone.renderOrder = 2;
-        g.add(botCone);
+        innerHourglass.add(botCone);
 
         // Top sand reservoir (inverted cone, pivot at neck y=0.02)
-        const topSandGeo = new THREE.ConeGeometry(0.19, 0.28, 24);
+        const topSandGeo = new THREE.ConeGeometry(0.17, 0.25, 24);
         topSandGeo.rotateX(Math.PI);
-        topSandGeo.translate(0, 0.14, 0);
+        topSandGeo.translate(0, 0.125, 0);
         const topSand = new THREE.Mesh(topSandGeo, sandMat);
         topSand.position.y = 0.02;
-        g.add(topSand);
+        innerHourglass.add(topSand);
 
-        // Bottom sand mound (pivot at base y=-0.37)
-        const botSandGeo = new THREE.ConeGeometry(0.21, 0.24, 24);
-        botSandGeo.translate(0, 0.12, 0);
+        // Bottom sand mound (pivot at base y=-0.34)
+        const botSandGeo = new THREE.ConeGeometry(0.19, 0.22, 24);
+        botSandGeo.translate(0, 0.11, 0);
         const botSand = new THREE.Mesh(botSandGeo, sandMat);
-        botSand.position.y = -0.37;
-        g.add(botSand);
+        botSand.position.y = -0.34;
+        innerHourglass.add(botSand);
 
-        // Falling sand grain particles (InstancedMesh in hourglass local space)
+        // Falling sand grain particles (InstancedMesh in innerHourglass local space)
         const grainCount = 120;
-        const grainGeo = new THREE.SphereGeometry(0.009, 6, 6);
+        const grainGeo = new THREE.SphereGeometry(0.0085, 6, 6);
         const grainInst = new THREE.InstancedMesh(grainGeo, sandMat, grainCount);
         grainInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        g.add(grainInst);
+        innerHourglass.add(grainInst);
 
         const grains = Array.from({ length: grainCount }, (_, i) => ({
-          x: (Math.random() - 0.5) * 0.014,
-          y: -0.01 - (i / grainCount) * 0.34,
-          z: (Math.random() - 0.5) * 0.014,
+          x: (Math.random() - 0.5) * 0.012,
+          y: -0.01 - (i / grainCount) * 0.31,
+          z: (Math.random() - 0.5) * 0.012,
           vx: 0,
           vy: -0.25 - Math.random() * 0.15,
           vz: 0
         }));
 
+        const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 12, 24), waistMat);
+        waistRing.rotation.x = Math.PI / 2;
+        innerHourglass.add(waistRing);
+
+        const capGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32);
+        const topCap = new THREE.Mesh(capGeo, steelMat);
+        topCap.position.y = 0.36;
+        const botCap = new THREE.Mesh(capGeo, steelMat);
+        botCap.position.y = -0.36;
+        innerHourglass.add(topCap, botCap);
+
         hourglassRef = {
+          innerHourglass,
           topSand,
           botSand,
           grainInst,
@@ -1692,21 +1728,12 @@
           prevVel: new THREE.Vector3(),
           tiltX: 0,
           tiltZ: 0,
-          cycle: 0
+          cycle: 0,
+          flipping: false,
+          flipProgress: 0
         };
 
-        const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.02, 12, 24), waistMat);
-        waistRing.rotation.x = Math.PI / 2;
-        g.add(waistRing);
-
-        const capGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.045, 32);
-        const topCap = new THREE.Mesh(capGeo, steelMat);
-        topCap.position.y = 0.4;
-        const botCap = new THREE.Mesh(capGeo, steelMat);
-        botCap.position.y = -0.4;
-        g.add(topCap, botCap);
-
-        addLoop(g, 0.52);
+        addLoop(g, 0.54);
         return g;
       }
 
@@ -2146,14 +2173,13 @@
 
         syncVisuals(dt);
 
-        // Update endless reactive sand inside Hourglass (charm index 2)
+        // Update endless auto-flipping reactive sand inside Hourglass (charm index 2)
         if (hourglassRef && chains[2]) {
           const hgBody = chains[2].charmBody;
           const hRot = hgBody.rotation();
           const hVel = hgBody.linvel();
           _q.set(hRot.x, hRot.y, hRot.z, hRot.w).invert();
 
-          // Local gravity + inertial reaction when hourglass swings from cursor push
           const ax = (hVel.x - hourglassRef.prevVel.x) / Math.max(dt, 0.008);
           const ay = (hVel.y - hourglassRef.prevVel.y) / Math.max(dt, 0.008);
           const az = (hVel.z - hourglassRef.prevVel.z) / Math.max(dt, 0.008);
@@ -2161,13 +2187,38 @@
 
           _v.set(-ax * 0.45, -1.8 - ay * 0.25, -az * 0.45).applyQuaternion(_q);
 
-          // Endless 7s drain/fill cycle
-          hourglassRef.cycle = (hourglassRef.cycle + dt / 7) % 1;
-          const p = hourglassRef.cycle;
-          const topScale = p < 0.88 ? 1 - (p / 0.88) * 0.72 : 0.28 + ((p - 0.88) / 0.12) * 0.72;
-          const botScale = p < 0.88 ? 0.22 + (p / 0.88) * 0.78 : 1 - ((p - 0.88) / 0.12) * 0.78;
+          let topScale = 1;
+          let botScale = 0.1;
 
-          // Tilt sand mounds smoothly with swing velocity & local gravity
+          if (!hourglassRef.flipping) {
+            hourglassRef.cycle += dt / 6.5;
+            if (hourglassRef.cycle >= 1) {
+              hourglassRef.cycle = 1;
+              hourglassRef.flipping = true;
+              hourglassRef.flipProgress = 0;
+            }
+            const p = hourglassRef.cycle;
+            topScale = Math.max(0.05, 1 - p * 0.95);
+            botScale = 0.08 + p * 0.92;
+            hourglassRef.innerHourglass.rotation.z = 0;
+          } else {
+            hourglassRef.flipProgress += dt / 0.85;
+            if (hourglassRef.flipProgress >= 1) {
+              hourglassRef.flipping = false;
+              hourglassRef.flipProgress = 0;
+              hourglassRef.cycle = 0;
+              hourglassRef.innerHourglass.rotation.z = 0;
+              topScale = 1;
+              botScale = 0.08;
+            } else {
+              const t = hourglassRef.flipProgress;
+              const ease = t * t * (3 - 2 * t);
+              hourglassRef.innerHourglass.rotation.z = ease * Math.PI;
+              topScale = 0.05;
+              botScale = 1;
+            }
+          }
+
           const targetTiltZ = THREE.MathUtils.clamp(_v.x * 0.16, -0.35, 0.35);
           const targetTiltX = THREE.MathUtils.clamp(-_v.z * 0.16, -0.35, 0.35);
           hourglassRef.tiltZ += (targetTiltZ - hourglassRef.tiltZ) * Math.min(1, 8 * dt);
@@ -2178,9 +2229,16 @@
           hourglassRef.botSand.scale.set(0.45 + 0.55 * botScale, botScale, 0.45 + 0.55 * botScale);
           hourglassRef.botSand.rotation.set(hourglassRef.tiltX, 0, hourglassRef.tiltZ);
 
-          const floorY = -0.37 + 0.22 * botScale;
+          const floorY = -0.34 + 0.2 * botScale;
           for (let i = 0; i < hourglassRef.grains.length; i++) {
             const gr = hourglassRef.grains[i];
+            if (hourglassRef.flipping) {
+              _pos.set(0, -0.32, 0);
+              _m4.compose(_pos, _idQ, _scale1);
+              hourglassRef.grainInst.setMatrixAt(i, _m4);
+              continue;
+            }
+
             gr.vx += _v.x * dt * 1.4;
             gr.vy += _v.y * dt * 0.9;
             gr.vz += _v.z * dt * 1.4;
@@ -2189,8 +2247,7 @@
             gr.y += gr.vy * dt;
             gr.z += gr.vz * dt;
 
-            // Keep grains inside lower glass cone bounds
-            const maxR = Math.max(0.015, (-gr.y / 0.38) * 0.22);
+            const maxR = Math.max(0.012, (-gr.y / 0.35) * 0.2);
             const r = Math.hypot(gr.x, gr.z);
             if (r > maxR) {
               const s = maxR / r;
@@ -2201,9 +2258,9 @@
             }
 
             if (gr.y <= floorY) {
-              gr.x = (Math.random() - 0.5) * 0.014;
+              gr.x = (Math.random() - 0.5) * 0.012;
               gr.y = 0.0;
-              gr.z = (Math.random() - 0.5) * 0.014;
+              gr.z = (Math.random() - 0.5) * 0.012;
               gr.vx = (Math.random() - 0.5) * 0.04;
               gr.vy = -0.22 - Math.random() * 0.16;
               gr.vz = (Math.random() - 0.5) * 0.04;
