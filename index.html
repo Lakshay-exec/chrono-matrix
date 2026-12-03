@@ -1471,23 +1471,31 @@
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0xe3e9f2, 0);
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
-      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
       scene.environment = envTex;
-      scene.environmentIntensity = 1.05;
+      scene.environmentIntensity = 1.25;
 
-      const rimLight = new THREE.DirectionalLight(0xffffff, 1.6);
-      rimLight.position.set(-29, -14.8, -35);
-      rimLight.target.position.set(0, 2.2, 0);
+      const rimLight = new THREE.DirectionalLight(0xdbeafe, 2.0);
+      rimLight.position.set(-18, -8, -22);
+      rimLight.target.position.set(0, 1.5, 0);
       scene.add(rimLight, rimLight.target);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
-      keyLight.position.set(6, 10, 12);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+      keyLight.position.set(7, 11, 13);
+      keyLight.castShadow = true;
       scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.65);
+      fillLight.position.set(-10, 4, 8);
+      scene.add(fillLight);
 
       const cameraRig = new THREE.Group();
       cameraRig.position.set(0, reducedMotion ? 0 : -4, 10);
@@ -1574,101 +1582,136 @@
         return m;
       };
 
-      // 1. Liquid-Glass & Steel Book (replaces matrix box)
+      // 1. Realistic Liquid-Glass & Steel Hardcover Book
       function buildBook() {
         const g = new THREE.Group();
-        const coverMat = trackGlass(darkLiquidGlass(0x282d38, 0.86), 0xb8c4d8);
-        const pagesMat = trackGlass(darkLiquidGlass(0xdde4f0, 0.94), 0xf1f5f9);
+        const coverMat = trackGlass(darkLiquidGlass(0x232730, 0.84), 0x3b414e);
+        const pagesMat = trackGlass(darkLiquidGlass(0xd6dde8, 0.92), 0x6b7280);
 
-        // Front & back covers
-        const frontCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.04, 3, 0.015), coverMat);
+        const frontCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
         frontCover.position.z = 0.095;
-        const backCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.04, 3, 0.015), coverMat);
+        const backCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
         backCover.position.z = -0.095;
-        const spine = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.88, 0.23, 3, 0.02), coverMat);
+
+        // Curved realistic spine
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.114, 0.114, 0.88, 24, 1, false, Math.PI, Math.PI), coverMat);
         spine.position.x = -0.31;
 
-        // Inner page block
-        const pages = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.15, 3, 0.01), pagesMat);
-        pages.position.x = 0.02;
+        // Recessed page block + subtle page edge grooves
+        const pages = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.15, 3, 0.008), pagesMat);
+        pages.position.x = 0.025;
 
-        // Metallic spine bands
-        [-0.26, 0, 0.26].forEach((by) => {
-          const band = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.035, 0.24, 2, 0.008), steelMat);
-          band.position.set(-0.31, by, 0);
-          g.add(band);
+        // Embossed front cover frame + metallic spine ribs
+        const trim = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.64, 0.012, 2, 0.004), steelMat);
+        trim.position.set(0.02, 0, 0.114);
+        [-0.28, -0.09, 0.09, 0.28].forEach((by) => {
+          const rib = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.012, 10, 24, Math.PI), steelMat);
+          rib.rotation.x = Math.PI / 2;
+          rib.rotation.z = Math.PI / 2;
+          rib.position.set(-0.31, by, 0);
+          g.add(rib);
         });
 
-        g.add(frontCover, backCover, spine, pages);
+        g.add(frontCover, backCover, spine, pages, trim);
         addLoop(g, 0.51);
         return g;
       }
 
-      // 2. Smoked Liquid-Glass & Steel Focus Stopwatch
+      // 2. Realistic Machined Chronometer Stopwatch
       function buildFocusStopwatch() {
         const g = new THREE.Group();
-        const bodyMat = trackGlass(darkLiquidGlass(0x282d38, 0.86), 0xc4cfdf);
-        const dialMat = trackGlass(darkLiquidGlass(0x14171d, 0.75), 0x475569);
+        const bodyMat = trackGlass(darkLiquidGlass(0x22262f, 0.84), 0x3b414e);
+        const dialMat = trackGlass(darkLiquidGlass(0x14171d, 0.78), 0x262b35);
         themeDialMat = dialMat;
         const handMat = new THREE.MeshPhysicalMaterial({ color: 0xe5e9f0, metalness: 0.9, roughness: 0.12, clearcoat: 1 });
+        const lensMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.02, clearcoat: 1, depthWrite: false
+        });
 
-        const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 36), bodyMat);
+        const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 48), bodyMat);
         caseMesh.rotation.x = Math.PI / 2;
         g.add(caseMesh);
 
-        const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.028, 16, 36), steelMat);
-        bezel.position.z = 0.05;
+        const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.03, 20, 48), steelMat);
+        bezel.position.z = 0.055;
         g.add(bezel);
 
-        const face = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 32), dialMat);
+        const face = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.02, 48), dialMat);
         face.rotation.x = Math.PI / 2;
         face.position.z = 0.068;
         g.add(face);
 
-        const hand = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.18, 0.02, 2, 0.008), handMat);
-        hand.position.set(0.04, 0.05, 0.085);
-        hand.rotation.z = -0.55;
-        g.add(hand);
+        // 12 radial hour/minute tick marks
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          const isMajor = i % 3 === 0;
+          const tick = new THREE.Mesh(
+            new RoundedBoxGeometry(isMajor ? 0.016 : 0.009, isMajor ? 0.042 : 0.026, 0.01, 1, 0.002),
+            steelMat
+          );
+          tick.position.set(Math.sin(ang) * 0.22, Math.cos(ang) * 0.22, 0.08);
+          tick.rotation.z = -ang;
+          g.add(tick);
+        }
 
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.09, 16), steelMat);
+        // Twin hands + center pin
+        const minHand = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.18, 0.012, 2, 0.004), handMat);
+        minHand.position.set(0.04, 0.055, 0.088);
+        minHand.rotation.z = -0.58;
+        const secHand = new THREE.Mesh(new RoundedBoxGeometry(0.01, 0.21, 0.01, 1, 0.003), steelMat);
+        secHand.position.set(-0.045, 0.045, 0.094);
+        secHand.rotation.z = 0.78;
+        const centerPin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 16), steelMat);
+        centerPin.rotation.x = Math.PI / 2;
+        centerPin.position.z = 0.092;
+        g.add(minHand, secHand, centerPin);
+
+        // Crystal lens + knurled crown + side pusher
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.01, 48), lensMat);
+        lens.rotation.x = Math.PI / 2;
+        lens.position.z = 0.1;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.085, 24), steelMat);
         crown.position.y = 0.36;
-        g.add(crown);
+        const pusher = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.06, 16), steelMat);
+        pusher.position.set(0.24, 0.24, 0);
+        pusher.rotation.z = -Math.PI / 4;
+        g.add(lens, crown, pusher);
 
         addLoop(g, 0.46);
         return g;
       }
 
-      // 3. Framed Clear Hourglass ("Chrono") with Auto-Flip & Reactive Black Sand
+      // 3. Realistic Framed Curved-Bulb Hourglass ("Chrono") with Auto-Flip & Black Sand
       let hourglassRef = null;
       function buildHourglass() {
         const g = new THREE.Group();
         const glassMat = new THREE.MeshStandardMaterial({
           color: 0xeef3fa,
           transparent: true,
-          opacity: 0.14,
+          opacity: 0.13,
           roughness: 1,
           metalness: 0,
           envMapIntensity: 0,
           depthWrite: false,
           side: THREE.DoubleSide
         });
-        const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.7, roughness: 0.15, clearcoat: 1 });
+        const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.75, roughness: 0.15, clearcoat: 1 });
         const sandMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.9, metalness: 0 });
         themeSandMat = sandMat;
 
         // Outer rectangular metallic frame tied to the chain
-        const topBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.05, 0.14, 2, 0.012), steelMat);
+        const topBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.048, 0.14, 3, 0.014), steelMat);
         topBar.position.y = 0.44;
-        const botBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.05, 0.14, 2, 0.012), steelMat);
+        const botBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.048, 0.14, 3, 0.014), steelMat);
         botBar.position.y = -0.44;
-        const leftPost = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.92, 0.14, 2, 0.012), steelMat);
+        const leftPost = new THREE.Mesh(new RoundedBoxGeometry(0.048, 0.92, 0.14, 3, 0.014), steelMat);
         leftPost.position.x = -0.335;
-        const rightPost = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.92, 0.14, 2, 0.012), steelMat);
+        const rightPost = new THREE.Mesh(new RoundedBoxGeometry(0.048, 0.92, 0.14, 3, 0.014), steelMat);
         rightPost.position.x = 0.335;
         g.add(topBar, botBar, leftPost, rightPost);
 
-        // Horizontal pivot pins connecting frame to inner hourglass
-        const pinGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.1, 16);
+        // Horizontal X-axis pivot pins connecting frame to inner hourglass
+        const pinGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.12, 16);
         pinGeo.rotateZ(Math.PI / 2);
         const leftPin = new THREE.Mesh(pinGeo, steelMat);
         leftPin.position.x = -0.28;
@@ -1680,19 +1723,20 @@
         const innerHourglass = new THREE.Group();
         g.add(innerHourglass);
 
-        const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.35, 32), glassMat);
-        topCone.rotation.x = Math.PI;
-        topCone.position.y = 0.175;
-        topCone.renderOrder = 2;
-        innerHourglass.add(topCone);
-
-        const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.35, 32), glassMat);
-        botCone.position.y = -0.175;
-        botCone.renderOrder = 2;
-        innerHourglass.add(botCone);
+        // Smooth curved lathe glass bulb (realistic continuous waist)
+        const bulbPts = [];
+        for (let i = 0; i <= 28; i++) {
+          const t = (i / 28) * 2 - 1; // -1 to 1
+          const y = t * 0.35;
+          const r = 0.024 + 0.21 * Math.pow(Math.abs(t), 0.72);
+          bulbPts.push(new THREE.Vector2(r, y));
+        }
+        const bulbMesh = new THREE.Mesh(new THREE.LatheGeometry(bulbPts, 48), glassMat);
+        bulbMesh.renderOrder = 2;
+        innerHourglass.add(bulbMesh);
 
         // Top sand reservoir (inverted cone, pivot at neck y=0.02)
-        const topSandGeo = new THREE.ConeGeometry(0.17, 0.25, 24);
+        const topSandGeo = new THREE.ConeGeometry(0.17, 0.25, 32);
         topSandGeo.rotateX(Math.PI);
         topSandGeo.translate(0, 0.125, 0);
         const topSand = new THREE.Mesh(topSandGeo, sandMat);
@@ -1700,13 +1744,13 @@
         innerHourglass.add(topSand);
 
         // Bottom sand mound (pivot at base y=-0.34)
-        const botSandGeo = new THREE.ConeGeometry(0.19, 0.22, 24);
+        const botSandGeo = new THREE.ConeGeometry(0.19, 0.22, 32);
         botSandGeo.translate(0, 0.11, 0);
         const botSand = new THREE.Mesh(botSandGeo, sandMat);
         botSand.position.y = -0.34;
         innerHourglass.add(botSand);
 
-        // Falling sand grain particles (InstancedMesh in innerHourglass local space)
+        // Falling sand grain particles
         const grainCount = 120;
         const grainGeo = new THREE.SphereGeometry(0.0085, 6, 6);
         const grainInst = new THREE.InstancedMesh(grainGeo, sandMat, grainCount);
@@ -1718,15 +1762,15 @@
           y: -0.01 - (i / grainCount) * 0.31,
           z: (Math.random() - 0.5) * 0.012,
           vx: 0,
-          vy: -0.25 - Math.random() * 0.15,
+          vy: -0.18 - Math.random() * 0.1,
           vz: 0
         }));
 
-        const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 12, 24), waistMat);
+        const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.016, 14, 28), waistMat);
         waistRing.rotation.x = Math.PI / 2;
         innerHourglass.add(waistRing);
 
-        const capGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32);
+        const capGeo = new THREE.CylinderGeometry(0.245, 0.245, 0.04, 36);
         const topCap = new THREE.Mesh(capGeo, steelMat);
         topCap.position.y = 0.36;
         const botCap = new THREE.Mesh(capGeo, steelMat);
@@ -1751,28 +1795,34 @@
         return g;
       }
 
-      // 4. Liquid-Glass & Steel Dumbbell (replaces arrow)
+      // 4. Realistic Chamfered Gym Dumbbell
       function buildDumbbell() {
         const g = new THREE.Group();
-        const plateMat = trackGlass(darkLiquidGlass(0x2f3542, 0.86), 0xcbd5e1);
+        const plateMat = trackGlass(darkLiquidGlass(0x232730, 0.84), 0x3f4654);
 
-        // Central steel handle
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.92, 24), steelMat);
-        g.add(bar);
+        // Central steel handle + knurled grip sleeve
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.94, 32), steelMat);
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.34, 32), plateMat);
+        g.add(bar, grip);
 
-        // Weight plates (top & bottom pairs)
-        const platePositions = [0.34, 0.23, -0.23, -0.34];
-        const plateRadii = [0.2, 0.26, 0.26, 0.2];
-        platePositions.forEach((py, idx) => {
-          const r = plateRadii[idx];
-          const plate = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.085, 32), plateMat);
-          plate.position.y = py;
-          g.add(plate);
+        // Chamfered weight plates with recessed inner rings
+        const plateSpecs = [
+          { y: 0.35, r: 0.21 },
+          { y: 0.23, r: 0.27 },
+          { y: -0.23, r: 0.27 },
+          { y: -0.35, r: 0.21 }
+        ];
+        plateSpecs.forEach(({ y, r }) => {
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 0.082, 36), plateMat);
+          plate.position.y = y;
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.65, 0.01, 10, 32), steelMat);
+          rim.rotation.x = Math.PI / 2;
+          rim.position.y = y + (y > 0 ? 0.042 : -0.042);
+          g.add(plate, rim);
         });
 
-        // Steel end collars
         [0.42, -0.42].forEach((cy) => {
-          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.05, 24), steelMat);
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.048, 24), steelMat);
           collar.position.y = cy;
           g.add(collar);
         });
@@ -1781,36 +1831,41 @@
         return g;
       }
 
-      // 5. Liquid-Glass & Steel Chess King
+      // 5. Realistic High-Res Staunton Chess King
       function buildChessKing() {
         const g = new THREE.Group();
-        const kingMat = trackGlass(darkLiquidGlass(0x3a4150, 0.88), 0xd8e1ef);
+        const kingMat = trackGlass(darkLiquidGlass(0x282d38, 0.86), 0x424957);
 
-        // Lathe profile for Chess King
         const pts = [
           new THREE.Vector2(0.0, -0.52),
-          new THREE.Vector2(0.26, -0.52),
-          new THREE.Vector2(0.26, -0.45),
-          new THREE.Vector2(0.21, -0.40),
-          new THREE.Vector2(0.22, -0.35),
-          new THREE.Vector2(0.14, -0.26),
-          new THREE.Vector2(0.09, 0.02),
-          new THREE.Vector2(0.13, 0.14),
-          new THREE.Vector2(0.17, 0.18),
-          new THREE.Vector2(0.11, 0.22),
-          new THREE.Vector2(0.16, 0.36),
-          new THREE.Vector2(0.10, 0.40),
-          new THREE.Vector2(0.0, 0.41)
+          new THREE.Vector2(0.27, -0.52),
+          new THREE.Vector2(0.27, -0.46),
+          new THREE.Vector2(0.24, -0.42),
+          new THREE.Vector2(0.22, -0.37),
+          new THREE.Vector2(0.23, -0.33),
+          new THREE.Vector2(0.15, -0.25),
+          new THREE.Vector2(0.10, -0.05),
+          new THREE.Vector2(0.085, 0.08),
+          new THREE.Vector2(0.135, 0.14),
+          new THREE.Vector2(0.18, 0.175),
+          new THREE.Vector2(0.115, 0.21),
+          new THREE.Vector2(0.145, 0.29),
+          new THREE.Vector2(0.17, 0.37),
+          new THREE.Vector2(0.11, 0.41),
+          new THREE.Vector2(0.0, 0.42)
         ];
-        const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 36), kingMat);
+        const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), kingMat);
         g.add(body);
 
-        // Metallic crown cross finial
-        const crossV = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.17, 0.045, 2, 0.01), steelMat);
+        // Metallic collar ring & beveled cross finial
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.015, 12, 36), steelMat);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.y = 0.175;
+        const crossV = new THREE.Mesh(new RoundedBoxGeometry(0.044, 0.17, 0.044, 3, 0.01), steelMat);
         crossV.position.y = 0.49;
-        const crossH = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.045, 0.045, 2, 0.01), steelMat);
+        const crossH = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.044, 0.044, 3, 0.01), steelMat);
         crossH.position.y = 0.51;
-        g.add(crossV, crossH);
+        g.add(collar, crossV, crossH);
 
         addLoop(g, 0.63);
         return g;
@@ -2205,7 +2260,7 @@
           let botScale = 0.1;
 
           if (!hourglassRef.flipping) {
-            hourglassRef.cycle += dt / 6.5;
+            hourglassRef.cycle += dt / 14.0;
             if (hourglassRef.cycle >= 1) {
               hourglassRef.cycle = 1;
               hourglassRef.flipping = true;
@@ -2216,7 +2271,7 @@
             botScale = 0.08 + p * 0.92;
             hourglassRef.innerHourglass.rotation.x = 0;
           } else {
-            hourglassRef.flipProgress += dt / 0.85;
+            hourglassRef.flipProgress += dt / 1.5;
             if (hourglassRef.flipProgress >= 1) {
               hourglassRef.flipping = false;
               hourglassRef.flipProgress = 0;
@@ -2226,7 +2281,7 @@
               botScale = 0.08;
             } else {
               const t = hourglassRef.flipProgress;
-              const ease = t * t * (3 - 2 * t);
+              const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
               hourglassRef.innerHourglass.rotation.x = ease * Math.PI;
               topScale = 0.05;
               botScale = 1;
@@ -2299,10 +2354,10 @@
           }
         });
         if (themeSandMat) {
-          themeSandMat.color.setHex(isDark ? 0xe2e8f0 : 0x0d0f14);
+          themeSandMat.color.setHex(isDark ? 0x6b7280 : 0x0d0f14);
         }
-        steelMat.color.setHex(isDark ? 0xdbe3f0 : 0xb8bec9);
-        loopMat.color.setHex(isDark ? 0xf1f5f9 : 0xd6dbe3);
+        steelMat.color.setHex(isDark ? 0x94a3b8 : 0xb8bec9);
+        loopMat.color.setHex(isDark ? 0xcbd5e1 : 0xd6dbe3);
       };
       if (document.documentElement.classList.contains('dark')) {
         window.__CHRONO_SET_3D_THEME(true);
