@@ -515,24 +515,16 @@
       width: 100%;
       height: 100%;
       clip-path: url(#squircle-clip);
-      background-image: url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261109_062058_badb8004-99df-4227-91bb-ecd9ca4d0adb.png&w=2048&q=85');
-      background-size: 358.04% 237.76%;
-      background-repeat: no-repeat;
+      background: #171b24;
       overflow: hidden;
     }
-
-    .tile-0 { background-position: 5.217% 8.312%; }
-    .tile-1 { background-position: 49.966% 8.312%; }
-    .tile-2 { background-position: 94.851% 8.312%; }
-    .tile-3 { background-position: 5.217% 90.04%; }
-    .tile-4 { background-position: 49.966% 90.04%; }
 
     .tile::after {
       content: '';
       position: absolute;
       inset: 0;
       border-radius: 22.4%;
-      box-shadow: inset 0 0 var(--tile-glow, 18px) rgba(255, 255, 255, .55);
+      box-shadow: inset 0 0 var(--tile-glow, 18px) rgba(255, 255, 255, .42);
       pointer-events: none;
     }
 
@@ -541,13 +533,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      pointer-events: none;
-    }
-
-    .tile canvas.ready {
       opacity: 1;
+      pointer-events: none;
     }
 
     /* Playhead */
@@ -2099,52 +2086,182 @@
       }
       renderPlayhead();
 
-      let video = null;
-      let videoReady = false;
-      const K = 1280 / 2418;
-      const cropSrc = [
-        [262 * K, 65.5 * (720 / 1360)],
-        [922.5 * K, 65.5 * (720 / 1360)],
-        [1585 * K, 65.5 * (720 / 1360)],
-        [262 * K, 709.5 * (720 / 1360)],
-        [922.5 * K, 709.5 * (720 / 1360)]
-      ];
-      const cropSize = 572 * K;
+      function drawProductivityTile(idx, cv, t) {
+        const ctx = cv.getContext('2d');
+        const w = cv.width;
+        const h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (idx === 0) {
+          // Tile 0: 4x4 Habit Matrix Grid
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#121826');
+          g.addColorStop(1, '#1e293b');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          const pad = w * 0.18;
+          const gap = w * 0.045;
+          const cell = (w - pad * 2 - gap * 3) / 4;
+          const activeStep = Math.floor(t * 3) % 16;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const i = r * 4 + c;
+              const x = pad + c * (cell + gap);
+              const y = pad + r * (cell + gap);
+              const isOrange = i === activeStep || i === (activeStep + 5) % 16;
+              const isLit = (r + c) % 3 !== 0 || i <= activeStep;
+              ctx.fillStyle = isOrange ? '#ff5512' : isLit ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.16)';
+              ctx.beginPath();
+              ctx.roundRect(x, y, cell, cell, cell * 0.24);
+              ctx.fill();
+            }
+          }
+        } else if (idx === 1) {
+          // Tile 1: 1.01^365 Compounding Curve
+          const g = ctx.createRadialGradient(w * 0.7, h * 0.3, w * 0.05, w * 0.5, h * 0.5, w * 0.8);
+          g.addColorStop(0, '#1d4ed8');
+          g.addColorStop(1, '#0b1120');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.lineWidth = w * 0.045;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const prog = 0.5 + 0.5 * Math.sin(t * 1.4);
+          for (let k = 0; k <= 24; k++) {
+            const u = k / 24;
+            const x = w * 0.16 + u * w * 0.68;
+            const y = h * 0.76 - Math.pow(u, 2.2) * h * 0.52 * (0.8 + 0.2 * prog);
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#ff5512';
+          ctx.beginPath();
+          ctx.arc(w * 0.84, h * 0.76 - h * 0.52 * (0.8 + 0.2 * prog), w * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.round(w * 0.15)}px "Inter Tight", sans-serif`;
+          ctx.fillText('1.01×', w * 0.16, h * 0.3);
+        } else if (idx === 2) {
+          // Tile 2: Deep Focus Timer Ring
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#090d16');
+          g.addColorStop(1, '#172554');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          const cx = w / 2, cy = h / 2, rad = w * 0.3;
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = w * 0.065;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const sweep = ((t * 0.6) % 1) * Math.PI * 2;
+          ctx.strokeStyle = '#ff5512';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + sweep + 0.4);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `600 ${Math.round(w * 0.15)}px ui-monospace, monospace`;
+          ctx.fillText('25:00', cx, cy);
+          ctx.textAlign = 'start';
+          ctx.textBaseline = 'alphabetic';
+        } else if (idx === 3) {
+          // Tile 3: Circadian Sleep Wave
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#0f172a');
+          g.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = w * 0.04;
+          ctx.beginPath();
+          for (let k = 0; k <= 30; k++) {
+            const u = k / 30;
+            const x = w * 0.12 + u * w * 0.76;
+            const y = h * 0.62 + Math.sin(u * Math.PI * 3 + t * 2.2) * h * 0.12;
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Crescent moon
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(w * 0.3, h * 0.3, w * 0.09, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#141935';
+          ctx.beginPath();
+          ctx.arc(w * 0.34, h * 0.28, w * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", sans-serif`;
+          ctx.fillText('7.5h', w * 0.52, h * 0.34);
+        } else {
+          // Tile 4: Rising Discipline Streak Bars
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#ff5512');
+          g.addColorStop(1, '#c2410c');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          const heights = [0.28, 0.42, 0.56, 0.74, 0.92];
+          const bw = w * 0.1;
+          const gap = w * 0.05;
+          const startX = (w - (heights.length * bw + (heights.length - 1) * gap)) / 2;
+          heights.forEach((hf, k) => {
+            const pulse = 0.92 + 0.08 * Math.sin(t * 2.5 + k * 0.7);
+            const bh = h * 0.52 * hf * pulse;
+            const x = startX + k * (bw + gap);
+            const y = h * 0.8 - bh;
+            ctx.fillStyle = k === heights.length - 1 ? '#ffffff' : 'rgba(255,255,255,0.78)';
+            ctx.beginPath();
+            ctx.roundRect(x, y, bw, bh, bw * 0.3);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.round(w * 0.13)}px "Inter Tight", sans-serif`;
+          ctx.fillText('37.8×', w * 0.16, h * 0.26);
+        }
+      }
+
+      const initTileCanvases = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvases.forEach((cv, idx) => {
+          const w = cv.parentElement.getBoundingClientRect().width || 180;
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(w * dpr);
+          drawProductivityTile(idx, cv, 2.4);
+        });
+      };
+      initTileCanvases();
+      window.addEventListener('resize', initTileCanvases);
 
       if (!reducedMotion) {
-        video = document.createElement('video');
-        video.src = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261109_065027_c89c0a52-25ea-47a9-9e65-f17ff3ea5daf.mp4';
-        video.crossOrigin = 'anonymous';
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.preload = 'auto';
-
-        video.addEventListener('loadeddata', () => {
-          videoReady = true;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvases.forEach((cv) => {
-            const w = cv.parentElement.getBoundingClientRect().width || 180;
-            cv.width = Math.round(w * dpr);
-            cv.height = Math.round(w * dpr);
-            cv.classList.add('ready');
-          });
-        });
-
-        video.play().catch(() => {});
-
         pauseBtn.addEventListener('click', () => {
           isPlaying = !isPlaying;
           if (isPlaying) {
-            video.play().catch(() => {});
             pauseIcon.innerHTML = '<rect x="0" y="0" width="3.5" height="12" rx="1" /><rect x="7.5" y="0" width="3.5" height="12" rx="1" />';
           } else {
-            video.pause();
             pauseIcon.innerHTML = '<polygon points="1,0 11,6 1,12" />';
           }
         });
 
         let lastLoopT = performance.now();
+        let tileClock = 2.4;
         function loopTimeline(now) {
           requestAnimationFrame(loopTimeline);
           const dt = Math.min((now - lastLoopT) / 1000, 0.1);
@@ -2152,13 +2269,12 @@
 
           if (isPlaying) {
             playheadTime = (playheadTime + dt) % 6;
+            tileClock += dt;
             renderPlayhead();
           }
-          if (sectionVisible && videoReady && video.readyState >= 2) {
+          if (sectionVisible && isPlaying) {
             canvases.forEach((cv, idx) => {
-              const ctx = cv.getContext('2d');
-              const [sx, sy] = cropSrc[idx];
-              ctx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, cv.width, cv.height);
+              drawProductivityTile(idx, cv, tileClock);
             });
           }
         }
