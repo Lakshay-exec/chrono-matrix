@@ -861,29 +861,35 @@
         --u: calc(100vw / 390);
       }
 
+      html, body {
+        overflow-x: hidden;
+      }
+
       .loader span {
         font-size: 22px;
       }
 
       .site-header {
-        top: 12px;
-        left: 12px;
-        right: 12px;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 6px;
       }
 
       .pill {
-        height: 46px;
+        height: 44px;
         border-radius: 12px;
       }
 
       .pill-left,
       .site-header.compact .pill-left {
-        width: 128px;
-        padding: 0 12px;
+        width: auto;
+        padding: 0 10px;
+        gap: 6px;
       }
 
       .logo {
-        font-size: 22px;
+        font-size: 19px;
       }
 
       .logo-dot {
@@ -891,31 +897,44 @@
         height: 3px;
       }
 
-      .header-nav {
+      .hdr-controls {
+        gap: 4px;
+      }
+
+      .hdr-clock {
         display: none;
       }
 
-      .more-btn {
-        width: 22px;
-        height: 22px;
-      }
-
-      .more-btn svg {
-        width: 3px;
-        height: 12px;
+      .hdr-toggle {
+        padding: 4px 7px;
+        font-size: 11px;
+        border-radius: 7px;
       }
 
       .pill-right {
-        height: 46px;
+        height: 44px;
         margin-top: 0;
-        gap: 12px;
-        font-size: 14px;
-        padding: 0 6px 0 14px;
+        gap: 6px;
+        font-size: 12px;
+        padding: 0 6px 0 10px;
+      }
+
+      .user-chip {
+        max-width: 115px;
+        padding: 3px 6px 3px 3px;
+        font-size: 11px;
+      }
+
+      #user-email-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .try-btn {
         border-radius: 8px;
-        padding: 7px 12px;
+        padding: 6px 10px;
+        font-size: 12px;
       }
 
       .hero {
@@ -928,11 +947,11 @@
         align-items: flex-start;
         justify-content: flex-end;
         gap: 0;
-        padding: 0 20px 30svh;
+        padding: 0 20px 20svh;
       }
 
       .hero-title {
-        font-size: 15.2vw;
+        font-size: 14.5vw;
         line-height: 0.96;
       }
 
@@ -941,16 +960,61 @@
       }
 
       .hero-sub {
-        margin-top: 16px;
+        margin-top: 14px;
         font-size: 16px;
       }
 
       .hero-cta {
-        margin-top: 22px;
+        margin-top: 18px;
         height: 44px;
         font-size: 15px;
         padding: 0 24px;
         border-radius: 12px;
+      }
+
+      .workspace-section {
+        padding: 16px 12px 64px;
+      }
+
+      .workspace-shell {
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .ws-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .ws-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+      }
+
+      .ws-tab {
+        padding: 7px 11px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .ws-stats {
+        justify-content: space-between;
+      }
+
+      .ws-table th:first-child,
+      .ws-table td:first-child {
+        min-width: 135px;
+      }
+
+      .ws-form {
+        flex-direction: column;
+      }
+
+      .ws-form .ws-input,
+      .ws-form .ws-select,
+      .ws-form .ws-btn {
+        width: 100%;
       }
 
       .ticker-section {
@@ -2089,16 +2153,24 @@
       const hitPoint = new THREE.Vector3();
 
       if (!reducedMotion) {
-        window.addEventListener('pointermove', (e) => {
+        const updatePointer = (clientX, clientY) => {
           const rect = canvas.getBoundingClientRect();
-          if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          if (clientY >= rect.top && clientY <= rect.bottom) {
             pointerInside = true;
-            pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
           } else {
             pointerInside = false;
           }
+        };
+        window.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { pointerInside = false; }, { passive: true });
       }
 
       // Sync meshes from physics
