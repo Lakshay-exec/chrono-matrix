@@ -1609,7 +1609,7 @@
       const makeGroups = (membership, filter) => ((membership & 0xffff) << 16) | (filter & 0xffff);
 
       // Horizontal metallic suspension rod (objects hang individually at even gaps)
-      const rodY = 3.05;
+      const rodY = 3.15;
       const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8bec9, metalness: 1, roughness: 0.16 });
       const loopMat = new THREE.MeshStandardMaterial({ color: 0xd6dbe3, metalness: 1, roughness: 0.14 });
 
@@ -2059,31 +2059,31 @@
         {
           anchorX: -1.72, z: -0.06,
           col: { type: 'cuboid', hx: 0.36, hy: 0.46, hz: 0.14 },
-          density: 1.5, offset: 0.59, links: 8, ropeL: 0.06, isBead: false,
+          density: 1.5, offset: 0.59, links: 12, ropeL: 0.088, isBead: false,
           mesh: buildBook()
         },
         {
           anchorX: -0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.34, hy: 0.42, hz: 0.14 },
-          density: 1.8, offset: 0.54, links: 9, ropeL: 0.06, isBead: false,
+          density: 1.8, offset: 0.54, links: 13, ropeL: 0.088, isBead: false,
           mesh: buildFocusStopwatch()
         },
         {
           anchorX: 0.0, z: 0.0,
           col: { type: 'cuboid', hx: 0.36, hy: 0.48, hz: 0.28 },
-          density: 1.5, offset: 0.60, links: 9, ropeL: 0.06, isBead: false,
+          density: 1.5, offset: 0.60, links: 13, ropeL: 0.088, isBead: false,
           mesh: buildHourglass()
         },
         {
           anchorX: 0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.28, hy: 0.48, hz: 0.28 },
-          density: 2.2, linkDensity: 12.0, ringDensity: 45.0, pushScale: 0.28, offset: 0.58, links: 7, ropeL: 0.06, isBead: false,
+          density: 2.2, linkDensity: 12.0, ringDensity: 45.0, pushScale: 0.28, offset: 0.58, links: 11, ropeL: 0.088, isBead: false,
           mesh: buildDumbbell()
         },
         {
           anchorX: 1.72, z: -0.06,
           col: { type: 'cuboid', hx: 0.26, hy: 0.56, hz: 0.26 },
-          density: 2.2, offset: 0.70, links: 8, ropeL: 0.06, isBead: false,
+          density: 2.2, offset: 0.70, links: 12, ropeL: 0.088, isBead: false,
           mesh: buildChessKing()
         }
       ];
