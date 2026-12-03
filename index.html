@@ -662,6 +662,11 @@
     }
 
     /* Section 4 — Interactive Chrono Matrix Workspace */
+    .timeline-statement,
+    .workspace-section {
+      scroll-margin-top: 84px;
+    }
+
     .workspace-section {
       padding: calc(40 * var(--u)) calc(68 * var(--u)) calc(120 * var(--u));
       display: flex;
@@ -1142,6 +1147,13 @@
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    try {
+      if (localStorage.getItem('chrono_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
 </head>
 <body>
 
@@ -1376,7 +1388,7 @@
           </form>
         </div>
 
-        <!-- Pillar 2: 1% Trajectory -->
+            <!-- Pillar 2: 1% Trajectory -->
         <div class="ws-panel" id="ws-panel-curve">
           <div class="ws-grid-3">
             <div class="ws-card">
@@ -1393,6 +1405,14 @@
             </div>
           </div>
           <div class="ws-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:#8d97a8;">
+              <span>90-Day Compounding Curve (Day 0 → Day 90)</span>
+              <span style="display:flex;gap:12px;">
+                <span style="color:#10b981;">● 1.01× Ideal</span>
+                <span style="color:#ff5512;">● Your Pace</span>
+                <span style="color:#f43f5e;">● 0.99× Decay</span>
+              </span>
+            </div>
             <svg id="ws-curve-svg" viewBox="0 0 760 220" style="width:100%;height:220px;display:block;"></svg>
           </div>
         </div>
@@ -3153,6 +3173,17 @@
 
       const save = () => {
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+        if (window.__CHRONO_PUSH_CLOUD) window.__CHRONO_PUSH_CLOUD(state);
+      };
+
+      window.__CHRONO_APPLY_CLOUD = (cloudState) => {
+        if (!cloudState || !Array.isArray(cloudState.rituals)) return;
+        state = {
+          rituals: cloudState.rituals,
+          sleep: Array.isArray(cloudState.sleep) ? cloudState.sleep : [],
+          sanctions: Array.isArray(cloudState.sanctions) ? cloudState.sanctions : []
+        };
+        render();
       };
 
       const switchTab = (id) => {
@@ -3198,7 +3229,37 @@
 
           const tr = document.createElement('tr');
           const tdName = document.createElement('td');
-          tdName.innerHTML = `<div style="font-weight:500;">${r.name} ${isLocked ? '<span style="color:#ff5512;font-size:11px;">[LOCKED]</span>' : ''}</div><div style="font-size:11px;color:#8d97a8;">${r.category}</div>`;
+          const rowWrap = document.createElement('div');
+          rowWrap.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
+
+          const labelBox = document.createElement('div');
+          const titleDiv = document.createElement('div');
+          titleDiv.style.fontWeight = '500';
+          titleDiv.textContent = r.name + ' ';
+          if (isLocked) {
+            const lockSpan = document.createElement('span');
+            lockSpan.style.cssText = 'color:#ff5512;font-size:11px;';
+            lockSpan.textContent = '[LOCKED]';
+            titleDiv.appendChild(lockSpan);
+          }
+          const catDiv = document.createElement('div');
+          catDiv.style.cssText = 'font-size:11px;color:#8d97a8;';
+          catDiv.textContent = r.category;
+          labelBox.append(titleDiv, catDiv);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete ritual';
+          delBtn.textContent = '×';
+          delBtn.style.cssText = 'color:#8d97a8;font-size:15px;padding:2px 6px;border-radius:6px;';
+          delBtn.addEventListener('click', () => {
+            state.rituals = state.rituals.filter((item) => item.id !== r.id);
+            state.sanctions = state.sanctions.filter((s) => s.ritualId !== r.id);
+            render();
+          });
+
+          rowWrap.append(labelBox, delBtn);
+          tdName.appendChild(rowWrap);
           tr.appendChild(tdName);
 
           days.forEach((d) => {
@@ -3256,12 +3317,37 @@
         const avg = state.sleep.length ? (state.sleep.reduce((a, b) => a + b.hrs, 0) / state.sleep.length).toFixed(1) : '0.0';
         document.getElementById('ws-sleep-avg').textContent = `${avg}h`;
         const sleepList = document.getElementById('ws-sleep-list');
-        sleepList.innerHTML = state.sleep.slice().reverse().map((s) =>
-          `<div class="ws-card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
-            <div><strong>${s.date}</strong> · ${s.bed} → ${s.wake} (${s.hrs}h)</div>
-            <span style="color:#8d97a8;font-size:12px;">${s.quality}</span>
-          </div>`
-        ).join('');
+        sleepList.innerHTML = '';
+        state.sleep.slice().reverse().forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'ws-card';
+          card.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:12px;';
+
+          const info = document.createElement('div');
+          const dtStrong = document.createElement('strong');
+          dtStrong.textContent = s.date;
+          info.append(dtStrong, document.createTextNode(` · ${s.bed} → ${s.wake} (${s.hrs}h)`));
+
+          const right = document.createElement('div');
+          right.style.cssText = 'display:flex;align-items:center;gap:10px;';
+          const qual = document.createElement('span');
+          qual.style.cssText = 'color:#8d97a8;font-size:12px;';
+          qual.textContent = s.quality;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete sleep record';
+          delBtn.textContent = '×';
+          delBtn.style.cssText = 'color:#8d97a8;font-size:15px;padding:2px 6px;';
+          delBtn.addEventListener('click', () => {
+            state.sleep = state.sleep.filter((item) => item.id !== s.id);
+            render();
+          });
+
+          right.append(qual, delBtn);
+          card.append(info, right);
+          sleepList.appendChild(card);
+        });
 
         // Tribunal
         const tribList = document.getElementById('ws-tribunal-list');
@@ -3324,14 +3410,14 @@
 
       const doExport = () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = `chrono-matrix-${toKey()}.json`;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       };
       document.getElementById('ws-export-btn').addEventListener('click', doExport);
-      const navExp = document.getElementById('nav-export');
-      if (navExp) navExp.addEventListener('click', (e) => { e.preventDefault(); doExport(); });
 
       document.getElementById('ws-reset-btn').addEventListener('click', () => {
         state = defaultState();
@@ -3423,7 +3509,21 @@
       let fbDb = null;
       let fbMod = null;
 
+      let currentUser = null;
+      let syncTimer = null;
+      window.__CHRONO_PUSH_CLOUD = (nextState) => {
+        if (!currentUser || !fbDb || !fbMod) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const ref = fbMod.doc(fbDb, 'users', currentUser.uid);
+            await fbMod.setDoc(ref, { chronoState: nextState, email: currentUser.email || '' }, { merge: true });
+          } catch {}
+        }, 400);
+      };
+
       const setSignedInUI = (user) => {
+        currentUser = user || null;
         if (user) {
           openBtn.style.display = 'none';
           userChip.style.display = 'inline-flex';
@@ -3473,6 +3573,7 @@
                 const localRaw = localStorage.getItem('chrono_matrix_v2');
                 if (snap.exists() && snap.data().chronoState) {
                   localStorage.setItem('chrono_matrix_v2', JSON.stringify(snap.data().chronoState));
+                  if (window.__CHRONO_APPLY_CLOUD) window.__CHRONO_APPLY_CLOUD(snap.data().chronoState);
                 } else if (localRaw) {
                   await fsMod.setDoc(ref, { chronoState: JSON.parse(localRaw), email: user.email || '' }, { merge: true });
                 }
