@@ -1547,8 +1547,8 @@
         group.add(loop);
       }
 
-      const darkLiquidGlass = (color = 0x2f3542, transmission = 0.88) =>
-        new THREE.MeshPhysicalMaterial({
+      const darkLiquidGlass = (color = 0x2f3542, transmission = 0.88) => {
+        const mat = new THREE.MeshPhysicalMaterial({
           color,
           roughness: 0.04,
           metalness: 0,
@@ -1561,12 +1561,24 @@
           attenuationDistance: 0.75,
           envMapIntensity: 1.35
         });
+        mat.userData.lightColor = color;
+        return mat;
+      };
+
+      const themeGlassMats = [];
+      let themeSandMat = null;
+      let themeDialMat = null;
+      const trackGlass = (m, darkColor) => {
+        m.userData.darkColor = darkColor;
+        themeGlassMats.push(m);
+        return m;
+      };
 
       // 1. Liquid-Glass & Steel Book (replaces matrix box)
       function buildBook() {
         const g = new THREE.Group();
-        const coverMat = darkLiquidGlass(0x282d38, 0.86);
-        const pagesMat = darkLiquidGlass(0xdde4f0, 0.94);
+        const coverMat = trackGlass(darkLiquidGlass(0x282d38, 0.86), 0xb8c4d8);
+        const pagesMat = trackGlass(darkLiquidGlass(0xdde4f0, 0.94), 0xf1f5f9);
 
         // Front & back covers
         const frontCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.04, 3, 0.015), coverMat);
@@ -1595,8 +1607,9 @@
       // 2. Smoked Liquid-Glass & Steel Focus Stopwatch
       function buildFocusStopwatch() {
         const g = new THREE.Group();
-        const bodyMat = darkLiquidGlass(0x282d38, 0.86);
-        const dialMat = darkLiquidGlass(0x14171d, 0.75);
+        const bodyMat = trackGlass(darkLiquidGlass(0x282d38, 0.86), 0xc4cfdf);
+        const dialMat = trackGlass(darkLiquidGlass(0x14171d, 0.75), 0x475569);
+        themeDialMat = dialMat;
         const handMat = new THREE.MeshPhysicalMaterial({ color: 0xe5e9f0, metalness: 0.9, roughness: 0.12, clearcoat: 1 });
 
         const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 36), bodyMat);
@@ -1641,6 +1654,7 @@
         });
         const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.7, roughness: 0.15, clearcoat: 1 });
         const sandMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.9, metalness: 0 });
+        themeSandMat = sandMat;
 
         // Outer rectangular metallic frame tied to the chain
         const topBar = new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.05, 0.14, 2, 0.012), steelMat);
@@ -1740,7 +1754,7 @@
       // 4. Liquid-Glass & Steel Dumbbell (replaces arrow)
       function buildDumbbell() {
         const g = new THREE.Group();
-        const plateMat = darkLiquidGlass(0x2f3542, 0.86);
+        const plateMat = trackGlass(darkLiquidGlass(0x2f3542, 0.86), 0xcbd5e1);
 
         // Central steel handle
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.92, 24), steelMat);
@@ -1770,7 +1784,7 @@
       // 5. Liquid-Glass & Steel Chess King
       function buildChessKing() {
         const g = new THREE.Group();
-        const kingMat = darkLiquidGlass(0x3a4150, 0.88);
+        const kingMat = trackGlass(darkLiquidGlass(0x3a4150, 0.88), 0xd8e1ef);
 
         // Lathe profile for Chess King
         const pts = [
@@ -2200,20 +2214,20 @@
             const p = hourglassRef.cycle;
             topScale = Math.max(0.05, 1 - p * 0.95);
             botScale = 0.08 + p * 0.92;
-            hourglassRef.innerHourglass.rotation.z = 0;
+            hourglassRef.innerHourglass.rotation.x = 0;
           } else {
             hourglassRef.flipProgress += dt / 0.85;
             if (hourglassRef.flipProgress >= 1) {
               hourglassRef.flipping = false;
               hourglassRef.flipProgress = 0;
               hourglassRef.cycle = 0;
-              hourglassRef.innerHourglass.rotation.z = 0;
+              hourglassRef.innerHourglass.rotation.x = 0;
               topScale = 1;
               botScale = 0.08;
             } else {
               const t = hourglassRef.flipProgress;
               const ease = t * t * (3 - 2 * t);
-              hourglassRef.innerHourglass.rotation.z = ease * Math.PI;
+              hourglassRef.innerHourglass.rotation.x = ease * Math.PI;
               topScale = 0.05;
               botScale = 1;
             }
@@ -2274,6 +2288,24 @@
         }
 
         renderer.render(scene, camera);
+      }
+
+      window.__CHRONO_SET_3D_THEME = (isDark) => {
+        themeGlassMats.forEach((m) => {
+          const hex = isDark ? m.userData.darkColor : m.userData.lightColor;
+          if (hex != null) {
+            m.color.setHex(hex);
+            m.attenuationColor.setHex(hex);
+          }
+        });
+        if (themeSandMat) {
+          themeSandMat.color.setHex(isDark ? 0xe2e8f0 : 0x0d0f14);
+        }
+        steelMat.color.setHex(isDark ? 0xdbe3f0 : 0xb8bec9);
+        loopMat.color.setHex(isDark ? 0xf1f5f9 : 0xd6dbe3);
+      };
+      if (document.documentElement.classList.contains('dark')) {
+        window.__CHRONO_SET_3D_THEME(true);
       }
       requestAnimationFrame(animateHero);
     })();
@@ -2950,6 +2982,7 @@
       const applyTheme = (dark) => {
         document.documentElement.classList.toggle('dark', dark);
         themeLabel.textContent = dark ? 'Light' : 'Dark';
+        if (window.__CHRONO_SET_3D_THEME) window.__CHRONO_SET_3D_THEME(dark);
         try { localStorage.setItem('chrono_theme', dark ? 'dark' : 'light'); } catch {}
       };
       applyTheme(localStorage.getItem('chrono_theme') === 'dark');
