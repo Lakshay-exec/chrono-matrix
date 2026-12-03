@@ -1625,13 +1625,22 @@
         return g;
       }
 
-      // 3. Crystal Liquid-Glass & Steel Hourglass ("Chrono") with Live Reactive Sand
+      // 3. Clear Transparent Hourglass ("Chrono") with Live Reactive Black Sand
       let hourglassRef = null;
       function buildHourglass() {
         const g = new THREE.Group();
-        const glassMat = darkLiquidGlass(0xdbe3f0, 0.96);
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: 0xeef3fa,
+          transparent: true,
+          opacity: 0.14,
+          roughness: 1,
+          metalness: 0,
+          envMapIntensity: 0,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
         const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.7, roughness: 0.15, clearcoat: 1 });
-        const sandMat = new THREE.MeshStandardMaterial({ color: 0xd9a76a, roughness: 0.65, metalness: 0.08 });
+        const sandMat = new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.9, metalness: 0 });
 
         const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), glassMat);
         topCone.rotation.x = Math.PI;
