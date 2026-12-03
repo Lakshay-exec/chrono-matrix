@@ -1434,16 +1434,16 @@
       const GRP_CHAIN = 1 << 2;
       const makeGroups = (membership, filter) => ((membership & 0xffff) << 16) | (filter & 0xffff);
 
-      // Main keyring & chains (matte dark/gunmetal grey)
+      // Main keyring & chains (polished metallic steel)
       const ringCenter = new THREE.Vector3(0, 3.2, 0);
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0x3b404a, metalness: 0.25, roughness: 0.78 });
-      const loopMat = new THREE.MeshStandardMaterial({ color: 0x4b515e, metalness: 0.2, roughness: 0.76 });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8bec9, metalness: 1, roughness: 0.16 });
+      const loopMat = new THREE.MeshStandardMaterial({ color: 0xd6dbe3, metalness: 1, roughness: 0.14 });
 
       const mainRingMesh = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 16, 48), steelMat);
       mainRingMesh.position.copy(ringCenter);
       scene.add(mainRingMesh);
 
-      // Charm builders (5 matte dark & grey productivity objects)
+      // Charm builders (5 premium liquid-glass productivity objects)
       function addLoop(group, y) {
         const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.0225, 12, 24), loopMat);
         loop.rotation.y = Math.PI / 2;
@@ -1451,28 +1451,46 @@
         group.add(loop);
       }
 
-      // 1. Matte Charcoal Habit Matrix Tile (3x3 raised dark/grey cubes)
+      const darkLiquidGlass = (color = 0x2f3542, transmission = 0.88) =>
+        new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.04,
+          metalness: 0,
+          transmission,
+          thickness: 0.55,
+          ior: 1.48,
+          clearcoat: 1,
+          clearcoatRoughness: 0.03,
+          attenuationColor: new THREE.Color(color),
+          attenuationDistance: 0.75,
+          envMapIntensity: 1.35
+        });
+
+      // 1. Liquid-Glass Habit Matrix Tile
       function buildHabitMatrixCard() {
         const g = new THREE.Group();
-        const shellMat = new THREE.MeshStandardMaterial({
-          color: 0x1b1e24,
-          roughness: 0.85,
-          metalness: 0.1
-        });
-        g.add(new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.94, 0.14, 5, 0.06), shellMat));
+        g.add(new THREE.Mesh(
+          new RoundedBoxGeometry(0.84, 0.94, 0.14, 5, 0.06),
+          darkLiquidGlass(0xd5dce8, 0.95)
+        ));
 
-        const darkCellMat = new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.88, metalness: 0.05 });
-        const midGreyMat = new THREE.MeshStandardMaterial({ color: 0x4b5260, roughness: 0.82, metalness: 0.1 });
-        const lightGreyMat = new THREE.MeshStandardMaterial({ color: 0x8b92a0, roughness: 0.78, metalness: 0.1 });
+        const darkCellMat = darkLiquidGlass(0x181b22, 0.78);
+        const midGreyMat = darkLiquidGlass(0x5a6272, 0.85);
+        const chromeCellMat = new THREE.MeshPhysicalMaterial({
+          color: 0xcbd2de,
+          metalness: 0.85,
+          roughness: 0.12,
+          clearcoat: 1
+        });
         const cellGeo = new RoundedBoxGeometry(0.16, 0.16, 0.08, 3, 0.025);
 
-        const pattern = [1, 2, 0, 2, 1, 2, 0, 1, 2]; // 0=obsidian, 1=mid-grey, 2=ash-grey
+        const pattern = [1, 2, 0, 2, 1, 2, 0, 1, 2];
         for (let r = 0; r < 3; r++) {
           for (let c = 0; c < 3; c++) {
             const kind = pattern[r * 3 + c];
-            const mat = kind === 1 ? midGreyMat : kind === 2 ? lightGreyMat : darkCellMat;
+            const mat = kind === 1 ? midGreyMat : kind === 2 ? chromeCellMat : darkCellMat;
             const m = new THREE.Mesh(cellGeo, mat);
-            m.position.set((c - 1) * 0.21, (1 - r) * 0.21, 0.045);
+            m.position.set((c - 1) * 0.21, (1 - r) * 0.21, 0);
             g.add(m);
           }
         }
@@ -1480,12 +1498,12 @@
         return g;
       }
 
-      // 2. Matte Obsidian & Slate Focus Stopwatch
+      // 2. Smoked Liquid-Glass & Steel Focus Stopwatch
       function buildFocusStopwatch() {
         const g = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x181b20, roughness: 0.86, metalness: 0.12 });
-        const dialMat = new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.84, metalness: 0.08 });
-        const handMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.78, metalness: 0.1 });
+        const bodyMat = darkLiquidGlass(0x282d38, 0.86);
+        const dialMat = darkLiquidGlass(0x14171d, 0.75);
+        const handMat = new THREE.MeshPhysicalMaterial({ color: 0xe5e9f0, metalness: 0.9, roughness: 0.12, clearcoat: 1 });
 
         const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 36), bodyMat);
         caseMesh.rotation.x = Math.PI / 2;
@@ -1513,18 +1531,18 @@
         return g;
       }
 
-      // 3. Matte Slate & Ash Hourglass ("Chrono")
+      // 3. Crystal Liquid-Glass & Steel Hourglass ("Chrono")
       function buildHourglass() {
         const g = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x262a33, roughness: 0.85, metalness: 0.08 });
-        const waistMat = new THREE.MeshStandardMaterial({ color: 0x717885, roughness: 0.8, metalness: 0.15 });
+        const glassMat = darkLiquidGlass(0xdbe3f0, 0.96);
+        const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.7, roughness: 0.15, clearcoat: 1 });
 
-        const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), bodyMat);
+        const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), glassMat);
         topCone.rotation.x = Math.PI;
         topCone.position.y = 0.19;
         g.add(topCone);
 
-        const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), bodyMat);
+        const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.38, 32), glassMat);
         botCone.position.y = -0.19;
         g.add(botCone);
 
@@ -1543,7 +1561,7 @@
         return g;
       }
 
-      // 4. Matte Gunmetal Compounding Upward Arrow
+      // 4. Smoked Liquid-Glass Compounding Upward Arrow
       function buildCompoundingArrow() {
         const g = new THREE.Group();
         const s = new THREE.Shape();
@@ -1565,29 +1583,16 @@
         });
         geo.center();
 
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0x323741,
-          roughness: 0.84,
-          metalness: 0.14
-        });
-        g.add(new THREE.Mesh(geo, mat));
+        g.add(new THREE.Mesh(geo, darkLiquidGlass(0x3a4150, 0.88)));
         addLoop(g, 0.54);
         return g;
       }
 
-      // 5. Matte Graphite & Obsidian Precision Stylus / Pen
+      // 5. Smoked Liquid-Glass & Steel Precision Stylus
       function buildPrecisionStylus() {
         const g = new THREE.Group();
-        const barrelMat = new THREE.MeshStandardMaterial({
-          color: 0x3c424d,
-          metalness: 0.18,
-          roughness: 0.82
-        });
-        const gripMat = new THREE.MeshStandardMaterial({
-          color: 0x13151a,
-          metalness: 0.08,
-          roughness: 0.9
-        });
+        const barrelMat = darkLiquidGlass(0x4a5262, 0.88);
+        const gripMat = darkLiquidGlass(0x161920, 0.78);
 
         const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.78, 24), barrelMat);
         barrel.position.y = 0.06;
@@ -1597,12 +1602,12 @@
         grip.position.y = -0.22;
         g.add(grip);
 
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.24, 24), barrelMat);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.24, 24), steelMat);
         tip.rotation.x = Math.PI;
         tip.position.y = -0.44;
         g.add(tip);
 
-        const clip = new THREE.Mesh(new RoundedBoxGeometry(0.025, 0.34, 0.04, 2, 0.008), gripMat);
+        const clip = new THREE.Mesh(new RoundedBoxGeometry(0.025, 0.34, 0.04, 2, 0.008), steelMat);
         clip.position.set(0.075, 0.22, 0);
         g.add(clip);
 
