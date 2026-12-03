@@ -2347,12 +2347,14 @@
           const hVel = hgBody.linvel();
           _q.set(hRot.x, hRot.y, hRot.z, hRot.w).invert();
 
+          // True world gravity vector in hourglass local space + subtle swing inertia
           const ax = (hVel.x - hourglassRef.prevVel.x) / Math.max(dt, 0.008);
           const ay = (hVel.y - hourglassRef.prevVel.y) / Math.max(dt, 0.008);
           const az = (hVel.z - hourglassRef.prevVel.z) / Math.max(dt, 0.008);
           hourglassRef.prevVel.set(hVel.x, hVel.y, hVel.z);
 
-          _v.set(-ax * 0.45, -1.8 - ay * 0.25, -az * 0.45).applyQuaternion(_q);
+          // World down (0, -1, 0) + inertial reaction (-a / g), transformed into hourglass local space
+          _v.set(-ax * 0.08, -1.0 - ay * 0.03, -az * 0.08).normalize().applyQuaternion(_q);
 
           let topScale = 1;
           let botScale = 0.1;
@@ -2386,10 +2388,11 @@
             }
           }
 
-          const targetTiltZ = THREE.MathUtils.clamp(_v.x * 0.16, -0.35, 0.35);
-          const targetTiltX = THREE.MathUtils.clamp(-_v.z * 0.16, -0.35, 0.35);
-          hourglassRef.tiltZ += (targetTiltZ - hourglassRef.tiltZ) * Math.min(1, 8 * dt);
-          hourglassRef.tiltX += (targetTiltX - hourglassRef.tiltX) * Math.min(1, 8 * dt);
+          // Align sand mounds to exact local gravity angle (so sand stays level with world horizon as frame tilts)
+          const targetTiltZ = Math.atan2(_v.x, -_v.y);
+          const targetTiltX = Math.atan2(-_v.z, -_v.y);
+          hourglassRef.tiltZ += (targetTiltZ - hourglassRef.tiltZ) * Math.min(1, 10 * dt);
+          hourglassRef.tiltX += (targetTiltX - hourglassRef.tiltX) * Math.min(1, 10 * dt);
 
           hourglassRef.topSand.scale.set(topScale, topScale, topScale);
           hourglassRef.topSand.rotation.set(hourglassRef.tiltX, 0, hourglassRef.tiltZ);
@@ -2406,9 +2409,10 @@
               continue;
             }
 
-            gr.vx += _v.x * dt * 0.9;
-            gr.vy += _v.y * dt * 0.42;
-            gr.vz += _v.z * dt * 0.9;
+            // Accelerate grains along true local gravity vector _v
+            gr.vx += _v.x * dt * 0.55;
+            gr.vy += _v.y * dt * 0.55;
+            gr.vz += _v.z * dt * 0.55;
 
             gr.x += gr.vx * dt;
             gr.y += gr.vy * dt;
@@ -2428,9 +2432,9 @@
               gr.x = (Math.random() - 0.5) * 0.006;
               gr.y = 0.0;
               gr.z = (Math.random() - 0.5) * 0.006;
-              gr.vx = (Math.random() - 0.5) * 0.02;
-              gr.vy = -0.09 - Math.random() * 0.06;
-              gr.vz = (Math.random() - 0.5) * 0.02;
+              gr.vx = _v.x * 0.12 + (Math.random() - 0.5) * 0.015;
+              gr.vy = _v.y * 0.12 - Math.random() * 0.04;
+              gr.vz = _v.z * 0.12 + (Math.random() - 0.5) * 0.015;
             }
 
             _pos.set(gr.x, gr.y, gr.z);
