@@ -1660,28 +1660,39 @@
         return m;
       };
 
-      // 1. Realistic Liquid-Glass & Steel Hardcover Book
+      // 1. Realistic Interactive Liquid-Glass & Steel Book (hinged covers + random page spreads)
+      let bookRef = null;
       function buildBook() {
         const g = new THREE.Group();
         const coverMat = trackGlass(darkLiquidGlass(0x232730, 0.84), 0x3b414e);
         const pagesMat = trackGlass(darkLiquidGlass(0xd6dde8, 0.92), 0x6b7280);
 
-        const frontCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
-        frontCover.position.z = 0.095;
-        const backCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
-        backCover.position.z = -0.095;
+        // Page texture with subtle printed typography lines
+        const pgCanvas = document.createElement('canvas');
+        pgCanvas.width = 128;
+        pgCanvas.height = 192;
+        const pctx = pgCanvas.getContext('2d');
+        pctx.fillStyle = '#eef2f7';
+        pctx.fillRect(0, 0, 128, 192);
+        pctx.fillStyle = 'rgba(17, 20, 24, 0.32)';
+        for (let r = 24; r < 168; r += 10) {
+          const lw = r % 30 === 24 ? 54 : 84 + ((r * 7) % 18);
+          pctx.fillRect(16, r, lw, 2);
+        }
+        const pageTex = new THREE.CanvasTexture(pgCanvas);
+        pageTex.colorSpace = THREE.SRGBColorSpace;
+        const leafMat = new THREE.MeshStandardMaterial({
+          map: pageTex,
+          roughness: 0.72,
+          metalness: 0.05,
+          side: THREE.DoubleSide
+        });
 
-        // Curved realistic spine
+        // Curved realistic spine at x = -0.31
         const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.114, 0.114, 0.88, 24, 1, false, Math.PI, Math.PI), coverMat);
         spine.position.x = -0.31;
+        g.add(spine);
 
-        // Recessed page block + subtle page edge grooves
-        const pages = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.15, 3, 0.008), pagesMat);
-        pages.position.x = 0.025;
-
-        // Embossed front cover frame + metallic spine ribs
-        const trim = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.64, 0.012, 2, 0.004), steelMat);
-        trim.position.set(0.02, 0, 0.114);
         [-0.28, -0.09, 0.09, 0.28].forEach((by) => {
           const rib = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.012, 10, 24, Math.PI), steelMat);
           rib.rotation.x = Math.PI / 2;
@@ -1690,7 +1701,57 @@
           g.add(rib);
         });
 
-        g.add(frontCover, backCover, spine, pages, trim);
+        // Hinged front cover (pivots at spine x = -0.31)
+        const frontPivot = new THREE.Group();
+        frontPivot.position.set(-0.31, 0, 0.095);
+        const frontCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
+        frontCover.position.x = 0.31;
+        const trim = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.64, 0.012, 2, 0.004), steelMat);
+        trim.position.set(0.33, 0, 0.019);
+        frontPivot.add(frontCover, trim);
+        g.add(frontPivot);
+
+        // Hinged back cover (pivots at spine x = -0.31)
+        const backPivot = new THREE.Group();
+        backPivot.position.set(-0.31, 0, -0.095);
+        const backCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
+        backCover.position.x = 0.31;
+        backPivot.add(backCover);
+        g.add(backPivot);
+
+        // Right & Left inner page blocks + 6 articulated turning page leaves
+        const rightBlock = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.07, 3, 0.008), pagesMat);
+        rightBlock.position.set(0.025, 0, -0.04);
+        const leftBlock = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.07, 3, 0.008), pagesMat);
+        leftBlock.position.set(0.025, 0, 0.04);
+        g.add(rightBlock, leftBlock);
+
+        const leaves = [];
+        const leafGeo = new THREE.PlaneGeometry(0.57, 0.80);
+        leafGeo.translate(0.295, 0, 0);
+        for (let i = 0; i < 6; i++) {
+          const lp = new THREE.Group();
+          lp.position.set(-0.29, 0, -0.03 + i * 0.012);
+          const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+          lp.add(leafMesh);
+          g.add(lp);
+          leaves.push(lp);
+        }
+
+        bookRef = {
+          group: g,
+          frontPivot,
+          backPivot,
+          leftBlock,
+          rightBlock,
+          leaves,
+          isOpen: false,
+          openAmount: 0,
+          targetSplit: 3,
+          pageOffsets: [0, 0, 0, 0, 0, 0],
+          flutterPhase: 0
+        };
+
         addLoop(g, 0.51);
         return g;
       }
@@ -2015,7 +2076,7 @@
         {
           anchorX: 0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.28, hy: 0.48, hz: 0.28 },
-          density: 2.0, offset: 0.60, links: 9, ropeL: 0.06, isBead: false,
+          density: 14.0, offset: 0.60, links: 9, ropeL: 0.06, isBead: false,
           mesh: buildDumbbell()
         },
         {
@@ -2235,12 +2296,37 @@
         window.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
         window.addEventListener('pointerdown', (e) => {
           updatePointer(e.clientX, e.clientY);
-          if (pointerInside) pendingClickFlick = true;
+          if (pointerInside) {
+            pendingClickFlick = true;
+            // Check if click landed on the Book charm -> toggle open at a random page spread
+            if (bookRef && chains[0]) {
+              raycaster.setFromCamera(pointerNDC, camera);
+              const hits = raycaster.intersectObject(chains[0].charmMesh, true);
+              if (hits.length > 0) {
+                bookRef.isOpen = !bookRef.isOpen;
+                if (bookRef.isOpen) {
+                  bookRef.targetSplit = 1 + Math.floor(Math.random() * 5); // random page 1..5
+                  bookRef.pageOffsets = bookRef.leaves.map(() => (Math.random() - 0.5) * 0.14);
+                }
+              }
+            }
+          }
         }, { passive: true });
         window.addEventListener('touchstart', (e) => {
           if (e.touches[0]) {
             updatePointer(e.touches[0].clientX, e.touches[0].clientY);
             pendingClickFlick = true;
+            if (bookRef && chains[0]) {
+              raycaster.setFromCamera(pointerNDC, camera);
+              const hits = raycaster.intersectObject(chains[0].charmMesh, true);
+              if (hits.length > 0) {
+                bookRef.isOpen = !bookRef.isOpen;
+                if (bookRef.isOpen) {
+                  bookRef.targetSplit = 1 + Math.floor(Math.random() * 5);
+                  bookRef.pageOffsets = bookRef.leaves.map(() => (Math.random() - 0.5) * 0.14);
+                }
+              }
+            }
           }
         }, { passive: true });
         window.addEventListener('touchmove', (e) => {
@@ -2403,6 +2489,43 @@
         }
 
         syncVisuals(dt);
+
+        // Update Book responsive opening + random page spread + swing flutter
+        if (bookRef && chains[0]) {
+          const bVel = chains[0].charmBody.linvel();
+          const speed = Math.hypot(bVel.x, bVel.y, bVel.z);
+
+          // Automatically peek open when flicked hard, or stay at clicked open state
+          const targetOpen = bookRef.isOpen ? 1 : (speed > 1.35 ? 0.45 : 0);
+          if (!bookRef.isOpen && speed > 1.35 && bookRef.openAmount < 0.05) {
+            bookRef.targetSplit = 1 + Math.floor(Math.random() * 5);
+            bookRef.pageOffsets = bookRef.leaves.map(() => (Math.random() - 0.5) * 0.14);
+          }
+
+          bookRef.openAmount += (targetOpen - bookRef.openAmount) * Math.min(1, 7 * dt);
+          const oa = bookRef.openAmount;
+          bookRef.flutterPhase += dt * (2.5 + speed * 3.0);
+
+          // Open front & back covers smoothly around spine
+          bookRef.frontPivot.rotation.y = -oa * 1.15;
+          bookRef.backPivot.rotation.y = oa * 0.35;
+
+          // Keep left & right page blocks tucked cleanly inside open covers
+          bookRef.leftBlock.position.set(0.025 - oa * 0.14, 0, 0.04 + oa * 0.16);
+          bookRef.leftBlock.rotation.y = -oa * 0.92;
+          bookRef.rightBlock.position.set(0.025, 0, -0.04 - oa * 0.02);
+          bookRef.rightBlock.rotation.y = oa * 0.25;
+
+          // Fan inner pages to the random split position + slight breeze flutter
+          bookRef.leaves.forEach((lp, idx) => {
+            const onLeft = idx >= bookRef.targetSplit;
+            const flutter = oa * Math.sin(bookRef.flutterPhase + idx * 0.9) * (0.025 + speed * 0.04);
+            const openAngle = onLeft
+              ? -oa * (0.72 + (idx - bookRef.targetSplit) * 0.07 + bookRef.pageOffsets[idx])
+              : oa * (0.14 - idx * 0.04 + bookRef.pageOffsets[idx]);
+            lp.rotation.y = openAngle + flutter;
+          });
+        }
 
         // Super slow reverse anticlockwise stopwatch hands
         if (stopwatchHandsRef) {
