@@ -1230,30 +1230,30 @@
       </div>
     </section>
 
-    <!-- Section 2: Logo Ticker -->
+    <!-- Section 2: Daily Work Palette Ticker -->
     <section class="ticker-section" id="ticker">
-      <p class="ticker-caption">Trusted by deep-work builders, athletes, and solo founders</p>
+      <p class="ticker-caption">Daily non-negotiables — built to compound every 24 hours</p>
       <div class="marquee">
         <div class="marquee-track" id="marquee-track">
           <div class="marquee-list">
-            <span class="marquee-item wm-solstiq">Solstiq</span>
-            <span class="marquee-item wm-mavero">MAVERO</span>
-            <span class="marquee-item wm-kilnworks">KILNWORKS</span>
-            <span class="marquee-item wm-forgely">FORGELY</span>
-            <span class="marquee-item wm-velda">VELDA</span>
-            <span class="marquee-item wm-novakin">Nova&amp;Kin</span>
-            <span class="marquee-item wm-terravo">TERRAVO</span>
-            <span class="marquee-item wm-orbelle">Orbelle</span>
+            <span class="marquee-item wm-novakin">Deep Work · 90m</span>
+            <span class="marquee-item wm-velda">CODE &amp; SHIP</span>
+            <span class="marquee-item wm-mavero">STRENGTH</span>
+            <span class="marquee-item wm-novakin">Read 20 Pages</span>
+            <span class="marquee-item wm-velda">SLEEP · 7.5H</span>
+            <span class="marquee-item wm-novakin">Silent Stillness</span>
+            <span class="marquee-item wm-mavero">1.01× DAILY</span>
+            <span class="marquee-item wm-velda">ZERO DISTRACTION</span>
           </div>
           <div class="marquee-list" aria-hidden="true">
-            <span class="marquee-item wm-solstiq">Solstiq</span>
-            <span class="marquee-item wm-mavero">MAVERO</span>
-            <span class="marquee-item wm-kilnworks">KILNWORKS</span>
-            <span class="marquee-item wm-forgely">FORGELY</span>
-            <span class="marquee-item wm-velda">VELDA</span>
-            <span class="marquee-item wm-novakin">Nova&amp;Kin</span>
-            <span class="marquee-item wm-terravo">TERRAVO</span>
-            <span class="marquee-item wm-orbelle">Orbelle</span>
+            <span class="marquee-item wm-novakin">Deep Work · 90m</span>
+            <span class="marquee-item wm-velda">CODE &amp; SHIP</span>
+            <span class="marquee-item wm-mavero">STRENGTH</span>
+            <span class="marquee-item wm-novakin">Read 20 Pages</span>
+            <span class="marquee-item wm-velda">SLEEP · 7.5H</span>
+            <span class="marquee-item wm-novakin">Silent Stillness</span>
+            <span class="marquee-item wm-mavero">1.01× DAILY</span>
+            <span class="marquee-item wm-velda">ZERO DISTRACTION</span>
           </div>
         </div>
       </div>
@@ -1329,6 +1329,10 @@
           builders can <span class="sentence-slot" data-target="2"></span> track rituals, sleep <span class="sentence-slot" data-target="3"></span> and
           compounding <span class="sentence-slot" data-target="4"></span> discipline every day.
         </h2>
+        <div id="daily-quote-box" style="margin:calc(36 * var(--u)) auto 0;max-width:42ch;text-align:center;">
+          <p id="daily-quote-text" style="font-size:calc(18 * var(--u));line-height:1.45;opacity:.72;font-style:italic;"></p>
+          <p id="daily-quote-author" style="margin-top:calc(8 * var(--u));font-size:calc(13 * var(--u));letter-spacing:.08em;text-transform:uppercase;opacity:.45;"></p>
+        </div>
       </div>
 
       <div class="bottom-spacer" style="height: calc(40 * var(--u));"></div>
@@ -1602,14 +1606,23 @@
       const GRP_CHAIN = 1 << 2;
       const makeGroups = (membership, filter) => ((membership & 0xffff) << 16) | (filter & 0xffff);
 
-      // Main keyring & chains (polished metallic steel)
-      const ringCenter = new THREE.Vector3(0, 3.2, 0);
+      // Horizontal metallic suspension rod (objects hang individually at even gaps)
+      const rodY = 3.05;
       const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8bec9, metalness: 1, roughness: 0.16 });
       const loopMat = new THREE.MeshStandardMaterial({ color: 0xd6dbe3, metalness: 1, roughness: 0.14 });
 
-      const mainRingMesh = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 16, 48), steelMat);
-      mainRingMesh.position.copy(ringCenter);
-      scene.add(mainRingMesh);
+      const rodGeo = new THREE.CylinderGeometry(0.038, 0.038, 4.3, 24);
+      rodGeo.rotateZ(Math.PI / 2);
+      const mainRodMesh = new THREE.Mesh(rodGeo, steelMat);
+      mainRodMesh.position.set(0, rodY, 0);
+      scene.add(mainRodMesh);
+
+      [-2.15, 2.15].forEach((ex) => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.06, 20), steelMat);
+        cap.rotation.z = Math.PI / 2;
+        cap.position.set(ex, rodY, 0);
+        scene.add(cap);
+      });
 
       // Charm builders (5 premium liquid-glass productivity objects)
       function addLoop(group, y) {
@@ -1681,7 +1694,8 @@
         return g;
       }
 
-      // 2. Realistic Machined Chronometer Stopwatch
+      // 2. Realistic Machined Chronometer Stopwatch (super slow anticlockwise hands)
+      let stopwatchHandsRef = null;
       function buildFocusStopwatch() {
         const g = new THREE.Group();
         const bodyMat = trackGlass(darkLiquidGlass(0x22262f, 0.84), 0x3b414e);
@@ -1718,17 +1732,25 @@
           g.add(tick);
         }
 
-        // Twin hands + center pin
-        const minHand = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.18, 0.012, 2, 0.004), handMat);
-        minHand.position.set(0.04, 0.055, 0.088);
-        minHand.rotation.z = -0.58;
+        // Twin hands pivoted at center (0, 0) for smooth reverse rotation
+        const minPivot = new THREE.Group();
+        minPivot.position.z = 0.088;
+        const minHand = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.16, 0.012, 2, 0.004), handMat);
+        minHand.position.y = 0.07;
+        minPivot.add(minHand);
+
+        const secPivot = new THREE.Group();
+        secPivot.position.z = 0.094;
         const secHand = new THREE.Mesh(new RoundedBoxGeometry(0.01, 0.21, 0.01, 1, 0.003), steelMat);
-        secHand.position.set(-0.045, 0.045, 0.094);
-        secHand.rotation.z = 0.78;
+        secHand.position.y = 0.09;
+        secPivot.add(secHand);
+
+        stopwatchHandsRef = { minPivot, secPivot };
+
         const centerPin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 16), steelMat);
         centerPin.rotation.x = Math.PI / 2;
-        centerPin.position.z = 0.092;
-        g.add(minHand, secHand, centerPin);
+        centerPin.position.z = 0.096;
+        g.add(minPivot, secPivot, centerPin);
 
         // Crystal lens + knurled crown + side pusher
         const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.01, 48), lensMat);
@@ -1937,33 +1959,33 @@
 
       const charmConfigs = [
         {
-          theta: -50, phi: -64, z: -0.2,
+          anchorX: -1.72, z: -0.06,
           col: { type: 'cuboid', hx: 0.36, hy: 0.46, hz: 0.14 },
           density: 1.5, offset: 0.59, links: 8, ropeL: 0.06, isBead: false,
           mesh: buildBook()
         },
         {
-          theta: -18, phi: -16, z: 0.4,
+          anchorX: -0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.34, hy: 0.42, hz: 0.14 },
           density: 1.8, offset: 0.54, links: 9, ropeL: 0.06, isBead: false,
           mesh: buildFocusStopwatch()
         },
         {
-          theta: 14, phi: 10, z: 0.8,
+          anchorX: 0.0, z: 0.0,
           col: { type: 'cuboid', hx: 0.36, hy: 0.48, hz: 0.28 },
           density: 1.5, offset: 0.60, links: 9, ropeL: 0.06, isBead: false,
           mesh: buildHourglass()
         },
         {
-          theta: 40, phi: 46, z: 0.15,
+          anchorX: 0.86, z: 0.06,
           col: { type: 'cuboid', hx: 0.28, hy: 0.48, hz: 0.28 },
-          density: 2.0, offset: 0.60, links: 10, ropeL: 0.06, isBead: false,
+          density: 2.0, offset: 0.60, links: 9, ropeL: 0.06, isBead: false,
           mesh: buildDumbbell()
         },
         {
-          theta: 84, phi: 88, z: -0.25,
+          anchorX: 1.72, z: -0.06,
           col: { type: 'cuboid', hx: 0.26, hy: 0.56, hz: 0.26 },
-          density: 2.2, offset: 0.70, links: 9, ropeL: 0.06, isBead: false,
+          density: 2.2, offset: 0.70, links: 8, ropeL: 0.06, isBead: false,
           mesh: buildChessKing()
         }
       ];
@@ -1986,9 +2008,8 @@
       }
 
       for (const cfg of charmConfigs) {
-        const rad = THREE.MathUtils.degToRad(cfg.theta - 90);
-        const bx = ringCenter.x + 0.5 * Math.cos(rad);
-        const by = ringCenter.y + 0.5 * Math.sin(rad);
+        const bx = cfg.anchorX;
+        const by = rodY;
 
         const anchor = makeRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(bx, by, 0));
 
@@ -2098,8 +2119,7 @@
           true
         );
 
-        const pushRad = THREE.MathUtils.degToRad(cfg.phi - 90);
-        charmBody.addForce({ x: 0.7 * Math.cos(pushRad), y: 0.7 * Math.sin(pushRad), z: cfg.z }, true);
+        charmBody.addForce({ x: 0, y: 0, z: cfg.z * 0.2 }, true);
 
         scene.add(cfg.mesh);
 
@@ -2313,6 +2333,12 @@
         }
 
         syncVisuals(dt);
+
+        // Super slow reverse anticlockwise stopwatch hands
+        if (stopwatchHandsRef) {
+          stopwatchHandsRef.secPivot.rotation.z += dt * 0.12;
+          stopwatchHandsRef.minPivot.rotation.z += dt * 0.02;
+        }
 
         // Update endless auto-flipping reactive sand inside Hourglass (charm index 2)
         if (hourglassRef && chains[2]) {
@@ -3092,8 +3118,33 @@
       render();
     })();
 
-    // 8. Header Digital Clock, Dark Mode, Animations Toggle & Firebase Auth/Sync
+    // 8. Header Digital Clock, Dark Mode, Animations Toggle, Daily Quote & Firebase Auth/Sync
     (() => {
+      // Daily Quote (new quote every day of the year)
+      const DAILY_QUOTES = [
+        { q: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', a: 'Will Durant' },
+        { q: 'You do not rise to the level of your goals. You fall to the level of your systems.', a: 'James Clear' },
+        { q: 'How long are you going to wait before you demand the best for yourself?', a: 'Epictetus' },
+        { q: 'Discipline is choosing between what you want now and what you want most.', a: 'Abraham Lincoln' },
+        { q: 'Small daily improvements over time lead to stunning results.', a: 'Robin Sharma' },
+        { q: 'Waste no more time arguing about what a good man should be. Be one.', a: 'Marcus Aurelius' },
+        { q: 'Success is the sum of small efforts, repeated day in and day out.', a: 'Robert Collier' },
+        { q: 'The impediment to action advances action. What stands in the way becomes the way.', a: 'Marcus Aurelius' },
+        { q: 'Amateurs sit and wait for inspiration, the rest of us just get up and go to work.', a: 'Stephen King' },
+        { q: 'First say to yourself what you would be; and then do what you have to do.', a: 'Epictetus' },
+        { q: 'Consistency is the true foundation of trust and mastery.', a: 'Roy T. Bennett' },
+        { q: 'It is not that we have a short time to live, but that we waste a lot of it.', a: 'Seneca' }
+      ];
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      const todayQuote = DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+      const qText = document.getElementById('daily-quote-text');
+      const qAuth = document.getElementById('daily-quote-author');
+      if (qText && qAuth) {
+        qText.textContent = `“${todayQuote.q}”`;
+        qAuth.textContent = `— ${todayQuote.a}`;
+      }
       // Digital Clock
       const clockEl = document.getElementById('hdr-clock');
       const updateClock = () => {
