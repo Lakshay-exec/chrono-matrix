@@ -766,6 +766,10 @@
     .ws-table th:first-child, .ws-table td:first-child {
       padding-left: 16px;
       min-width: 190px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #12151b;
     }
 
     .ws-cell-btn {
@@ -982,34 +986,45 @@
       }
 
       .workspace-shell {
-        padding: 16px;
+        padding: 14px;
         border-radius: 20px;
+        min-width: 0;
+        overflow: hidden;
       }
 
       .ws-top {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
+        min-width: 0;
       }
 
       .ws-tabs {
-        overflow-x: auto;
-        flex-wrap: nowrap;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
       }
 
       .ws-tab {
-        padding: 7px 11px;
+        padding: 8px 8px;
         font-size: 12px;
+        text-align: center;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .ws-stats {
         justify-content: space-between;
+        width: 100%;
       }
 
       .ws-table th:first-child,
       .ws-table td:first-child {
-        min-width: 135px;
+        min-width: 132px;
+        max-width: 150px;
+        padding-left: 10px;
       }
 
       .ws-form {
@@ -1601,7 +1616,7 @@
         if (camera.aspect >= 0.9) {
           camera.position.set(0, 1.06, -4.4);
         } else {
-          camera.position.set(0, -0.9, 2.2);
+          camera.position.set(0, -0.35, 4.6);
         }
         camera.updateProjectionMatrix();
       }
