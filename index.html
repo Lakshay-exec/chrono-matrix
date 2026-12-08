@@ -1,0 +1,3681 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chrono Matrix — Crafted for Discipline</title>
+
+  <style>
+    @font-face {
+      font-family: 'Inter Tight';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@latest/latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter Tight';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@latest/latin-500-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter Tight';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@latest/latin-600-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Kaushan Script';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/kaushan-script@latest/latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Unbounded';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/unbounded@latest/latin-700-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Syncopate';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/syncopate@latest/latin-700-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Michroma';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/michroma@latest/latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Archivo Black';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('https://cdn.jsdelivr.net/fontsource/fonts/archivo-black@latest/latin-400-normal.woff2') format('woff2');
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    :root {
+      --ink: #111418;
+      --bg: #f4f7fb;
+      --pill: rgba(244, 247, 251, .76);
+      --pill-border: rgba(17, 20, 24, .07);
+      --panel: #12151b;
+      --u: calc(100vw / 1536);
+    }
+
+    html.dark {
+      --ink: #f4f7fb;
+      --bg: #08080a;
+      --pill: rgba(20, 22, 28, .78);
+      --pill-border: rgba(255, 255, 255, .1);
+    }
+
+    html {
+      background: var(--bg);
+      transition: background 0.25s ease;
+    }
+
+    body {
+      font-family: 'Inter Tight', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Loader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: inset(0 0 0 0);
+    }
+
+    .loader p {
+      overflow: hidden;
+    }
+
+    .loader span {
+      display: inline-block;
+      font-weight: 500;
+      font-size: calc(34 * var(--u));
+      letter-spacing: -0.01em;
+      transform: translateY(110%);
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: calc(24 * var(--u));
+      left: calc(90 * var(--u));
+      right: calc(90 * var(--u));
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .pill {
+      pointer-events: auto;
+      height: calc(60 * var(--u));
+      border-radius: calc(15 * var(--u));
+      background: var(--pill);
+      border: 1px solid var(--pill-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      color: var(--ink);
+    }
+
+    .pill-left {
+      width: auto;
+      padding: 0 calc(26 * var(--u));
+      gap: calc(22 * var(--u));
+      overflow: hidden;
+      transition: width 0.6s cubic-bezier(.7, 0, .2, 1), background 0.25s ease;
+    }
+
+    .site-header.compact .pill-left .hdr-controls {
+      display: none;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: baseline;
+      flex-shrink: 0;
+      font-family: 'Kaushan Script', cursive;
+      font-size: calc(30 * var(--u));
+      line-height: 1;
+      letter-spacing: -0.01em;
+      transform: skewX(-6deg);
+    }
+
+    .logo-dot {
+      display: inline-block;
+      width: calc(4 * var(--u));
+      height: calc(4 * var(--u));
+      border-radius: 50%;
+      background: currentColor;
+      margin-left: calc(3 * var(--u));
+    }
+
+    .hdr-controls {
+      display: flex;
+      align-items: center;
+      gap: calc(12 * var(--u));
+    }
+
+    .hdr-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: calc(14.5 * var(--u));
+      font-weight: 600;
+      padding: calc(6 * var(--u)) calc(12 * var(--u));
+      border-radius: calc(9 * var(--u));
+      background: rgba(128, 136, 150, .12);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hdr-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(6 * var(--u));
+      padding: calc(6 * var(--u)) calc(12 * var(--u));
+      border-radius: calc(9 * var(--u));
+      font-size: calc(14 * var(--u));
+      font-weight: 500;
+      background: rgba(128, 136, 150, .1);
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+
+    .hdr-toggle:hover {
+      background: rgba(128, 136, 150, .2);
+    }
+
+    .hdr-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .hdr-dot.off {
+      background: #71717a;
+    }
+
+    .pill-right {
+      height: calc(54 * var(--u));
+      margin-top: 0;
+      padding: 0 calc(8 * var(--u)) 0 calc(14 * var(--u));
+      gap: calc(12 * var(--u));
+      font-size: calc(14 * var(--u));
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: rgba(128, 136, 150, .12);
+      font-size: 13px;
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ff5512;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .login-link {
+      color: var(--ink);
+      opacity: 0.78;
+      transition: opacity 0.2s ease;
+    }
+
+    .login-link:hover {
+      opacity: 1;
+    }
+
+    .try-btn {
+      background: #16191f;
+      color: #fafafa;
+      border-radius: calc(9 * var(--u));
+      padding: calc(9 * var(--u)) calc(16 * var(--u));
+      transition: background 0.2s ease;
+    }
+
+    html.dark .try-btn {
+      background: #f4f7fb;
+      color: #111418;
+    }
+
+    html.dark .hero {
+      background: linear-gradient(180deg, #0b0d12 0%, #090a0e 62%, #08080a 100%);
+    }
+
+    html.dark .hero-cta {
+      background: #f4f7fb;
+      color: #111418;
+    }
+
+    html.dark .ticker-caption {
+      color: rgba(244, 247, 251, .45);
+    }
+
+    html.dark .marquee-list {
+      color: #f4f7fb;
+    }
+
+    .try-btn:hover {
+      background: #2b3140;
+    }
+
+    /* Section 1 — Hero */
+    .hero {
+      --u: min(calc(100vw / 1536), calc(100vh / 864));
+      position: relative;
+      height: 100vh;
+      min-height: 560px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #dbe3ee 0%, #eef2f8 62%, #f4f7fb 100%);
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: calc(40 * var(--u));
+      padding: 0 calc(90 * var(--u)) calc(64 * var(--u));
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-weight: 500;
+      font-size: calc(128 * var(--u));
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .hero-title .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+      margin-bottom: -0.08em;
+    }
+
+    .hero-title .line-inner {
+      display: inline-block;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-bottom: calc(10 * var(--u));
+    }
+
+    .hero-sub {
+      font-size: calc(23.5 * var(--u));
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+    }
+
+    .hero-cta {
+      pointer-events: auto;
+      margin-top: calc(28 * var(--u));
+      height: calc(48 * var(--u));
+      padding: 0 calc(29 * var(--u));
+      border-radius: calc(13 * var(--u));
+      background: #16191f;
+      color: #ffffff;
+      font-size: calc(16 * var(--u));
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s cubic-bezier(.3, 1.6, .5, 1), background 0.2s ease;
+    }
+
+    .hero-cta:hover {
+      transform: scale(1.05);
+      background: #2b3140;
+    }
+
+    /* Section 2 — Logo Ticker */
+    .ticker-section {
+      padding: calc(72 * var(--u)) 0 calc(40 * var(--u));
+      text-align: center;
+    }
+
+    .ticker-caption {
+      font-size: calc(20.66 * var(--u));
+      letter-spacing: 0.033em;
+      color: rgba(15, 20, 30, .38);
+    }
+
+    .marquee {
+      margin-top: calc(52 * var(--u));
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .marquee-list {
+      display: flex;
+      align-items: center;
+      gap: calc(96 * var(--u));
+      padding-right: calc(96 * var(--u));
+      color: #0c0e12;
+      font-size: calc(30 * var(--u));
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .marquee-item {
+      height: calc(48 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .wm-solstiq { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+    .wm-mavero { font-family: 'Unbounded', sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+    .wm-kilnworks { font-family: 'Syncopate', sans-serif; font-weight: 700; font-size: calc(26 * var(--u)); letter-spacing: 0.04em; }
+    .wm-forgely { font-family: 'Michroma', sans-serif; font-size: calc(25 * var(--u)); letter-spacing: 0.06em; }
+    .wm-velda { font-family: 'Inter Tight', sans-serif; font-weight: 300; font-size: calc(28 * var(--u)); letter-spacing: 0.42em; }
+    .wm-novakin { font-family: 'Inter Tight', sans-serif; font-weight: 600; letter-spacing: -0.03em; }
+    .wm-terravo { font-family: 'Unbounded', sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+    .wm-orbelle { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; }
+
+    /* Section 3 — Timeline & Statement */
+    .timeline-statement {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-wrap {
+      position: relative;
+      z-index: 1;
+      padding: calc(150 * var(--u)) calc(68 * var(--u)) calc(60 * var(--u));
+      display: flex;
+      justify-content: center;
+    }
+
+    .timeline-box {
+      position: relative;
+      width: 100%;
+      max-width: calc(1400 * var(--u));
+      aspect-ratio: 1372 / 500;
+    }
+
+    .timeline-panel {
+      position: absolute;
+      inset: 0;
+      border-radius: calc(44 * var(--u));
+      background: var(--panel);
+      box-shadow: 0 calc(40 * var(--u)) calc(70 * var(--u)) rgba(40, 60, 110, .22),
+                  0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(20, 30, 60, .18);
+    }
+
+    .pause-btn {
+      position: absolute;
+      left: 1.7%;
+      top: 4.4%;
+      width: calc(40 * var(--u));
+      height: calc(40 * var(--u));
+      border-radius: calc(11 * var(--u));
+      background: #2a2f39;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .pause-btn:hover {
+      background: #363c48;
+    }
+
+    .pause-btn svg {
+      width: calc(11 * var(--u));
+      height: calc(12 * var(--u));
+    }
+
+    .ruler {
+      position: absolute;
+      left: 8%;
+      right: 2.4%;
+      top: 5.2%;
+      height: calc(28 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ruler-sec {
+      font-size: calc(13 * var(--u));
+      font-weight: 600;
+      color: #e9edf3;
+    }
+
+    .ruler-tick {
+      width: 1px;
+      height: calc(10 * var(--u));
+      background: rgba(255, 255, 255, .22);
+    }
+
+    .track-lane {
+      position: absolute;
+      left: 8%;
+      right: 2.4%;
+      height: 33%;
+      border-radius: calc(14 * var(--u));
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .lane-v1 { top: 16%; }
+    .lane-v2 { top: 56%; }
+
+    .track-label {
+      position: absolute;
+      left: 2.9%;
+      transform: translateY(-50%);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: calc(13 * var(--u));
+      font-weight: 600;
+      color: #8d97a8;
+      letter-spacing: 0.04em;
+    }
+
+    .label-v1 { top: 32.5%; }
+    .label-v2 { top: 72.5%; }
+
+    .clip-slot {
+      position: absolute;
+      height: 28%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .clip-v1 { top: 18.5%; }
+    .clip-v2 { top: 58.5%; }
+
+    .clip-block {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    .clip-inner {
+      width: 100%;
+      height: 100%;
+    }
+
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: url(#squircle-clip);
+      background: #171b24;
+      overflow: hidden;
+    }
+
+    .tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 22.4%;
+      box-shadow: inset 0 0 var(--tile-glow, 18px) rgba(255, 255, 255, .42);
+      pointer-events: none;
+    }
+
+    .tile canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    /* Playhead */
+    .playhead {
+      position: absolute;
+      top: 12.5%;
+      bottom: 4.5%;
+      left: 8%;
+      width: calc(2 * var(--u));
+      background: #ff5512;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .playhead-pill {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff5512;
+      color: #ffffff;
+      font-size: calc(11.5 * var(--u));
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: calc(5 * var(--u)) calc(7 * var(--u));
+      border-radius: calc(6 * var(--u));
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    /* Statement */
+    .statement-wrap {
+      padding: calc(120 * var(--u)) calc(90 * var(--u)) calc(170 * var(--u));
+    }
+
+    .statement-heading {
+      font-weight: 500;
+      font-size: calc(57.2 * var(--u));
+      line-height: 1.08;
+      letter-spacing: -0.012em;
+      text-align: center;
+      max-width: 31.5ch;
+      margin: 0 auto;
+    }
+
+    .sentence-slot {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      margin: 0.1em 0.2em -0.15em 0.2em;
+      vertical-align: baseline;
+    }
+
+    .bottom-spacer {
+      height: calc(160 * var(--u));
+    }
+
+    /* Section 4 — Interactive Chrono Matrix Workspace */
+    .timeline-statement,
+    .workspace-section {
+      scroll-margin-top: 84px;
+    }
+
+    .workspace-section {
+      padding: calc(40 * var(--u)) calc(68 * var(--u)) calc(120 * var(--u));
+      display: flex;
+      justify-content: center;
+    }
+
+    .workspace-shell {
+      width: 100%;
+      max-width: calc(1400 * var(--u));
+      border-radius: calc(36 * var(--u));
+      background: var(--panel);
+      color: #e9edf3;
+      padding: calc(32 * var(--u));
+      box-shadow: 0 calc(40 * var(--u)) calc(70 * var(--u)) rgba(40, 60, 110, .22),
+                  0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(20, 30, 60, .18);
+    }
+
+    .ws-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .ws-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, .05);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .ws-tab {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #8d97a8;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .ws-tab.active {
+      background: #ffffff;
+      color: #111418;
+    }
+
+    .ws-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ws-badge {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .06);
+      color: #e9edf3;
+    }
+
+    .ws-badge strong {
+      color: #ff5512;
+    }
+
+    .ws-panel {
+      display: none;
+      padding-top: 24px;
+    }
+
+    .ws-panel.active {
+      display: block;
+    }
+
+    .ws-table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px;
+    }
+
+    .ws-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .ws-table th, .ws-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .ws-table th:first-child, .ws-table td:first-child {
+      padding-left: 16px;
+      min-width: 190px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #12151b;
+    }
+
+    .ws-cell-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .ws-cell-btn:active {
+      transform: scale(.88);
+    }
+
+    .ws-cell-btn.done {
+      background: #ffffff;
+      color: #111418;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    .ws-cell-btn.locked {
+      border-color: rgba(255, 85, 18, .45);
+      background: rgba(255, 85, 18, .12);
+      color: #ff5512;
+      cursor: not-allowed;
+    }
+
+    .ws-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .ws-input, .ws-select {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .ws-btn {
+      background: #ff5512;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ws-btn-ghost {
+      background: rgba(255, 255, 255, .08);
+      color: #e9edf3;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .ws-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .ws-card {
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .ws-card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #8d97a8;
+    }
+
+    .ws-card-val {
+      font-size: 26px;
+      font-weight: 600;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Phone layout (<= 820px) */
+    @media (max-width: 820px) {
+      :root {
+        --u: calc(100vw / 390);
+      }
+
+      html, body {
+        overflow-x: hidden;
+      }
+
+      .loader span {
+        font-size: 22px;
+      }
+
+      .site-header {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 6px;
+      }
+
+      .pill {
+        height: 44px;
+        border-radius: 12px;
+      }
+
+      .pill-left,
+      .site-header.compact .pill-left {
+        width: auto;
+        padding: 0 10px;
+        gap: 6px;
+      }
+
+      .logo {
+        font-size: 19px;
+      }
+
+      .logo-dot {
+        width: 3px;
+        height: 3px;
+      }
+
+      .hdr-controls {
+        gap: 4px;
+      }
+
+      .hdr-clock {
+        display: none;
+      }
+
+      .hdr-toggle {
+        padding: 4px 7px;
+        font-size: 11px;
+        border-radius: 7px;
+      }
+
+      .pill-right {
+        height: 44px;
+        margin-top: 0;
+        gap: 6px;
+        font-size: 12px;
+        padding: 0 6px 0 10px;
+      }
+
+      .user-chip {
+        max-width: 115px;
+        padding: 3px 6px 3px 3px;
+        font-size: 11px;
+      }
+
+      #user-email-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .try-btn {
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .hero {
+        --u: calc(100vw / 390);
+        height: 100svh;
+      }
+
+      .hero-content {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 0;
+        padding: 0 20px 20svh;
+      }
+
+      .hero-title {
+        font-size: 14.5vw;
+        line-height: 0.96;
+      }
+
+      .hero-right {
+        padding-bottom: 0;
+      }
+
+      .hero-sub {
+        margin-top: 14px;
+        font-size: 16px;
+      }
+
+      .hero-cta {
+        margin-top: 18px;
+        height: 44px;
+        font-size: 15px;
+        padding: 0 24px;
+        border-radius: 12px;
+      }
+
+      .workspace-section {
+        padding: 16px 12px 64px;
+      }
+
+      .workspace-shell {
+        padding: 14px;
+        border-radius: 20px;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .ws-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .ws-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .ws-tab {
+        padding: 8px 8px;
+        font-size: 12px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ws-stats {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .ws-table th:first-child,
+      .ws-table td:first-child {
+        min-width: 132px;
+        max-width: 150px;
+        padding-left: 10px;
+      }
+
+      .ws-form {
+        flex-direction: column;
+      }
+
+      .ws-form .ws-input,
+      .ws-form .ws-select,
+      .ws-form .ws-btn {
+        width: 100%;
+      }
+
+      .ticker-section {
+        padding: 44px 0 16px;
+      }
+
+      .ticker-caption {
+        font-size: 14px;
+        padding: 0 24px;
+      }
+
+      .marquee {
+        margin-top: 28px;
+      }
+
+      .marquee-list {
+        gap: 48px;
+        padding-right: 48px;
+        font-size: 22px;
+      }
+
+      .marquee-item {
+        height: 32px;
+      }
+
+      .wm-kilnworks,
+      .wm-forgely,
+      .wm-velda {
+        font-size: 19px;
+      }
+
+      .timeline-wrap {
+        padding: 72px 12px 20px;
+      }
+
+      .timeline-box {
+        aspect-ratio: 1372 / 640;
+      }
+
+      .timeline-panel {
+        border-radius: 16px;
+      }
+
+      .pause-btn {
+        left: 1.6%;
+        top: 3.4%;
+        width: 17px;
+        height: 17px;
+        border-radius: 5px;
+      }
+
+      .pause-btn svg {
+        width: 5px;
+        height: 6px;
+      }
+
+      .ruler {
+        top: 4.6%;
+        height: 14px;
+      }
+
+      .ruler-sec {
+        font-size: 8px;
+      }
+
+      .ruler-tick {
+        height: 5px;
+      }
+
+      .ruler-tick:nth-of-type(even) {
+        display: none;
+      }
+
+      .track-lane {
+        border-radius: 7px;
+      }
+
+      .track-label {
+        left: 2.4%;
+        font-size: 8px;
+      }
+
+      .playhead-pill {
+        font-size: 7.5px;
+        padding: 3px 4px;
+      }
+
+      .statement-wrap {
+        padding: 56px 18px 90px;
+      }
+
+      .statement-heading {
+        font-size: 9.2vw;
+        line-height: 1.12;
+      }
+
+      .sentence-slot {
+        width: 1.15em;
+        height: 1.15em;
+        margin: -0.05em 0.2em -0.2em 0.2em;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .loader {
+        display: none !important;
+      }
+
+      .pill-left,
+      .header-nav {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+      }
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    try {
+      if (localStorage.getItem('chrono_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {}
+  </script>
+</head>
+<body>
+
+  <!-- Hidden SVG squircle clip-path (superellipse exponent 4.2, 160 points) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <clipPath id="squircle-clip" clipPathUnits="objectBoundingBox">
+        <path id="squircle-path" d=""></path>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- Loader -->
+  <div class="loader" id="loader">
+    <p><span id="loader-text">Every 1% compounds daily.</span></p>
+  </div>
+
+  <!-- Fixed Header -->
+  <header class="site-header" id="site-header">
+    <div class="pill pill-left" id="pill-left">
+      <a href="#top" class="logo" aria-label="Chrono Matrix home">
+        Chrono<span class="logo-dot" aria-hidden="true"></span>
+      </a>
+      <div class="hdr-controls">
+        <span class="hdr-clock" id="hdr-clock">00:00:00</span>
+        <button type="button" class="hdr-toggle" id="anim-toggle" title="Toggle 3D &amp; motion animations">
+          <span class="hdr-dot" id="anim-dot"></span>
+          <span id="anim-label">Anim: ON</span>
+        </button>
+        <button type="button" class="hdr-toggle" id="theme-toggle" title="Toggle Dark / Light mode">
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pill pill-right" id="pill-right">
+      <button type="button" class="login-link" id="auth-open-btn">Sign Up</button>
+      <div class="user-chip" id="user-chip" style="display:none;">
+        <img class="user-avatar" id="user-avatar-img" alt="User avatar" style="display:none;" />
+        <span class="user-avatar" id="user-avatar-fallback">G</span>
+        <span id="user-email-label"></span>
+        <button type="button" id="auth-logout-btn" title="Sign out" style="margin-left:4px;opacity:.65;font-size:12px;">✕</button>
+      </div>
+      <a href="#workspace" class="try-btn">Enter Matrix</a>
+    </div>
+  </header>
+
+  <!-- Firebase Auth & Config Modal -->
+  <div id="auth-modal" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:400px;background:#12151b;color:#f4f7fb;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:18px;font-weight:600;">Chrono Account &amp; Sync</h3>
+        <button type="button" id="auth-close-btn" style="color:#8d97a8;font-size:18px;">✕</button>
+      </div>
+      <button type="button" id="google-signin-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffff;color:#111418;border-radius:11px;padding:11px;font-size:14px;font-weight:600;margin-bottom:12px;">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.5-4.8 9.5-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+        Continue with Google
+      </button>
+      <form id="email-auth-form" style="display:grid;gap:8px;margin-bottom:12px;">
+        <input type="email" id="auth-email" placeholder="Gmail / Email address" required class="ws-input" />
+        <input type="password" id="auth-pass" placeholder="Password" required class="ws-input" />
+        <button type="submit" class="ws-btn" style="width:100%;">Sign Up / Sign In</button>
+      </form>
+      <details style="font-size:12px;color:#8d97a8;">
+        <summary style="cursor:pointer;">Firebase Project Config (paste JSON if not linked)</summary>
+        <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="ws-input" style="width:100%;margin-top:8px;font-family:monospace;font-size:11px;"></textarea>
+        <button type="button" id="fb-save-config" class="ws-btn-ghost" style="margin-top:6px;width:100%;">Save Firebase Config</button>
+      </details>
+      <p id="auth-status-msg" style="margin-top:10px;font-size:12px;color:#ff5512;"></p>
+    </div>
+  </div>
+
+  <main>
+    <!-- Section 1: Hero -->
+    <section class="hero" id="top">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <span class="line-mask"><span class="line-inner">Crafted for</span></span>
+          <span class="line-mask"><span class="line-inner">Discipline</span></span>
+        </h1>
+        <div class="hero-right">
+          <p class="hero-sub">Chrono Matrix, the first habit system<br>you can compound on.</p>
+          <a href="#workspace" class="hero-cta">Enter Matrix</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Daily Work Palette Ticker -->
+    <section class="ticker-section" id="ticker">
+      <p class="ticker-caption">Daily non-negotiables — built to compound every 24 hours</p>
+      <div class="marquee">
+        <div class="marquee-track" id="marquee-track">
+          <div class="marquee-list">
+            <span class="marquee-item wm-novakin">Deep Work · 90m</span>
+            <span class="marquee-item wm-velda">CODE &amp; SHIP</span>
+            <span class="marquee-item wm-mavero">STRENGTH</span>
+            <span class="marquee-item wm-novakin">Read 20 Pages</span>
+            <span class="marquee-item wm-velda">SLEEP · 7.5H</span>
+            <span class="marquee-item wm-novakin">Silent Stillness</span>
+            <span class="marquee-item wm-mavero">1.01× DAILY</span>
+            <span class="marquee-item wm-velda">ZERO DISTRACTION</span>
+          </div>
+          <div class="marquee-list" aria-hidden="true">
+            <span class="marquee-item wm-novakin">Deep Work · 90m</span>
+            <span class="marquee-item wm-velda">CODE &amp; SHIP</span>
+            <span class="marquee-item wm-mavero">STRENGTH</span>
+            <span class="marquee-item wm-novakin">Read 20 Pages</span>
+            <span class="marquee-item wm-velda">SLEEP · 7.5H</span>
+            <span class="marquee-item wm-novakin">Silent Stillness</span>
+            <span class="marquee-item wm-mavero">1.01× DAILY</span>
+            <span class="marquee-item wm-velda">ZERO DISTRACTION</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Timeline -> Statement -->
+    <section class="timeline-statement" id="timeline">
+      <div class="timeline-wrap">
+        <div class="timeline-box" id="timeline-box">
+          <div class="timeline-panel">
+            <button type="button" class="pause-btn" id="pause-btn" aria-label="Pause timeline">
+              <svg id="pause-icon" viewBox="0 0 11 12" fill="#ffffff" aria-hidden="true">
+                <rect x="0" y="0" width="3.5" height="12" rx="1" />
+                <rect x="7.5" y="0" width="3.5" height="12" rx="1" />
+              </svg>
+            </button>
+
+            <div class="ruler" aria-hidden="true">
+              <span class="ruler-sec">0s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">1s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">2s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">3s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">4s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">5s</span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-tick"></span>
+              <span class="ruler-sec">6s</span>
+            </div>
+
+            <span class="track-label label-v1">AM</span>
+            <div class="track-lane lane-v1"></div>
+
+            <span class="track-label label-v2">PM</span>
+            <div class="track-lane lane-v2"></div>
+
+            <!-- Five clip slots -->
+            <div class="clip-slot clip-v1" style="left: 9.5%;" data-slot="0">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-0"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v2" style="left: 22.9%;" data-slot="1">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-1"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v1" style="left: 34.1%;" data-slot="2">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-2"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v2" style="left: 50.6%;" data-slot="3">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-3"><canvas></canvas></div></div></div>
+            </div>
+            <div class="clip-slot clip-v1" style="left: 66.2%;" data-slot="4">
+              <div class="clip-block"><div class="clip-inner"><div class="tile tile-4"><canvas></canvas></div></div></div>
+            </div>
+
+            <div class="playhead" id="playhead">
+              <span class="playhead-pill" id="playhead-pill">00:02.40</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="statement-wrap" id="statement-wrap">
+        <h2 class="statement-heading">
+          Chrono <span class="sentence-slot" data-target="0"></span> is the first habit <span class="sentence-slot" data-target="1"></span> system where
+          builders can <span class="sentence-slot" data-target="2"></span> track rituals, sleep <span class="sentence-slot" data-target="3"></span> and
+          compounding <span class="sentence-slot" data-target="4"></span> discipline every day.
+        </h2>
+        <div id="daily-quote-box" style="margin:calc(36 * var(--u)) auto 0;max-width:42ch;text-align:center;">
+          <p id="daily-quote-text" style="font-size:calc(18 * var(--u));line-height:1.45;opacity:.72;font-style:italic;"></p>
+          <p id="daily-quote-author" style="margin-top:calc(8 * var(--u));font-size:calc(13 * var(--u));letter-spacing:.08em;text-transform:uppercase;opacity:.45;"></p>
+        </div>
+      </div>
+
+      <div class="bottom-spacer" style="height: calc(40 * var(--u));"></div>
+    </section>
+
+    <!-- Section 4: Interactive Chrono Matrix Workspace -->
+    <section class="workspace-section" id="workspace">
+      <div class="workspace-shell">
+        <div class="ws-top">
+          <div class="ws-tabs" role="tablist">
+            <button type="button" class="ws-tab active" data-ws-tab="matrix">1. Ritual Matrix</button>
+            <button type="button" class="ws-tab" data-ws-tab="curve">2. 1% Trajectory</button>
+            <button type="button" class="ws-tab" data-ws-tab="sleep">3. Circadian Sleep</button>
+            <button type="button" class="ws-tab" data-ws-tab="tribunal">4. Tribunal <span id="ws-breach-count"></span></button>
+          </div>
+          <div class="ws-stats">
+            <span class="ws-badge">Today: <strong id="ws-daily-pct">0%</strong></span>
+            <button type="button" class="ws-btn-ghost" id="ws-export-btn">Export JSON</button>
+          </div>
+        </div>
+
+        <!-- Pillar 1: Ritual Matrix -->
+        <div class="ws-panel active" id="ws-panel-matrix">
+          <div class="ws-table-wrap">
+            <table class="ws-table">
+              <thead><tr id="ws-matrix-head"></tr></thead>
+              <tbody id="ws-matrix-body"></tbody>
+            </table>
+          </div>
+          <form class="ws-form" id="ws-add-ritual-form">
+            <input class="ws-input" id="ws-ritual-name" maxlength="80" placeholder="New daily ritual (e.g. 90m Deep Work)..." style="flex:1;min-width:200px;" />
+            <select class="ws-select" id="ws-ritual-cat">
+              <option value="Focus">Focus</option>
+              <option value="Code">Code</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Mind">Mind</option>
+              <option value="Habit">Habit</option>
+              <option value="Custom">Custom</option>
+            </select>
+            <button type="submit" class="ws-btn">+ Add Ritual</button>
+          </form>
+        </div>
+
+            <!-- Pillar 2: 1% Trajectory -->
+        <div class="ws-panel" id="ws-panel-curve">
+          <div class="ws-grid-3">
+            <div class="ws-card">
+              <div class="ws-card-label">Ideal (1.01^365)</div>
+              <div class="ws-card-val" style="color:#10b981;">37.78×</div>
+            </div>
+            <div class="ws-card">
+              <div class="ws-card-label">Your 14-Day Pace</div>
+              <div class="ws-card-val" id="ws-pace-val" style="color:#ff5512;">1.00×</div>
+            </div>
+            <div class="ws-card">
+              <div class="ws-card-label">Decay (0.99^365)</div>
+              <div class="ws-card-val" style="color:#f43f5e;">0.03×</div>
+            </div>
+          </div>
+          <div class="ws-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:#8d97a8;">
+              <span>90-Day Compounding Curve (Day 0 → Day 90)</span>
+              <span style="display:flex;gap:12px;">
+                <span style="color:#10b981;">● 1.01× Ideal</span>
+                <span style="color:#ff5512;">● Your Pace</span>
+                <span style="color:#f43f5e;">● 0.99× Decay</span>
+              </span>
+            </div>
+            <svg id="ws-curve-svg" viewBox="0 0 760 220" style="width:100%;height:220px;display:block;"></svg>
+          </div>
+        </div>
+
+        <!-- Pillar 3: Circadian Sleep -->
+        <div class="ws-panel" id="ws-panel-sleep">
+          <div class="ws-grid-3">
+            <div class="ws-card">
+              <div class="ws-card-label">Avg Sleep Duration</div>
+              <div class="ws-card-val" id="ws-sleep-avg">0.0h</div>
+            </div>
+            <div class="ws-card">
+              <div class="ws-card-label">Logged Sessions</div>
+              <div class="ws-card-val" id="ws-sleep-count">0</div>
+            </div>
+          </div>
+          <form class="ws-form" id="ws-sleep-form" style="margin-top:0;margin-bottom:16px;">
+            <input type="date" class="ws-input" id="ws-sleep-date" />
+            <input type="time" class="ws-input" id="ws-sleep-bed" value="23:00" />
+            <input type="time" class="ws-input" id="ws-sleep-wake" value="06:30" />
+            <select class="ws-select" id="ws-sleep-quality">
+              <option value="Deep">Deep</option>
+              <option value="Restful" selected>Restful</option>
+              <option value="Fragmented">Fragmented</option>
+              <option value="Restless">Restless</option>
+            </select>
+            <button type="submit" class="ws-btn">Log Sleep</button>
+          </form>
+          <div id="ws-sleep-list" style="display:grid;gap:8px;"></div>
+        </div>
+
+        <!-- Pillar 4: Discipline Tribunal -->
+        <div class="ws-panel" id="ws-panel-tribunal">
+          <div id="ws-tribunal-list" style="display:grid;gap:12px;"></div>
+          <div style="margin-top:16px;">
+            <button type="button" class="ws-btn-ghost" id="ws-reset-btn">Reset Baseline</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+    import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+    import RAPIER from 'rapier';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Build squircle clip-path (superellipse exponent 4.2, 160 points)
+    (() => {
+      const n = 4.2;
+      const pts = 160;
+      let d = '';
+      for (let i = 0; i < pts; i++) {
+        const t = (i / pts) * Math.PI * 2;
+        const c = Math.cos(t);
+        const s = Math.sin(t);
+        const x = 0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+        const y = 0.5 + 0.5 * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(4) + ' ' + y.toFixed(4) + ' ';
+      }
+      document.getElementById('squircle-path').setAttribute('d', d + 'Z');
+    })();
+
+    // 2. Header compact state on scroll (> 40px)
+    const header = document.getElementById('site-header');
+    const updateHeader = () => {
+      if (window.scrollY > 40) header.classList.add('compact');
+      else header.classList.remove('compact');
+    };
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    updateHeader();
+
+    // 3. Loader + Entrance coordination
+    const loaderEl = document.getElementById('loader');
+    const loaderText = document.getElementById('loader-text');
+    const loadStart = performance.now();
+    let keychainReady = false;
+    let entranceFired = false;
+    let startPhysicsEntrance = null;
+
+    function runPageEntrance() {
+      if (reducedMotion) return;
+      const heroSpans = document.querySelectorAll('.hero-title .line-inner');
+      const heroSub = document.querySelector('.hero-sub');
+      const heroCta = document.querySelector('.hero-cta');
+      const pills = [document.getElementById('pill-left'), document.getElementById('pill-right')];
+
+      gsap.from(heroSpans, { yPercent: 105, duration: 1.2, delay: 0.35, ease: 'expo.out' });
+      gsap.from([heroSub, heroCta], { y: 24, opacity: 0, duration: 1.0, delay: 0.55, stagger: 0.1, ease: 'expo.out' });
+      gsap.from(pills, { y: -20, opacity: 0, duration: 0.9, delay: 0.4, stagger: 0.08, ease: 'expo.out' });
+      if (startPhysicsEntrance) startPhysicsEntrance();
+    }
+
+    function tryFinishLoader() {
+      if (entranceFired || !keychainReady) return;
+      const elapsed = performance.now() - loadStart;
+      if (elapsed < 1400) {
+        setTimeout(tryFinishLoader, 1400 - elapsed);
+        return;
+      }
+      entranceFired = true;
+      if (reducedMotion) {
+        if (loaderEl) loaderEl.remove();
+        return;
+      }
+      const tl = gsap.timeline();
+      tl.to(loaderText, { yPercent: -110, duration: 0.55, ease: 'expo.in' })
+        .to(loaderEl, {
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.8,
+          ease: 'expo.inOut',
+          onStart: runPageEntrance,
+          onComplete: () => loaderEl && loaderEl.remove()
+        }, '-=0.15');
+    }
+
+    if (!reducedMotion) {
+      gsap.to(loaderText, { yPercent: 0, duration: 0.7, delay: 0.15, ease: 'expo.out' });
+      setTimeout(() => {
+        if (!entranceFired) {
+          keychainReady = true;
+          tryFinishLoader();
+        }
+      }, 6000);
+    } else {
+      if (loaderEl) loaderEl.remove();
+    }
+
+    // 4. Three.js + Rapier 3D Keychain
+    (async () => {
+      const heroEl = document.getElementById('top');
+      const canvas = document.getElementById('hero-canvas');
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
+      renderer.setClearColor(0xe3e9f2, 0);
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 1.25;
+
+      const rimLight = new THREE.DirectionalLight(0xdbeafe, 2.0);
+      rimLight.position.set(-18, -8, -22);
+      rimLight.target.position.set(0, 1.5, 0);
+      scene.add(rimLight, rimLight.target);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+      keyLight.position.set(7, 11, 13);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.65);
+      fillLight.position.set(-10, 4, 8);
+      scene.add(fillLight);
+
+      const cameraRig = new THREE.Group();
+      cameraRig.position.set(0, reducedMotion ? 0 : -4, 10);
+      scene.add(cameraRig);
+
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 500);
+      cameraRig.add(camera);
+
+      function updateCameraAndSize() {
+        const w = heroEl.clientWidth;
+        const h = heroEl.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        if (camera.aspect >= 0.9) {
+          camera.position.set(0, 1.06, -4.4);
+        } else {
+          camera.position.set(0, -0.3, 5.2);
+        }
+        camera.updateProjectionMatrix();
+      }
+      updateCameraAndSize();
+      window.addEventListener('resize', updateCameraAndSize);
+
+      // Load Helvetiker font + Rapier in parallel
+      const fontLoader = new FontLoader();
+      const [_, font] = await Promise.all([
+        RAPIER.init(),
+        new Promise((resolve) =>
+          fontLoader.load(
+            'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/fonts/helvetiker_bold.typeface.json',
+            resolve
+          )
+        )
+      ]);
+
+      const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+      world.numSolverIterations = 16;
+
+      const GRP_NONE = 0;
+      const GRP_TAGS = 1 << 1;
+      const GRP_CHAIN = 1 << 2;
+      const makeGroups = (membership, filter) => ((membership & 0xffff) << 16) | (filter & 0xffff);
+
+      // Horizontal metallic suspension rod (objects hang individually at even gaps)
+      const rodY = 3.15;
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xb8bec9, metalness: 1, roughness: 0.16 });
+      const loopMat = new THREE.MeshStandardMaterial({ color: 0xd6dbe3, metalness: 1, roughness: 0.14 });
+
+      const rodGeo = new THREE.CylinderGeometry(0.038, 0.038, 4.3, 24);
+      rodGeo.rotateZ(Math.PI / 2);
+      const mainRodMesh = new THREE.Mesh(rodGeo, steelMat);
+      mainRodMesh.position.set(0, rodY, 0);
+      scene.add(mainRodMesh);
+
+      [-2.15, 2.15].forEach((ex) => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.06, 20), steelMat);
+        cap.rotation.z = Math.PI / 2;
+        cap.position.set(ex, rodY, 0);
+        scene.add(cap);
+      });
+
+      // Charm builders (5 premium liquid-glass productivity objects)
+      function addLoop(group, y) {
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.0225, 12, 24), loopMat);
+        loop.rotation.y = Math.PI / 2;
+        loop.position.y = y;
+        group.add(loop);
+      }
+
+      const darkLiquidGlass = (color = 0x2f3542, transmission = 0.88) => {
+        const mat = new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.04,
+          metalness: 0,
+          transmission,
+          thickness: 0.55,
+          ior: 1.48,
+          clearcoat: 1,
+          clearcoatRoughness: 0.03,
+          attenuationColor: new THREE.Color(color),
+          attenuationDistance: 0.75,
+          envMapIntensity: 1.35
+        });
+        mat.userData.lightColor = color;
+        return mat;
+      };
+
+      const themeGlassMats = [];
+      let themeSandMat = null;
+      let themeDialMat = null;
+      const trackGlass = (m, darkColor) => {
+        m.userData.darkColor = darkColor;
+        themeGlassMats.push(m);
+        return m;
+      };
+
+      // 1. Realistic Interactive Liquid-Glass & Steel Book (hinged covers + random page spreads)
+      let bookRef = null;
+      function buildBook() {
+        const g = new THREE.Group();
+        const coverMat = trackGlass(darkLiquidGlass(0x232730, 0.84), 0x3b414e);
+        const pagesMat = trackGlass(darkLiquidGlass(0xd6dde8, 0.92), 0x6b7280);
+
+        // Page texture with subtle printed typography lines
+        const pgCanvas = document.createElement('canvas');
+        pgCanvas.width = 128;
+        pgCanvas.height = 192;
+        const pctx = pgCanvas.getContext('2d');
+        pctx.fillStyle = '#eef2f7';
+        pctx.fillRect(0, 0, 128, 192);
+        pctx.fillStyle = 'rgba(17, 20, 24, 0.32)';
+        for (let r = 24; r < 168; r += 10) {
+          const lw = r % 30 === 24 ? 54 : 84 + ((r * 7) % 18);
+          pctx.fillRect(16, r, lw, 2);
+        }
+        const pageTex = new THREE.CanvasTexture(pgCanvas);
+        pageTex.colorSpace = THREE.SRGBColorSpace;
+        const leafMat = new THREE.MeshStandardMaterial({
+          map: pageTex,
+          roughness: 0.72,
+          metalness: 0.05,
+          side: THREE.DoubleSide
+        });
+
+        // Curved realistic spine at x = -0.31
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.114, 0.114, 0.88, 24, 1, false, Math.PI, Math.PI), coverMat);
+        spine.position.x = -0.31;
+        g.add(spine);
+
+        [-0.28, -0.09, 0.09, 0.28].forEach((by) => {
+          const rib = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.012, 10, 24, Math.PI), steelMat);
+          rib.rotation.x = Math.PI / 2;
+          rib.rotation.z = Math.PI / 2;
+          rib.position.set(-0.31, by, 0);
+          g.add(rib);
+        });
+
+        // Hinged front cover (pivots at spine x = -0.31)
+        const frontPivot = new THREE.Group();
+        frontPivot.position.set(-0.31, 0, 0.095);
+        const frontCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
+        frontCover.position.x = 0.31;
+        const trim = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.64, 0.012, 2, 0.004), steelMat);
+        trim.position.set(0.33, 0, 0.019);
+        frontPivot.add(frontCover, trim);
+        g.add(frontPivot);
+
+        // Hinged back cover (pivots at spine x = -0.31)
+        const backPivot = new THREE.Group();
+        backPivot.position.set(-0.31, 0, -0.095);
+        const backCover = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.88, 0.036, 4, 0.014), coverMat);
+        backCover.position.x = 0.31;
+        backPivot.add(backCover);
+        g.add(backPivot);
+
+        // Right & Left inner page blocks + 6 articulated turning page leaves
+        const rightBlock = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.07, 3, 0.008), pagesMat);
+        rightBlock.position.set(0.025, 0, -0.04);
+        const leftBlock = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.82, 0.07, 3, 0.008), pagesMat);
+        leftBlock.position.set(0.025, 0, 0.04);
+        g.add(rightBlock, leftBlock);
+
+        const leaves = [];
+        const leafGeo = new THREE.PlaneGeometry(0.57, 0.80);
+        leafGeo.translate(0.295, 0, 0);
+        for (let i = 0; i < 6; i++) {
+          const lp = new THREE.Group();
+          lp.position.set(-0.29, 0, -0.03 + i * 0.012);
+          const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+          lp.add(leafMesh);
+          g.add(lp);
+          leaves.push(lp);
+        }
+
+        bookRef = {
+          group: g,
+          frontPivot,
+          backPivot,
+          leftBlock,
+          rightBlock,
+          leaves,
+          isOpen: false,
+          openAmount: 0,
+          targetSplit: 3,
+          pageOffsets: [0, 0, 0, 0, 0, 0],
+          flutterPhase: 0
+        };
+
+        addLoop(g, 0.51);
+        return g;
+      }
+
+      // 2. Realistic Machined Chronometer Stopwatch (super slow anticlockwise hands)
+      let stopwatchHandsRef = null;
+      function buildFocusStopwatch() {
+        const g = new THREE.Group();
+        const bodyMat = trackGlass(darkLiquidGlass(0x22262f, 0.84), 0x3b414e);
+        const dialMat = trackGlass(darkLiquidGlass(0x14171d, 0.78), 0x262b35);
+        themeDialMat = dialMat;
+        const handMat = new THREE.MeshPhysicalMaterial({ color: 0xe5e9f0, metalness: 0.9, roughness: 0.12, clearcoat: 1 });
+        const lensMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.02, clearcoat: 1, depthWrite: false
+        });
+
+        const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 48), bodyMat);
+        caseMesh.rotation.x = Math.PI / 2;
+        g.add(caseMesh);
+
+        const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.03, 20, 48), steelMat);
+        bezel.position.z = 0.055;
+        g.add(bezel);
+
+        const face = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.02, 48), dialMat);
+        face.rotation.x = Math.PI / 2;
+        face.position.z = 0.068;
+        g.add(face);
+
+        // 12 radial hour/minute tick marks
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          const isMajor = i % 3 === 0;
+          const tick = new THREE.Mesh(
+            new RoundedBoxGeometry(isMajor ? 0.016 : 0.009, isMajor ? 0.042 : 0.026, 0.01, 1, 0.002),
+            steelMat
+          );
+          tick.position.set(Math.sin(ang) * 0.22, Math.cos(ang) * 0.22, 0.08);
+          tick.rotation.z = -ang;
+          g.add(tick);
+        }
+
+        // Twin hands pivoted at center (0, 0) for smooth reverse rotation
+        const minPivot = new THREE.Group();
+        minPivot.position.z = 0.088;
+        const minHand = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.16, 0.012, 2, 0.004), handMat);
+        minHand.position.y = 0.07;
+        minPivot.add(minHand);
+
+        const secPivot = new THREE.Group();
+        secPivot.position.z = 0.094;
+        const secHand = new THREE.Mesh(new RoundedBoxGeometry(0.01, 0.21, 0.01, 1, 0.003), steelMat);
+        secHand.position.y = 0.09;
+        secPivot.add(secHand);
+
+        stopwatchHandsRef = { minPivot, secPivot };
+
+        const centerPin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 16), steelMat);
+        centerPin.rotation.x = Math.PI / 2;
+        centerPin.position.z = 0.096;
+        g.add(minPivot, secPivot, centerPin);
+
+        // Crystal lens + knurled crown + side pusher
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.01, 48), lensMat);
+        lens.rotation.x = Math.PI / 2;
+        lens.position.z = 0.1;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.085, 24), steelMat);
+        crown.position.y = 0.36;
+        const pusher = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.06, 16), steelMat);
+        pusher.position.set(0.24, 0.24, 0);
+        pusher.rotation.z = -Math.PI / 4;
+        g.add(lens, crown, pusher);
+
+        addLoop(g, 0.46);
+        return g;
+      }
+
+      // 3. Gimbal-Mounted Hourglass ("Chrono") with True World-Gravity Sand & Seamless 180° Flip
+      let hourglassRef = null;
+      function buildHourglass() {
+        const g = new THREE.Group();
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: 0xeef3fa,
+          transparent: true,
+          opacity: 0.14,
+          roughness: 1,
+          metalness: 0,
+          envMapIntensity: 0,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const waistMat = new THREE.MeshPhysicalMaterial({ color: 0x20242c, metalness: 0.75, roughness: 0.15, clearcoat: 1 });
+
+        const clipPlaneA = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+        const clipPlaneB = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+
+        const sandMatA = new THREE.MeshStandardMaterial({
+          color: 0x111318,
+          roughness: 0.85,
+          metalness: 0.04,
+          side: THREE.DoubleSide,
+          clippingPlanes: [clipPlaneA]
+        });
+        const sandMatB = new THREE.MeshStandardMaterial({
+          color: 0x111318,
+          roughness: 0.85,
+          metalness: 0.04,
+          side: THREE.DoubleSide,
+          clippingPlanes: [clipPlaneB]
+        });
+        const grainMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.85, metalness: 0.04 });
+        themeSandMat = { sandMatA, sandMatB, grainMat };
+
+        // Outer rectangular metallic frame tied to the chain
+        const topBar = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.048, 0.12, 3, 0.014), steelMat);
+        topBar.position.y = 0.44;
+        const botBar = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.048, 0.12, 3, 0.014), steelMat);
+        botBar.position.y = -0.44;
+        const leftPost = new THREE.Mesh(new RoundedBoxGeometry(0.048, 0.92, 0.12, 3, 0.014), steelMat);
+        leftPost.position.x = -0.355;
+        const rightPost = new THREE.Mesh(new RoundedBoxGeometry(0.048, 0.92, 0.12, 3, 0.014), steelMat);
+        rightPost.position.x = 0.355;
+        g.add(topBar, botBar, leftPost, rightPost);
+
+        // Horizontal X-axis pivot pins connecting frame posts cleanly to inner gimbal collar
+        const pinGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.09, 16);
+        pinGeo.rotateZ(Math.PI / 2);
+        const leftPin = new THREE.Mesh(pinGeo, steelMat);
+        leftPin.position.x = -0.31;
+        const rightPin = new THREE.Mesh(pinGeo, steelMat);
+        rightPin.position.x = 0.31;
+        g.add(leftPin, rightPin);
+
+        // Inner pivoting hourglass + gimbal ring
+        const innerHourglass = new THREE.Group();
+        g.add(innerHourglass);
+
+        // Precision gimbal ring mounted to the pivot pins and cradling the hourglass
+        const gimbalRing = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.018, 16, 48), steelMat);
+        innerHourglass.add(gimbalRing);
+
+        // Two subtle vertical struts from gimbal ring to top/bottom caps
+        const strutGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.72, 12);
+        const strutL = new THREE.Mesh(strutGeo, steelMat);
+        strutL.position.x = -0.255;
+        const strutR = new THREE.Mesh(strutGeo, steelMat);
+        strutR.position.x = 0.255;
+        innerHourglass.add(strutL, strutR);
+
+        // Smooth curved lathe glass bulb (y from -0.35 to +0.35)
+        const bulbR = (y) => 0.022 + 0.208 * Math.pow(Math.abs(y) / 0.35, 0.72);
+        const bulbPts = [];
+        for (let i = 0; i <= 32; i++) {
+          const y = -0.35 + (i / 32) * 0.70;
+          bulbPts.push(new THREE.Vector2(bulbR(y), y));
+        }
+        const bulbMesh = new THREE.Mesh(new THREE.LatheGeometry(bulbPts, 48), glassMat);
+        bulbMesh.renderOrder = 3;
+        innerHourglass.add(bulbMesh);
+
+        // Solid inner sand volumes (strictly inside glass bulb, closed at cap, clipped by world-gravity planes)
+        const sandPtsA = [new THREE.Vector2(0, 0.015)];
+        for (let i = 0; i <= 20; i++) {
+          const y = 0.015 + (i / 20) * 0.325;
+          sandPtsA.push(new THREE.Vector2(Math.max(0.008, bulbR(y) - 0.01), y));
+        }
+        sandPtsA.push(new THREE.Vector2(0, 0.34));
+        const sandMeshA = new THREE.Mesh(new THREE.LatheGeometry(sandPtsA, 48), sandMatA);
+        innerHourglass.add(sandMeshA);
+
+        const sandPtsB = [new THREE.Vector2(0, -0.34)];
+        for (let i = 0; i <= 20; i++) {
+          const y = -0.34 + (i / 20) * 0.325;
+          sandPtsB.push(new THREE.Vector2(Math.max(0.008, bulbR(y) - 0.01), y));
+        }
+        sandPtsB.push(new THREE.Vector2(0, -0.015));
+        const sandMeshB = new THREE.Mesh(new THREE.LatheGeometry(sandPtsB, 48), sandMatB);
+        innerHourglass.add(sandMeshB);
+
+        // Falling sand grain particles (in innerHourglass local space)
+        const grainCount = 220;
+        const grainGeo = new THREE.SphereGeometry(0.0046, 5, 5);
+        const grainInst = new THREE.InstancedMesh(grainGeo, grainMat, grainCount);
+        grainInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        grainInst.frustumCulled = false;
+        innerHourglass.add(grainInst);
+
+        const grains = Array.from({ length: grainCount }, (_, i) => ({
+          x: (Math.random() - 0.5) * 0.006,
+          y: -0.02 - (i / grainCount) * 0.28,
+          z: (Math.random() - 0.5) * 0.006,
+          vx: 0,
+          vy: -0.08 - Math.random() * 0.05,
+          vz: 0
+        }));
+
+        const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.015, 14, 28), waistMat);
+        waistRing.rotation.x = Math.PI / 2;
+        innerHourglass.add(waistRing);
+
+        const capGeo = new THREE.CylinderGeometry(0.245, 0.245, 0.04, 36);
+        const topCap = new THREE.Mesh(capGeo, steelMat);
+        topCap.position.y = 0.36;
+        const botCap = new THREE.Mesh(capGeo, steelMat);
+        botCap.position.y = -0.36;
+        innerHourglass.add(topCap, botCap);
+
+        hourglassRef = {
+          innerHourglass,
+          clipPlaneA,
+          clipPlaneB,
+          grainInst,
+          grains,
+          bulbR,
+          prevVel: new THREE.Vector3(),
+          sloshX: 0,
+          sloshZ: 0,
+          flipCount: 0, // even = A on top, odd = B on top
+          cycle: 0,
+          flipping: false,
+          flipProgress: 0
+        };
+
+        addLoop(g, 0.54);
+        return g;
+      }
+
+      // 4. Realistic Chamfered Gym Dumbbell
+      function buildDumbbell() {
+        const g = new THREE.Group();
+        const plateMat = trackGlass(darkLiquidGlass(0x232730, 0.84), 0x3f4654);
+
+        // Central steel handle + knurled grip sleeve
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.94, 32), steelMat);
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.34, 32), plateMat);
+        g.add(bar, grip);
+
+        // Chamfered weight plates with recessed inner rings
+        const plateSpecs = [
+          { y: 0.35, r: 0.21 },
+          { y: 0.23, r: 0.27 },
+          { y: -0.23, r: 0.27 },
+          { y: -0.35, r: 0.21 }
+        ];
+        plateSpecs.forEach(({ y, r }) => {
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, 0.082, 36), plateMat);
+          plate.position.y = y;
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.65, 0.01, 10, 32), steelMat);
+          rim.rotation.x = Math.PI / 2;
+          rim.position.y = y + (y > 0 ? 0.042 : -0.042);
+          g.add(plate, rim);
+        });
+
+        [0.42, -0.42].forEach((cy) => {
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.048, 24), steelMat);
+          collar.position.y = cy;
+          g.add(collar);
+        });
+
+        addLoop(g, 0.52);
+        return g;
+      }
+
+      // 5. Realistic High-Res Staunton Chess King
+      function buildChessKing() {
+        const g = new THREE.Group();
+        const kingMat = trackGlass(darkLiquidGlass(0x282d38, 0.86), 0x424957);
+
+        const pts = [
+          new THREE.Vector2(0.0, -0.52),
+          new THREE.Vector2(0.27, -0.52),
+          new THREE.Vector2(0.27, -0.46),
+          new THREE.Vector2(0.24, -0.42),
+          new THREE.Vector2(0.22, -0.37),
+          new THREE.Vector2(0.23, -0.33),
+          new THREE.Vector2(0.15, -0.25),
+          new THREE.Vector2(0.10, -0.05),
+          new THREE.Vector2(0.085, 0.08),
+          new THREE.Vector2(0.135, 0.14),
+          new THREE.Vector2(0.18, 0.175),
+          new THREE.Vector2(0.115, 0.21),
+          new THREE.Vector2(0.145, 0.29),
+          new THREE.Vector2(0.17, 0.37),
+          new THREE.Vector2(0.11, 0.41),
+          new THREE.Vector2(0.0, 0.42)
+        ];
+        const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), kingMat);
+        g.add(body);
+
+        // Metallic collar ring & beveled cross finial
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.015, 12, 36), steelMat);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.y = 0.175;
+        const crossV = new THREE.Mesh(new RoundedBoxGeometry(0.044, 0.17, 0.044, 3, 0.01), steelMat);
+        crossV.position.y = 0.49;
+        const crossH = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.044, 0.044, 3, 0.01), steelMat);
+        crossH.position.y = 0.51;
+        g.add(collar, crossV, crossH);
+
+        addLoop(g, 0.63);
+        return g;
+      }
+
+      const charmConfigs = [
+        {
+          anchorX: -1.72, z: -0.06,
+          col: { type: 'cuboid', hx: 0.36, hy: 0.46, hz: 0.14 },
+          density: 1.5, offset: 0.59, links: 12, ropeL: 0.088, isBead: false,
+          mesh: buildBook()
+        },
+        {
+          anchorX: -0.86, z: 0.06,
+          col: { type: 'cuboid', hx: 0.34, hy: 0.42, hz: 0.14 },
+          density: 1.8, offset: 0.54, links: 13, ropeL: 0.088, isBead: false,
+          mesh: buildFocusStopwatch()
+        },
+        {
+          anchorX: 0.0, z: 0.0,
+          col: { type: 'cuboid', hx: 0.36, hy: 0.48, hz: 0.28 },
+          density: 1.5, offset: 0.60, links: 13, ropeL: 0.088, isBead: false,
+          mesh: buildHourglass()
+        },
+        {
+          anchorX: 0.86, z: 0.06,
+          col: { type: 'cuboid', hx: 0.28, hy: 0.48, hz: 0.28 },
+          density: 2.2, linkDensity: 12.0, ringDensity: 45.0, pushScale: 0.28, offset: 0.58, links: 11, ropeL: 0.088, isBead: false,
+          mesh: buildDumbbell()
+        },
+        {
+          anchorX: 1.72, z: -0.06,
+          col: { type: 'cuboid', hx: 0.26, hy: 0.56, hz: 0.26 },
+          density: 2.2, offset: 0.70, links: 12, ropeL: 0.088, isBead: false,
+          mesh: buildChessKing()
+        }
+      ];
+
+      const allBodies = [];
+      const charmEntries = [];
+      const chains = [];
+
+      const linkOvalGeo = new THREE.TorusGeometry(0.062, 0.02, 10, 20);
+      linkOvalGeo.scale(1, 1.5, 1);
+      const beadGeo = new THREE.SphereGeometry(0.068, 16, 16);
+
+      const startRingGeo = new THREE.TorusGeometry(0.12, 0.0144, 10, 24);
+      const endRingGeo = new THREE.TorusGeometry(0.08, 0.0096, 10, 24);
+
+      function makeRigidBody(desc) {
+        const b = world.createRigidBody(desc);
+        allBodies.push(b);
+        return b;
+      }
+
+      for (const cfg of charmConfigs) {
+        const bx = cfg.anchorX;
+        const by = rodY;
+
+        const anchor = makeRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(bx, by, 0));
+
+        const startRing = makeRigidBody(
+          RAPIER.RigidBodyDesc.dynamic()
+            .setTranslation(bx, by, 0)
+            .setLinearDamping(1.15)
+            .setAngularDamping(1.45)
+            .setCanSleep(true)
+        );
+        world.createCollider(
+          RAPIER.ColliderDesc.ball(0.08)
+            .setDensity(cfg.ringDensity || 25)
+            .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_TAGS | GRP_CHAIN)),
+          startRing
+        );
+        world.createImpulseJoint(
+          RAPIER.JointData.spherical({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }),
+          anchor,
+          startRing,
+          true
+        );
+        const startMesh = new THREE.Mesh(startRingGeo, steelMat);
+        startMesh.rotation.y = Math.PI / 2;
+        scene.add(startMesh);
+
+        const linkBodies = [];
+        const linkDirs = [];
+        for (let i = 0; i < cfg.links; i++) {
+          const lb = makeRigidBody(
+            RAPIER.RigidBodyDesc.dynamic()
+              .setTranslation(bx + 0.5, by, 0)
+              .setLinearDamping(1.15)
+              .setAngularDamping(1.45)
+              .setCanSleep(true)
+          );
+          world.createCollider(
+            RAPIER.ColliderDesc.ball(0.1)
+              .setDensity(cfg.linkDensity || 6)
+              .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_NONE)),
+            lb
+          );
+          if (i === 0) {
+            world.createImpulseJoint(
+              RAPIER.JointData.spherical({ x: 0, y: -0.12, z: 0 }, { x: 0, y: 0, z: 0 }),
+              startRing,
+              lb,
+              true
+            );
+          } else {
+            world.createImpulseJoint(
+              RAPIER.JointData.rope(cfg.ropeL, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }),
+              linkBodies[i - 1],
+              lb,
+              true
+            );
+          }
+          linkBodies.push(lb);
+          linkDirs.push(new THREE.Vector3(0, -1, 0));
+        }
+
+        const endRing = makeRigidBody(
+          RAPIER.RigidBodyDesc.dynamic()
+            .setTranslation(bx, by, 0)
+            .setLinearDamping(1.15)
+            .setAngularDamping(1.45)
+            .setCanSleep(true)
+        );
+        world.createCollider(
+          RAPIER.ColliderDesc.ball(0.08)
+            .setDensity(cfg.ringDensity || 25)
+            .setCollisionGroups(makeGroups(GRP_CHAIN, GRP_TAGS | GRP_CHAIN)),
+          endRing
+        );
+        world.createImpulseJoint(
+          RAPIER.JointData.spherical({ x: 0, y: -0.08, z: 0 }, { x: 0, y: 0, z: 0 }),
+          linkBodies[linkBodies.length - 1],
+          endRing,
+          true
+        );
+        const endMesh = new THREE.Mesh(endRingGeo, steelMat);
+        endMesh.rotation.y = Math.PI / 2;
+        scene.add(endMesh);
+
+        const charmBody = makeRigidBody(
+          RAPIER.RigidBodyDesc.dynamic()
+            .setTranslation(bx, by, cfg.z)
+            .setLinearDamping(1.15)
+            .setAngularDamping(1.45)
+            .setCanSleep(true)
+        );
+        const colDesc = cfg.col.type === 'ball'
+          ? RAPIER.ColliderDesc.ball(cfg.col.r)
+          : RAPIER.ColliderDesc.cuboid(cfg.col.hx, cfg.col.hy, cfg.col.hz);
+        colDesc
+          .setDensity(cfg.density)
+          .setRestitution(0.35)
+          .setFriction(0.4)
+          .setCollisionGroups(makeGroups(GRP_TAGS, GRP_TAGS));
+        world.createCollider(colDesc, charmBody);
+
+        world.createImpulseJoint(
+          RAPIER.JointData.fixed(
+            { x: 0, y: 0, z: 0 },
+            { x: 0, y: 0, z: 0, w: 1 },
+            { x: 0, y: cfg.offset, z: 0 },
+            { x: 0, y: 0, z: 0, w: 1 }
+          ),
+          endRing,
+          charmBody,
+          true
+        );
+
+        charmBody.addForce({ x: 0, y: 0, z: cfg.z * 0.2 }, true);
+
+        scene.add(cfg.mesh);
+
+        const instMesh = new THREE.InstancedMesh(
+          cfg.isBead ? beadGeo : linkOvalGeo,
+          cfg.isBead ? cobaltMat : steelMat,
+          cfg.links
+        );
+        instMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        instMesh.frustumCulled = false;
+        scene.add(instMesh);
+
+        chains.push({
+          startRing, startMesh,
+          endRing, endMesh,
+          charmBody, charmMesh: cfg.mesh,
+          pushScale: cfg.pushScale || 1,
+          linkBodies, linkDirs, instMesh, isBead: cfg.isBead
+        });
+        charmEntries.push(charmBody);
+      }
+
+      // Helper for yaw clamping
+      const _q = new THREE.Quaternion();
+      const _v = new THREE.Vector3();
+      const _up = new THREE.Vector3(0, 1, 0);
+      const _idQ = new THREE.Quaternion();
+      const _fixQ = new THREE.Quaternion();
+
+      function clampYaw(body, maxRad) {
+        const rot = body.rotation();
+        _q.set(rot.x, rot.y, rot.z, rot.w);
+        _v.set(0, 0, 1).applyQuaternion(_q);
+        const yaw = Math.atan2(_v.x, _v.z);
+        if (Math.abs(yaw) > maxRad) {
+          const diff = yaw > 0 ? maxRad - yaw : -maxRad - yaw;
+          _fixQ.setFromAxisAngle(_up, diff);
+          _q.premultiply(_fixQ);
+          body.setRotation({ x: _q.x, y: _q.y, z: _q.z, w: _q.w }, false);
+          const av = body.angvel();
+          body.setAngvel({ x: av.x, y: 0, z: av.z }, false);
+        }
+      }
+
+      const max15 = THREE.MathUtils.degToRad(22);
+      const max12 = THREE.MathUtils.degToRad(24);
+
+      // Velocity-aware mouse push field + click flick
+      const pointerNDC = new THREE.Vector2();
+      const prevPointerNDC = new THREE.Vector2();
+      const pointerVel = new THREE.Vector2();
+      let pointerInside = false;
+      let pendingClickFlick = false;
+      const raycaster = new THREE.Raycaster();
+      const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      const hitPoint = new THREE.Vector3();
+
+      if (!reducedMotion) {
+        const updatePointer = (clientX, clientY) => {
+          const rect = canvas.getBoundingClientRect();
+          if (clientY >= rect.top && clientY <= rect.bottom) {
+            const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+            const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+            if (pointerInside) {
+              pointerVel.set(nx - prevPointerNDC.x, ny - prevPointerNDC.y);
+            }
+            prevPointerNDC.set(nx, ny);
+            pointerNDC.set(nx, ny);
+            pointerInside = true;
+          } else {
+            pointerInside = false;
+            pointerVel.set(0, 0);
+          }
+        };
+        window.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+        window.addEventListener('pointerdown', (e) => {
+          updatePointer(e.clientX, e.clientY);
+          if (pointerInside) {
+            pendingClickFlick = true;
+            // Check if click landed on the Book charm -> toggle open at a random page spread
+            if (bookRef && chains[0]) {
+              raycaster.setFromCamera(pointerNDC, camera);
+              const hits = raycaster.intersectObject(chains[0].charmMesh, true);
+              if (hits.length > 0) {
+                bookRef.isOpen = !bookRef.isOpen;
+                if (bookRef.isOpen) {
+                  bookRef.targetSplit = 1 + Math.floor(Math.random() * 5); // random page 1..5
+                  bookRef.pageOffsets = bookRef.leaves.map(() => (Math.random() - 0.5) * 0.14);
+                }
+              }
+            }
+          }
+        }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            pendingClickFlick = true;
+            if (bookRef && chains[0]) {
+              raycaster.setFromCamera(pointerNDC, camera);
+              const hits = raycaster.intersectObject(chains[0].charmMesh, true);
+              if (hits.length > 0) {
+                bookRef.isOpen = !bookRef.isOpen;
+                if (bookRef.isOpen) {
+                  bookRef.targetSplit = 1 + Math.floor(Math.random() * 5);
+                  bookRef.pageOffsets = bookRef.leaves.map(() => (Math.random() - 0.5) * 0.14);
+                }
+              }
+            }
+          }
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { pointerInside = false; pointerVel.set(0, 0); }, { passive: true });
+      }
+
+      // Sync meshes from physics
+      const _m4 = new THREE.Matrix4();
+      const _pos = new THREE.Vector3();
+      const _dir = new THREE.Vector3();
+      const _qAlign = new THREE.Quaternion();
+      const _qTwist = new THREE.Quaternion();
+      const _scale1 = new THREE.Vector3(1, 1, 1);
+
+      function syncVisuals(dt) {
+        for (const ch of chains) {
+          const srP = ch.startRing.translation();
+          const srR = ch.startRing.rotation();
+          ch.startMesh.position.set(srP.x, srP.y, srP.z);
+          ch.startMesh.quaternion.set(srR.x, srR.y, srR.z, srR.w);
+          ch.startMesh.rotateY(Math.PI / 2);
+
+          const erP = ch.endRing.translation();
+          const erR = ch.endRing.rotation();
+          ch.endMesh.position.set(erP.x, erP.y, erP.z);
+          ch.endMesh.quaternion.set(erR.x, erR.y, erR.z, erR.w);
+          ch.endMesh.rotateY(Math.PI / 2);
+
+          const cP = ch.charmBody.translation();
+          const cR = ch.charmBody.rotation();
+          ch.charmMesh.position.set(cP.x, cP.y, cP.z);
+          ch.charmMesh.quaternion.set(cR.x, cR.y, cR.z, cR.w);
+
+          const count = ch.linkBodies.length;
+          for (let i = 0; i < count; i++) {
+            const p = ch.linkBodies[i].translation();
+            _pos.set(p.x, p.y, p.z);
+            if (i < count - 1) {
+              const np = ch.linkBodies[i + 1].translation();
+              _dir.set(np.x - p.x, np.y - p.y, np.z - p.z);
+            } else {
+              const pp = ch.linkBodies[i - 1].translation();
+              _dir.set(p.x - pp.x, p.y - pp.y, p.z - pp.z);
+            }
+            if (_dir.lengthSq() > 1e-6) {
+              _dir.normalize();
+              ch.linkDirs[i].lerp(_dir, Math.min(1, 10 * dt)).normalize();
+            }
+            _qAlign.setFromUnitVectors(_up, ch.linkDirs[i]);
+            if (!ch.isBead) {
+              const twist = THREE.MathUtils.degToRad(i * 16 + (i % 2 === 1 ? 90 : 0));
+              _qTwist.setFromAxisAngle(_up, twist);
+              _qAlign.multiply(_qTwist);
+            }
+            _m4.compose(_pos, _qAlign, _scale1);
+            ch.instMesh.setMatrixAt(i, _m4);
+          }
+          ch.instMesh.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      if (reducedMotion) {
+        for (let i = 0; i < 240; i++) world.step();
+        syncVisuals(0.016);
+        renderer.render(scene, camera);
+        keychainReady = true;
+        return;
+      }
+
+      // Entrance physics callback
+      startPhysicsEntrance = () => {
+        const proxy = { p: 0 };
+        const tl = gsap.timeline({ defaults: { duration: 1.5, delay: 0.5, ease: 'elastic.out(1,1)' } });
+        tl.to(cameraRig.position, { y: 0 }, 0)
+          .to(proxy, {
+            p: 1,
+            onUpdate: () => {
+              const gScale = proxy.p >= 1 ? 1 : -0.25;
+              for (const b of allBodies) b.setGravityScale(gScale, true);
+            },
+            onComplete: () => {
+              for (const b of allBodies) b.setGravityScale(1, true);
+            }
+          }, 0);
+      };
+
+      // Step once so first frame is populated
+      world.step();
+      syncVisuals(1 / 60);
+      renderer.render(scene, camera);
+      keychainReady = true;
+      tryFinishLoader();
+
+      let heroVisible = true;
+      const heroObs = new IntersectionObserver((entries) => {
+        heroVisible = entries[0].isIntersecting;
+      });
+      heroObs.observe(heroEl);
+
+      let lastTime = performance.now();
+      let accumulator = 0;
+      const FIXED_DT = 1 / 60;
+
+      function animateHero(now) {
+        requestAnimationFrame(animateHero);
+        if (!heroVisible || window.__CHRONO_ANIM_ON === false) {
+          lastTime = now;
+          return;
+        }
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        accumulator += dt;
+
+        while (accumulator >= FIXED_DT) {
+          if (pointerInside && dt <= 0.1) {
+            raycaster.setFromCamera(pointerNDC, camera);
+            if (raycaster.ray.intersectPlane(zPlane, hitPoint)) {
+              const vx = THREE.MathUtils.clamp(pointerVel.x * 18, -1.6, 1.6);
+              const vy = THREE.MathUtils.clamp(pointerVel.y * 18, -1.6, 1.6);
+              const clickBoost = pendingClickFlick ? 2.4 : 1.0;
+
+              for (let idx = 0; idx < charmEntries.length; idx++) {
+                const cb = charmEntries[idx];
+                const pScale = chains[idx]?.pushScale || 1;
+                const cp = cb.translation();
+                const dx = cp.x - hitPoint.x;
+                const dy = cp.y - hitPoint.y;
+                const dz = cp.z - hitPoint.z;
+                const d = Math.hypot(dx, dy, dz);
+                if (d > 0 && d < 2.2) {
+                  const falloff = Math.pow(1 - d / 2.2, 2) * pScale;
+                  const mag = (5.2 * falloff * clickBoost * FIXED_DT) / d;
+                  cb.applyImpulse(
+                    {
+                      x: dx * mag + vx * falloff * FIXED_DT * 1.4,
+                      y: dy * mag + vy * falloff * FIXED_DT * 1.4,
+                      z: dz * mag + (pendingClickFlick ? -0.18 * falloff : 0)
+                    },
+                    true
+                  );
+                }
+              }
+              pendingClickFlick = false;
+              pointerVel.multiplyScalar(0.6);
+            }
+          }
+          world.step();
+          accumulator -= FIXED_DT;
+        }
+
+        for (const ch of chains) {
+          clampYaw(ch.startRing, max15);
+          clampYaw(ch.endRing, max12);
+          clampYaw(ch.charmBody, max12);
+          if (!ch.charmBody.isSleeping()) {
+            const cr = ch.charmBody.rotation();
+            _q.set(cr.x, cr.y, cr.z, cr.w).slerp(_idQ, 0.001);
+            ch.charmBody.setRotation({ x: _q.x, y: _q.y, z: _q.z, w: _q.w }, false);
+          }
+        }
+
+        syncVisuals(dt);
+
+        // Update Book responsive opening + random page spread + swing flutter
+        if (bookRef && chains[0]) {
+          const bVel = chains[0].charmBody.linvel();
+          const speed = Math.hypot(bVel.x, bVel.y, bVel.z);
+
+          // Automatically peek open when flicked hard, or stay at clicked open state
+          const targetOpen = bookRef.isOpen ? 1 : (speed > 1.35 ? 0.45 : 0);
+          if (!bookRef.isOpen && speed > 1.35 && bookRef.openAmount < 0.05) {
+            bookRef.targetSplit = 1 + Math.floor(Math.random() * 5);
+            bookRef.pageOffsets = bookRef.leaves.map(() => (Math.random() - 0.5) * 0.14);
+          }
+
+          bookRef.openAmount += (targetOpen - bookRef.openAmount) * Math.min(1, 7 * dt);
+          const oa = bookRef.openAmount;
+          bookRef.flutterPhase += dt * (2.5 + speed * 3.0);
+
+          // Open front & back covers smoothly around spine
+          bookRef.frontPivot.rotation.y = -oa * 1.15;
+          bookRef.backPivot.rotation.y = oa * 0.35;
+
+          // Keep left & right page blocks tucked cleanly inside open covers
+          bookRef.leftBlock.position.set(0.025 - oa * 0.14, 0, 0.04 + oa * 0.16);
+          bookRef.leftBlock.rotation.y = -oa * 0.92;
+          bookRef.rightBlock.position.set(0.025, 0, -0.04 - oa * 0.02);
+          bookRef.rightBlock.rotation.y = oa * 0.25;
+
+          // Fan inner pages to the random split position + slight breeze flutter
+          bookRef.leaves.forEach((lp, idx) => {
+            const onLeft = idx >= bookRef.targetSplit;
+            const flutter = oa * Math.sin(bookRef.flutterPhase + idx * 0.9) * (0.025 + speed * 0.04);
+            const openAngle = onLeft
+              ? -oa * (0.72 + (idx - bookRef.targetSplit) * 0.07 + bookRef.pageOffsets[idx])
+              : oa * (0.14 - idx * 0.04 + bookRef.pageOffsets[idx]);
+            lp.rotation.y = openAngle + flutter;
+          });
+        }
+
+        // Super slow reverse anticlockwise stopwatch hands
+        if (stopwatchHandsRef) {
+          stopwatchHandsRef.secPivot.rotation.z += dt * 0.12;
+          stopwatchHandsRef.minPivot.rotation.z += dt * 0.02;
+        }
+
+        // Update world-gravity clipped sand volumes, seamless 180° X-flip, and reactive grain stream
+        if (hourglassRef && chains[2]) {
+          const hgBody = chains[2].charmBody;
+          const hVel = hgBody.linvel();
+
+          // Swing inertia for sand surface slosh in world space
+          const ax = THREE.MathUtils.clamp((hVel.x - hourglassRef.prevVel.x) / Math.max(dt, 0.008), -12, 12);
+          const az = THREE.MathUtils.clamp((hVel.z - hourglassRef.prevVel.z) / Math.max(dt, 0.008), -12, 12);
+          hourglassRef.prevVel.set(hVel.x, hVel.y, hVel.z);
+
+          hourglassRef.sloshX += (-ax * 0.035 - hourglassRef.sloshX) * Math.min(1, 8 * dt);
+          hourglassRef.sloshZ += (-az * 0.035 - hourglassRef.sloshZ) * Math.min(1, 8 * dt);
+
+          const worldSloshUp = new THREE.Vector3(hourglassRef.sloshX, 1.0, hourglassRef.sloshZ).normalize();
+          const worldDown = worldSloshUp.clone().negate();
+
+          if (!hourglassRef.flipping) {
+            hourglassRef.cycle += dt / 24.0;
+            if (hourglassRef.cycle >= 1) {
+              hourglassRef.cycle = 1;
+              hourglassRef.flipping = true;
+              hourglassRef.flipProgress = 0;
+            }
+          } else {
+            hourglassRef.flipProgress += dt / 2.2;
+            if (hourglassRef.flipProgress >= 1) {
+              hourglassRef.flipping = false;
+              hourglassRef.flipProgress = 0;
+              hourglassRef.cycle = 0;
+              hourglassRef.flipCount = (hourglassRef.flipCount + 1) % 2;
+            }
+          }
+
+          // Continuous physical X-axis rotation: 0 -> PI -> 2*PI
+          const baseAngle = hourglassRef.flipCount * Math.PI;
+          const ease = hourglassRef.flipProgress < 0.5
+            ? 4 * Math.pow(hourglassRef.flipProgress, 3)
+            : 1 - Math.pow(-2 * hourglassRef.flipProgress + 2, 3) / 2;
+          hourglassRef.innerHourglass.rotation.x = baseAngle + (hourglassRef.flipping ? ease * Math.PI : 0);
+          hourglassRef.innerHourglass.updateMatrixWorld(true);
+
+          const hgWorldPos = new THREE.Vector3();
+          const hgWorldQuat = new THREE.Quaternion();
+          hourglassRef.innerHourglass.getWorldPosition(hgWorldPos);
+          hourglassRef.innerHourglass.getWorldQuaternion(hgWorldQuat);
+
+          const p = hourglassRef.cycle;
+          const aIsTop = hourglassRef.flipCount === 0;
+          const fillA = aIsTop ? Math.max(0, 1 - p) : Math.min(1, p);
+          const fillB = aIsTop ? Math.min(1, p) : Math.max(0, 1 - p);
+
+          // Map fill [0..1] to worldUp surface height relative to hourglass center
+          // Top bulb occupies [+0.02 .. +0.34]; bottom bulb occupies [-0.34 .. -0.10]
+          const topSurfaceY = (fill) => 0.02 + fill * 0.28;
+          const botSurfaceY = (fill) => -0.345 + fill * 0.225;
+
+          const hA = (aIsTop ? (!hourglassRef.flipping ? topSurfaceY(fillA) : 0.02) : (!hourglassRef.flipping ? botSurfaceY(fillA) : -0.12));
+          const hB = (!aIsTop ? (!hourglassRef.flipping ? topSurfaceY(fillB) : 0.02) : (!hourglassRef.flipping ? botSurfaceY(fillB) : -0.12));
+
+          // During flip, keep the full bulb's sand level inside its lower half relative to worldUp
+          const centerDot = worldSloshUp.dot(hgWorldPos);
+          hourglassRef.clipPlaneA.normal.copy(worldDown);
+          hourglassRef.clipPlaneA.constant = centerDot + (hourglassRef.flipping ? (aIsTop ? -0.34 : 0.30) : hA);
+
+          hourglassRef.clipPlaneB.normal.copy(worldDown);
+          hourglassRef.clipPlaneB.constant = centerDot + (hourglassRef.flipping ? (aIsTop ? 0.30 : -0.34) : hB);
+
+          // Local gravity direction inside innerHourglass for falling grains
+          const invWorldQuat = hgWorldQuat.clone().invert();
+          const localDown = worldDown.clone().applyQuaternion(invWorldQuat).normalize();
+          const bottomLimit = localDown.y < 0 ? -0.34 + (aIsTop ? fillB : fillA) * 0.22 : 0.34 - (aIsTop ? fillB : fillA) * 0.22;
+
+          for (let i = 0; i < hourglassRef.grains.length; i++) {
+            const gr = hourglassRef.grains[i];
+            if (hourglassRef.flipping) {
+              _pos.set(0, 0, 0);
+              _m4.compose(_pos, _idQ, new THREE.Vector3(0.001, 0.001, 0.001));
+              hourglassRef.grainInst.setMatrixAt(i, _m4);
+              continue;
+            }
+
+            gr.vx += localDown.x * dt * 0.45;
+            gr.vy += localDown.y * dt * 0.45;
+            gr.vz += localDown.z * dt * 0.45;
+
+            gr.x += gr.vx * dt;
+            gr.y += gr.vy * dt;
+            gr.z += gr.vz * dt;
+
+            // Keep grains strictly inside the curved glass bulb
+            const maxR = Math.max(0.006, hourglassRef.bulbR(gr.y) - 0.012);
+            const r = Math.hypot(gr.x, gr.z);
+            if (r > maxR) {
+              const s = maxR / r;
+              gr.x *= s;
+              gr.z *= s;
+              gr.vx *= -0.15;
+              gr.vz *= -0.15;
+            }
+
+            const hitBottom = localDown.y < 0 ? gr.y <= bottomLimit : gr.y >= bottomLimit;
+            if (hitBottom || Math.abs(gr.y) > 0.34) {
+              gr.x = (Math.random() - 0.5) * 0.006;
+              gr.y = localDown.y * 0.015;
+              gr.z = (Math.random() - 0.5) * 0.006;
+              gr.vx = localDown.x * 0.08 + (Math.random() - 0.5) * 0.012;
+              gr.vy = localDown.y * (0.08 + Math.random() * 0.05);
+              gr.vz = localDown.z * 0.08 + (Math.random() - 0.5) * 0.012;
+            }
+
+            _pos.set(gr.x, gr.y, gr.z);
+            _m4.compose(_pos, _idQ, _scale1);
+            hourglassRef.grainInst.setMatrixAt(i, _m4);
+          }
+          hourglassRef.grainInst.instanceMatrix.needsUpdate = true;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.__CHRONO_SET_3D_THEME = (isDark) => {
+        themeGlassMats.forEach((m) => {
+          const hex = isDark ? m.userData.darkColor : m.userData.lightColor;
+          if (hex != null) {
+            m.color.setHex(hex);
+            m.attenuationColor.setHex(hex);
+          }
+        });
+        if (themeSandMat) {
+          const hex = isDark ? 0x525866 : 0x111318;
+          if (themeSandMat.sandMatA) {
+            themeSandMat.sandMatA.color.setHex(hex);
+            themeSandMat.sandMatB.color.setHex(hex);
+            themeSandMat.grainMat.color.setHex(hex);
+          } else if (themeSandMat.color) {
+            themeSandMat.color.setHex(hex);
+          }
+        }
+        steelMat.color.setHex(isDark ? 0x94a3b8 : 0xb8bec9);
+        loopMat.color.setHex(isDark ? 0xcbd5e1 : 0xd6dbe3);
+      };
+      if (document.documentElement.classList.contains('dark')) {
+        window.__CHRONO_SET_3D_THEME(true);
+      }
+      requestAnimationFrame(animateHero);
+    })();
+
+    // 5. Section 2 — Logo Ticker
+    (() => {
+      if (reducedMotion) return;
+      const tickerSection = document.getElementById('ticker');
+      const track = document.getElementById('marquee-track');
+      const firstList = track.firstElementChild;
+      let x = 0;
+      let boost = 0;
+      let lastScroll = window.scrollY;
+      let visible = true;
+
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+      }).observe(tickerSection);
+
+      window.addEventListener('scroll', () => {
+        const sy = window.scrollY;
+        boost += Math.abs(sy - lastScroll) * 2.2;
+        lastScroll = sy;
+      }, { passive: true });
+
+      let lastT = performance.now();
+      function tickMarquee(now) {
+        requestAnimationFrame(tickMarquee);
+        const dt = Math.min((now - lastT) / 1000, 0.1);
+        lastT = now;
+        if (!visible || window.__CHRONO_ANIM_ON === false) return;
+
+        const listW = firstList.offsetWidth;
+        if (listW <= 0) return;
+        const vw = window.innerWidth;
+        const speedMul = vw <= 820 ? 2.4 : 1;
+        x -= (70 + boost) * dt * (vw / 1536) * speedMul;
+        if (x <= -listW) x += listW;
+        track.style.transform = `translate3d(${x}px, 0, 0)`;
+        boost *= Math.pow(0.04, dt);
+      }
+      requestAnimationFrame(tickMarquee);
+    })();
+
+    // 6. Section 3 — Timeline Video, Playhead & FLIP Flight
+    (() => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const timelineSection = document.getElementById('timeline');
+      const timelineBox = document.getElementById('timeline-box');
+      const statementWrap = document.getElementById('statement-wrap');
+      const pauseBtn = document.getElementById('pause-btn');
+      const pauseIcon = document.getElementById('pause-icon');
+      const playhead = document.getElementById('playhead');
+      const playheadPill = document.getElementById('playhead-pill');
+
+      const slots = Array.from(document.querySelectorAll('.clip-slot'));
+      const blocks = slots.map((s) => s.querySelector('.clip-block'));
+      const tiles = slots.map((s) => s.querySelector('.tile'));
+      const canvases = slots.map((s) => s.querySelector('canvas'));
+      const sentenceSlots = Array.from(document.querySelectorAll('.sentence-slot'));
+
+      // Update tile inner glow proportional to tile width
+      function updateTileGlow() {
+        tiles.forEach((tile) => {
+          const w = tile.getBoundingClientRect().width;
+          if (w > 0) tile.style.setProperty('--tile-glow', `${(w * 0.15).toFixed(1)}px`);
+        });
+      }
+      updateTileGlow();
+      window.addEventListener('resize', updateTileGlow);
+
+      // Playhead & Video state
+      let isPlaying = true;
+      let playheadTime = 2.4;
+      let sectionVisible = false;
+
+      new IntersectionObserver((entries) => {
+        sectionVisible = entries[0].isIntersecting;
+      }, { rootMargin: '200px 0px' }).observe(timelineSection);
+
+      function renderPlayhead() {
+        const pct = 8 + 89.6 * (playheadTime / 6);
+        playhead.style.left = `${pct}%`;
+        const sec = Math.floor(playheadTime);
+        const cs = Math.floor((playheadTime - sec) * 100);
+        playheadPill.textContent = `00:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+      }
+      renderPlayhead();
+
+      function drawProductivityTile(idx, cv, t) {
+        const ctx = cv.getContext('2d');
+        const w = cv.width;
+        const h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        if (idx === 0) {
+          // Tile 0: 4x4 Habit Matrix Grid
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#121826');
+          g.addColorStop(1, '#1e293b');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          const pad = w * 0.18;
+          const gap = w * 0.045;
+          const cell = (w - pad * 2 - gap * 3) / 4;
+          const activeStep = Math.floor(t * 3) % 16;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const i = r * 4 + c;
+              const x = pad + c * (cell + gap);
+              const y = pad + r * (cell + gap);
+              const isOrange = i === activeStep || i === (activeStep + 5) % 16;
+              const isLit = (r + c) % 3 !== 0 || i <= activeStep;
+              ctx.fillStyle = isOrange ? '#ff5512' : isLit ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.16)';
+              ctx.beginPath();
+              ctx.roundRect(x, y, cell, cell, cell * 0.24);
+              ctx.fill();
+            }
+          }
+        } else if (idx === 1) {
+          // Tile 1: 1.01^365 Compounding Curve
+          const g = ctx.createRadialGradient(w * 0.7, h * 0.3, w * 0.05, w * 0.5, h * 0.5, w * 0.8);
+          g.addColorStop(0, '#1d4ed8');
+          g.addColorStop(1, '#0b1120');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.lineWidth = w * 0.045;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const prog = 0.5 + 0.5 * Math.sin(t * 1.4);
+          for (let k = 0; k <= 24; k++) {
+            const u = k / 24;
+            const x = w * 0.16 + u * w * 0.68;
+            const y = h * 0.76 - Math.pow(u, 2.2) * h * 0.52 * (0.8 + 0.2 * prog);
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#ff5512';
+          ctx.beginPath();
+          ctx.arc(w * 0.84, h * 0.76 - h * 0.52 * (0.8 + 0.2 * prog), w * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.round(w * 0.15)}px "Inter Tight", sans-serif`;
+          ctx.fillText('1.01×', w * 0.16, h * 0.3);
+        } else if (idx === 2) {
+          // Tile 2: Deep Focus Timer Ring
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#090d16');
+          g.addColorStop(1, '#172554');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          const cx = w / 2, cy = h / 2, rad = w * 0.3;
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = w * 0.065;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const sweep = ((t * 0.6) % 1) * Math.PI * 2;
+          ctx.strokeStyle = '#ff5512';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + sweep + 0.4);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `600 ${Math.round(w * 0.15)}px ui-monospace, monospace`;
+          ctx.fillText('25:00', cx, cy);
+          ctx.textAlign = 'start';
+          ctx.textBaseline = 'alphabetic';
+        } else if (idx === 3) {
+          // Tile 3: Circadian Sleep Wave
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#0f172a');
+          g.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = w * 0.04;
+          ctx.beginPath();
+          for (let k = 0; k <= 30; k++) {
+            const u = k / 30;
+            const x = w * 0.12 + u * w * 0.76;
+            const y = h * 0.62 + Math.sin(u * Math.PI * 3 + t * 2.2) * h * 0.12;
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Crescent moon
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(w * 0.3, h * 0.3, w * 0.09, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#141935';
+          ctx.beginPath();
+          ctx.arc(w * 0.34, h * 0.28, w * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = `600 ${Math.round(w * 0.13)}px "Inter Tight", sans-serif`;
+          ctx.fillText('7.5h', w * 0.52, h * 0.34);
+        } else {
+          // Tile 4: Rising Discipline Streak Bars
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#ff5512');
+          g.addColorStop(1, '#c2410c');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          const heights = [0.28, 0.42, 0.56, 0.74, 0.92];
+          const bw = w * 0.1;
+          const gap = w * 0.05;
+          const startX = (w - (heights.length * bw + (heights.length - 1) * gap)) / 2;
+          heights.forEach((hf, k) => {
+            const pulse = 0.92 + 0.08 * Math.sin(t * 2.5 + k * 0.7);
+            const bh = h * 0.52 * hf * pulse;
+            const x = startX + k * (bw + gap);
+            const y = h * 0.8 - bh;
+            ctx.fillStyle = k === heights.length - 1 ? '#ffffff' : 'rgba(255,255,255,0.78)';
+            ctx.beginPath();
+            ctx.roundRect(x, y, bw, bh, bw * 0.3);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.round(w * 0.13)}px "Inter Tight", sans-serif`;
+          ctx.fillText('37.8×', w * 0.16, h * 0.26);
+        }
+      }
+
+      const initTileCanvases = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvases.forEach((cv, idx) => {
+          const w = cv.parentElement.getBoundingClientRect().width || 180;
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(w * dpr);
+          drawProductivityTile(idx, cv, 2.4);
+        });
+      };
+      initTileCanvases();
+      window.addEventListener('resize', initTileCanvases);
+
+      if (!reducedMotion) {
+        pauseBtn.addEventListener('click', () => {
+          isPlaying = !isPlaying;
+          if (isPlaying) {
+            pauseIcon.innerHTML = '<rect x="0" y="0" width="3.5" height="12" rx="1" /><rect x="7.5" y="0" width="3.5" height="12" rx="1" />';
+          } else {
+            pauseIcon.innerHTML = '<polygon points="1,0 11,6 1,12" />';
+          }
+        });
+
+        let lastLoopT = performance.now();
+        let tileClock = 2.4;
+        function loopTimeline(now) {
+          requestAnimationFrame(loopTimeline);
+          const dt = Math.min((now - lastLoopT) / 1000, 0.1);
+          lastLoopT = now;
+
+          if (isPlaying && window.__CHRONO_ANIM_ON !== false) {
+            playheadTime = (playheadTime + dt) % 6;
+            tileClock += dt;
+            renderPlayhead();
+          }
+          if (sectionVisible && isPlaying && window.__CHRONO_ANIM_ON !== false) {
+            canvases.forEach((cv, idx) => {
+              drawProductivityTile(idx, cv, tileClock);
+            });
+          }
+        }
+        requestAnimationFrame(loopTimeline);
+      }
+
+      // FLIP Flight: Timeline <-> Statement
+      let inSentence = false;
+      let activeFlight = null;
+      let firstRevealDone = false;
+
+      function getTargetTransform(i) {
+        const sRect = sentenceSlots[i].getBoundingClientRect();
+        const tRect = slots[i].getBoundingClientRect();
+        return {
+          scale: sRect.width / tRect.width,
+          x: sRect.left - tRect.left + (sRect.width - tRect.width) / 2,
+          y: sRect.top - tRect.top + (sRect.height - tRect.height) / 2
+        };
+      }
+
+      function snapToCurrentState() {
+        if (activeFlight) {
+          activeFlight.kill();
+          activeFlight = null;
+        }
+        blocks.forEach((b, i) => {
+          if (inSentence) {
+            const t = getTargetTransform(i);
+            gsap.set(b, { x: t.x, y: t.y, scale: t.scale, rotation: 0 });
+          } else {
+            gsap.set(b, { x: 0, y: 0, scale: 1, rotation: 0 });
+          }
+        });
+      }
+
+      function flyTo(toSentence) {
+        if (inSentence === toSentence) return;
+        inSentence = toSentence;
+
+        if (reducedMotion) {
+          snapToCurrentState();
+          return;
+        }
+
+        if (activeFlight) activeFlight.kill();
+        const tl = gsap.timeline();
+        activeFlight = tl;
+
+        blocks.forEach((b, i) => {
+          const start = i * (toSentence ? 0.1 : 0.05);
+          const target = toSentence ? getTargetTransform(i) : { x: 0, y: 0, scale: 1 };
+          const wobble = (Math.random() * 30 - 15);
+
+          tl.to(b, {
+            x: target.x,
+            y: target.y,
+            scale: target.scale,
+            duration: 1.5,
+            ease: 'power2.inOut'
+          }, start);
+
+          tl.to(b, {
+            rotation: wobble,
+            duration: 0.75,
+            ease: 'power2.in'
+          }, start).to(b, {
+            rotation: 0,
+            duration: 0.75,
+            ease: 'power2.out'
+          }, start + 0.75);
+        });
+      }
+
+      document.fonts.ready.then(snapToCurrentState);
+      window.addEventListener('resize', snapToCurrentState);
+
+      let prevScrollY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const sy = window.scrollY;
+        const goingDown = sy > prevScrollY;
+        const goingUp = sy < prevScrollY;
+        prevScrollY = sy;
+
+        const vh = window.innerHeight;
+        const sRect = statementWrap.getBoundingClientRect();
+        const sentenceOnScreen = sRect.top < vh && sRect.bottom > 0;
+
+        if (sentenceOnScreen) {
+          if (goingDown) flyTo(true);
+          else if (goingUp) flyTo(false);
+        }
+
+        if (!firstRevealDone && !reducedMotion && !inSentence) {
+          const tRect = timelineBox.getBoundingClientRect();
+          if (tRect.top <= vh + 300) {
+            firstRevealDone = true;
+            const firstInner = slots[0].querySelector('.clip-inner');
+            gsap.from(firstInner, {
+              y: -300,
+              rotation: 15,
+              duration: 2,
+              ease: 'power1.out'
+            });
+          }
+        }
+      }, { passive: true });
+    })();
+
+    // 7. Interactive Chrono Matrix 4-Pillar Workspace
+    (() => {
+      const KEY = 'chrono_matrix_v2';
+      const toKey = (d = new Date()) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      const lastNDays = (n) => {
+        const out = [];
+        for (let i = n - 1; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          out.push(toKey(d));
+        }
+        return out;
+      };
+      const SANCTIONS = {
+        Focus: '90m zero-notification deep work block with phone in another room.',
+        Code: 'Ship one clean refactor or fix without AI autocomplete.',
+        Fitness: '100 burpees or 5km brisk run before next meal.',
+        Mind: '20m silent meditation with zero audio.',
+        Habit: 'Wake 45m earlier tomorrow and complete this ritual first.',
+        Custom: 'Complete double volume of this ritual at first opportunity.'
+      };
+
+      const defaultState = () => {
+        const days = lastNDays(14);
+        const created = days[0];
+        const mk = (pat) => {
+          const h = {};
+          days.forEach((d, idx) => {
+            if (idx < days.length - 1 && pat[idx % pat.length]) h[d] = 'done';
+          });
+          return h;
+        };
+        return {
+          rituals: [
+            { id: 'r1', name: '90m Deep Focus Block', category: 'Focus', createdAt: created, history: mk([1, 1, 1, 0, 1, 1, 1]) },
+            { id: 'r2', name: 'Ship Production Code', category: 'Code', createdAt: created, history: mk([1, 1, 0, 1, 1, 1, 1]) },
+            { id: 'r3', name: 'Strength & Conditioning', category: 'Fitness', createdAt: created, history: mk([1, 0, 1, 1, 0, 1, 1]) },
+            { id: 'r4', name: '20m Silent Stillness', category: 'Mind', createdAt: created, history: mk([1, 1, 1, 1, 0, 0, 1]) }
+          ],
+          sleep: [
+            { id: 's1', date: days[11], bed: '23:10', wake: '06:40', hrs: 7.5, quality: 'Deep' },
+            { id: 's2', date: days[12], bed: '23:30', wake: '06:45', hrs: 7.25, quality: 'Restful' }
+          ],
+          sanctions: []
+        };
+      };
+
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
+      } catch {
+        state = defaultState();
+      }
+
+      const evaluateBreaches = () => {
+        const d3 = lastNDays(3);
+        const [dBefore, yest] = [d3[0], d3[1]];
+        state.rituals.forEach((r) => {
+          if (r.createdAt > dBefore) return;
+          if (r.history[dBefore] !== 'done' && r.history[yest] !== 'done') {
+            const exists = state.sanctions.some((s) => s.ritualId === r.id && !s.served);
+            if (!exists) {
+              state.sanctions.push({
+                id: `sanc-${r.id}-${yest}`,
+                ritualId: r.id,
+                ritualName: r.name,
+                category: r.category,
+                missed: [dBefore, yest],
+                text: SANCTIONS[r.category] || SANCTIONS.Custom,
+                served: false
+              });
+            }
+          }
+        });
+      };
+
+      const save = () => {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+        if (window.__CHRONO_PUSH_CLOUD) window.__CHRONO_PUSH_CLOUD(state);
+      };
+
+      window.__CHRONO_APPLY_CLOUD = (cloudState) => {
+        if (!cloudState || !Array.isArray(cloudState.rituals)) return;
+        state = {
+          rituals: cloudState.rituals,
+          sleep: Array.isArray(cloudState.sleep) ? cloudState.sleep : [],
+          sanctions: Array.isArray(cloudState.sanctions) ? cloudState.sanctions : []
+        };
+        render();
+      };
+
+      const switchTab = (id) => {
+        document.querySelectorAll('[data-ws-tab]').forEach((b) => b.classList.toggle('active', b.dataset.wsTab === id));
+        document.querySelectorAll('.ws-panel').forEach((p) => p.classList.toggle('active', p.id === `ws-panel-${id}`));
+      };
+
+      document.querySelectorAll('[data-ws-tab]').forEach((b) => {
+        b.addEventListener('click', () => switchTab(b.dataset.wsTab));
+      });
+      document.querySelectorAll('[data-nav-pillar]').forEach((a) => {
+        a.addEventListener('click', () => switchTab(a.dataset.navPillar));
+      });
+
+      const render = () => {
+        evaluateBreaches();
+        save();
+        const days = lastNDays(14);
+        const today = toKey();
+        const lockedIds = new Set(state.sanctions.filter((s) => !s.served).map((s) => s.ritualId));
+
+        // Today %
+        const doneToday = state.rituals.filter((r) => r.history[today] === 'done').length;
+        const pct = state.rituals.length ? Math.round((doneToday / state.rituals.length) * 100) : 0;
+        document.getElementById('ws-daily-pct').textContent = `${pct}%`;
+
+        // Breach count
+        const activeBreaches = state.sanctions.filter((s) => !s.served);
+        document.getElementById('ws-breach-count').textContent = activeBreaches.length ? `(${activeBreaches.length})` : '';
+
+        // Matrix head & body
+        const head = document.getElementById('ws-matrix-head');
+        head.innerHTML = '<th>Ritual</th>' + days.map((d) => `<th style="text-align:center;color:${d === today ? '#ff5512' : '#8d97a8'}">${d.slice(8)}</th>`).join('') + '<th style="text-align:right">Streak</th>';
+
+        const body = document.getElementById('ws-matrix-body');
+        body.innerHTML = '';
+        state.rituals.forEach((r) => {
+          const isLocked = lockedIds.has(r.id);
+          let streak = 0;
+          let i = days.length - 1;
+          if (r.history[days[i]] !== 'done') i--;
+          while (i >= 0 && r.history[days[i]] === 'done') { streak++; i--; }
+
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          const rowWrap = document.createElement('div');
+          rowWrap.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
+
+          const labelBox = document.createElement('div');
+          const titleDiv = document.createElement('div');
+          titleDiv.style.fontWeight = '500';
+          titleDiv.textContent = r.name + ' ';
+          if (isLocked) {
+            const lockSpan = document.createElement('span');
+            lockSpan.style.cssText = 'color:#ff5512;font-size:11px;';
+            lockSpan.textContent = '[LOCKED]';
+            titleDiv.appendChild(lockSpan);
+          }
+          const catDiv = document.createElement('div');
+          catDiv.style.cssText = 'font-size:11px;color:#8d97a8;';
+          catDiv.textContent = r.category;
+          labelBox.append(titleDiv, catDiv);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete ritual';
+          delBtn.textContent = '×';
+          delBtn.style.cssText = 'color:#8d97a8;font-size:15px;padding:2px 6px;border-radius:6px;';
+          delBtn.addEventListener('click', () => {
+            state.rituals = state.rituals.filter((item) => item.id !== r.id);
+            state.sanctions = state.sanctions.filter((s) => s.ritualId !== r.id);
+            render();
+          });
+
+          rowWrap.append(labelBox, delBtn);
+          tdName.appendChild(rowWrap);
+          tr.appendChild(tdName);
+
+          days.forEach((d) => {
+            const td = document.createElement('td');
+            td.style.textAlign = 'center';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ws-cell-btn' + (isLocked ? ' locked' : r.history[d] === 'done' ? ' done' : '');
+            btn.textContent = isLocked ? '!' : r.history[d] === 'done' ? '✓' : '';
+            btn.addEventListener('click', () => {
+              if (isLocked) { switchTab('tribunal'); return; }
+              if (r.history[d] === 'done') delete r.history[d];
+              else r.history[d] = 'done';
+              render();
+            });
+            td.appendChild(btn);
+            tr.appendChild(td);
+          });
+
+          const tdStreak = document.createElement('td');
+          tdStreak.style.textAlign = 'right';
+          tdStreak.style.fontVariantNumeric = 'tabular-nums';
+          tdStreak.textContent = `${streak}d`;
+          tr.appendChild(tdStreak);
+          body.appendChild(tr);
+        });
+
+        // 1% Curve SVG
+        let totalCells = 0, doneCells = 0;
+        days.forEach((d) => state.rituals.forEach((r) => { totalCells++; if (r.history[d] === 'done') doneCells++; }));
+        const rate = totalCells ? doneCells / totalCells : 0;
+        const factor = 0.99 + rate * 0.02;
+        document.getElementById('ws-pace-val').textContent = `${Math.pow(factor, 365).toFixed(2)}×`;
+
+        const svg = document.getElementById('ws-curve-svg');
+        const mkPts = (f) => {
+          const pts = [];
+          const maxV = Math.pow(1.01, 90);
+          for (let k = 0; k <= 30; k++) {
+            const x = 20 + (k / 30) * 720;
+            const val = Math.pow(f, (k / 30) * 90);
+            const y = 200 - Math.min(1, val / maxV) * 180;
+            pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          }
+          return pts.join(' ');
+        };
+        svg.innerHTML = `
+          <polyline fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 4" points="${mkPts(0.99)}" />
+          <polyline fill="none" stroke="#ff5512" stroke-width="3" points="${mkPts(factor)}" />
+          <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${mkPts(1.01)}" />
+        `;
+
+        // Sleep
+        document.getElementById('ws-sleep-count').textContent = String(state.sleep.length);
+        const avg = state.sleep.length ? (state.sleep.reduce((a, b) => a + b.hrs, 0) / state.sleep.length).toFixed(1) : '0.0';
+        document.getElementById('ws-sleep-avg').textContent = `${avg}h`;
+        const sleepList = document.getElementById('ws-sleep-list');
+        sleepList.innerHTML = '';
+        state.sleep.slice().reverse().forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'ws-card';
+          card.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:12px;';
+
+          const info = document.createElement('div');
+          const dtStrong = document.createElement('strong');
+          dtStrong.textContent = s.date;
+          info.append(dtStrong, document.createTextNode(` · ${s.bed} → ${s.wake} (${s.hrs}h)`));
+
+          const right = document.createElement('div');
+          right.style.cssText = 'display:flex;align-items:center;gap:10px;';
+          const qual = document.createElement('span');
+          qual.style.cssText = 'color:#8d97a8;font-size:12px;';
+          qual.textContent = s.quality;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete sleep record';
+          delBtn.textContent = '×';
+          delBtn.style.cssText = 'color:#8d97a8;font-size:15px;padding:2px 6px;';
+          delBtn.addEventListener('click', () => {
+            state.sleep = state.sleep.filter((item) => item.id !== s.id);
+            render();
+          });
+
+          right.append(qual, delBtn);
+          card.append(info, right);
+          sleepList.appendChild(card);
+        });
+
+        // Tribunal (safe DOM rendering, no innerHTML on user strings)
+        const tribList = document.getElementById('ws-tribunal-list');
+        tribList.innerHTML = '';
+        if (activeBreaches.length === 0) {
+          const ok = document.createElement('div');
+          ok.className = 'ws-card';
+          ok.textContent = 'Standing in Good Order — zero unserved 2-day breaches.';
+          tribList.appendChild(ok);
+        } else {
+          activeBreaches.forEach((s) => {
+            const card = document.createElement('div');
+            card.className = 'ws-card';
+            card.style.borderColor = 'rgba(255,85,18,.45)';
+
+            const hdr = document.createElement('div');
+            hdr.style.cssText = 'color:#ff5512;font-weight:600;';
+            hdr.textContent = `${s.ritualName} (${s.category})`;
+
+            const missed = document.createElement('div');
+            missed.style.cssText = 'font-size:12px;color:#8d97a8;margin-top:4px;';
+            missed.textContent = `Missed: ${s.missed[0]} & ${s.missed[1]}`;
+
+            const bodyP = document.createElement('p');
+            bodyP.style.margin = '10px 0 12px';
+            bodyP.textContent = s.text;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ws-btn';
+            btn.textContent = 'Mark Sanction Served & Unlock';
+            btn.addEventListener('click', () => { s.served = true; render(); });
+
+            card.append(hdr, missed, bodyP, btn);
+            tribList.appendChild(card);
+          });
+        }
+      };
+
+      document.getElementById('ws-sleep-date').value = toKey();
+      document.getElementById('ws-add-ritual-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('ws-ritual-name');
+        const name = inp.value.trim();
+        if (!name) return;
+        state.rituals.push({
+          id: `r-${Date.now()}`,
+          name,
+          category: document.getElementById('ws-ritual-cat').value,
+          createdAt: toKey(),
+          history: {}
+        });
+        inp.value = '';
+        render();
+      });
+
+      document.getElementById('ws-sleep-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('ws-sleep-date').value || toKey();
+        const bed = document.getElementById('ws-sleep-bed').value || '23:00';
+        const wake = document.getElementById('ws-sleep-wake').value || '06:30';
+        const [bh, bm] = bed.split(':').map(Number);
+        const [wh, wm] = wake.split(':').map(Number);
+        let mins = (wh * 60 + wm) - (bh * 60 + bm);
+        if (mins <= 0) mins += 1440;
+        state.sleep.push({
+          id: `s-${Date.now()}`,
+          date, bed, wake,
+          hrs: Math.round((mins / 60) * 100) / 100,
+          quality: document.getElementById('ws-sleep-quality').value
+        });
+        render();
+      });
+
+      const doExport = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `chrono-matrix-${toKey()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      document.getElementById('ws-export-btn').addEventListener('click', doExport);
+
+      document.getElementById('ws-reset-btn').addEventListener('click', () => {
+        state = defaultState();
+        render();
+      });
+
+      render();
+    })();
+
+    // 8. Header Digital Clock, Dark Mode, Animations Toggle, Daily Quote & Firebase Auth/Sync
+    (() => {
+      // Daily Quote (new quote every day of the year)
+      const DAILY_QUOTES = [
+        { q: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', a: 'Will Durant' },
+        { q: 'You do not rise to the level of your goals. You fall to the level of your systems.', a: 'James Clear' },
+        { q: 'How long are you going to wait before you demand the best for yourself?', a: 'Epictetus' },
+        { q: 'Discipline is choosing between what you want now and what you want most.', a: 'Abraham Lincoln' },
+        { q: 'Small daily improvements over time lead to stunning results.', a: 'Robin Sharma' },
+        { q: 'Waste no more time arguing about what a good man should be. Be one.', a: 'Marcus Aurelius' },
+        { q: 'Success is the sum of small efforts, repeated day in and day out.', a: 'Robert Collier' },
+        { q: 'The impediment to action advances action. What stands in the way becomes the way.', a: 'Marcus Aurelius' },
+        { q: 'Amateurs sit and wait for inspiration, the rest of us just get up and go to work.', a: 'Stephen King' },
+        { q: 'First say to yourself what you would be; and then do what you have to do.', a: 'Epictetus' },
+        { q: 'Consistency is the true foundation of trust and mastery.', a: 'Roy T. Bennett' },
+        { q: 'It is not that we have a short time to live, but that we waste a lot of it.', a: 'Seneca' }
+      ];
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      const todayQuote = DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+      const qText = document.getElementById('daily-quote-text');
+      const qAuth = document.getElementById('daily-quote-author');
+      if (qText && qAuth) {
+        qText.textContent = `“${todayQuote.q}”`;
+        qAuth.textContent = `— ${todayQuote.a}`;
+      }
+      // Digital Clock
+      const clockEl = document.getElementById('hdr-clock');
+      const updateClock = () => {
+        const d = new Date();
+        clockEl.textContent = d.toTimeString().slice(0, 8);
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Dark Mode Toggle
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+      const applyTheme = (dark) => {
+        document.documentElement.classList.toggle('dark', dark);
+        themeLabel.textContent = dark ? 'Light' : 'Dark';
+        if (window.__CHRONO_SET_3D_THEME) window.__CHRONO_SET_3D_THEME(dark);
+        try { localStorage.setItem('chrono_theme', dark ? 'dark' : 'light'); } catch {}
+      };
+      applyTheme(localStorage.getItem('chrono_theme') === 'dark');
+      themeBtn.addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      // Animations On/Off Toggle
+      window.__CHRONO_ANIM_ON = true;
+      const animBtn = document.getElementById('anim-toggle');
+      const animDot = document.getElementById('anim-dot');
+      const animLabel = document.getElementById('anim-label');
+      animBtn.addEventListener('click', () => {
+        window.__CHRONO_ANIM_ON = !window.__CHRONO_ANIM_ON;
+        animLabel.textContent = window.__CHRONO_ANIM_ON ? 'Anim: ON' : 'Anim: OFF';
+        animDot.classList.toggle('off', !window.__CHRONO_ANIM_ON);
+        document.documentElement.style.scrollBehavior = window.__CHRONO_ANIM_ON ? 'smooth' : 'auto';
+      });
+
+      // Firebase Auth & Firestore Sync
+      const modal = document.getElementById('auth-modal');
+      const openBtn = document.getElementById('auth-open-btn');
+      const closeBtn = document.getElementById('auth-close-btn');
+      const userChip = document.getElementById('user-chip');
+      const avatarImg = document.getElementById('user-avatar-img');
+      const avatarFallback = document.getElementById('user-avatar-fallback');
+      const emailLabel = document.getElementById('user-email-label');
+      const statusMsg = document.getElementById('auth-status-msg');
+      const cfgInput = document.getElementById('fb-config-input');
+
+      openBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
+      closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+      const FB_CFG_KEY = 'chrono_firebase_config';
+      let fbAuth = null;
+      let fbDb = null;
+      let fbMod = null;
+
+      let currentUser = null;
+      let syncTimer = null;
+      window.__CHRONO_PUSH_CLOUD = (nextState) => {
+        if (!currentUser || !fbDb || !fbMod) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const ref = fbMod.doc(fbDb, 'users', currentUser.uid);
+            await fbMod.setDoc(ref, { chronoState: nextState, email: currentUser.email || '' }, { merge: true });
+          } catch {}
+        }, 400);
+      };
+
+      const setSignedInUI = (user) => {
+        currentUser = user || null;
+        if (user) {
+          openBtn.style.display = 'none';
+          userChip.style.display = 'inline-flex';
+          const email = user.email || user.displayName || 'Connected';
+          emailLabel.textContent = email;
+          if (user.photoURL) {
+            avatarImg.src = user.photoURL;
+            avatarImg.style.display = 'inline-block';
+            avatarFallback.style.display = 'none';
+          } else {
+            avatarImg.style.display = 'none';
+            avatarFallback.style.display = 'inline-flex';
+            avatarFallback.textContent = email.charAt(0).toUpperCase();
+          }
+          modal.style.display = 'none';
+        } else {
+          openBtn.style.display = 'inline-block';
+          userChip.style.display = 'none';
+        }
+      };
+
+      async function initFirebase() {
+        let cfg = window.__FIREBASE_CONFIG__ || null;
+        if (!cfg) {
+          try { cfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || 'null'); } catch {}
+        }
+        if (!cfg || !cfg.apiKey) {
+          try {
+            const resp = await fetch('/api/firebase-config');
+            if (resp.ok) {
+              const envCfg = await resp.json();
+              if (envCfg && envCfg.apiKey) cfg = envCfg;
+            }
+          } catch {}
+        }
+        if (!cfg || !cfg.apiKey) return;
+        cfgInput.value = JSON.stringify(cfg, null, 2);
+
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js')
+          ]);
+          const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+          fbAuth = authMod.getAuth(app);
+          fbDb = fsMod.getFirestore(app);
+          fbMod = { authMod, fsMod };
+
+          authMod.onAuthStateChanged(fbAuth, async (user) => {
+            setSignedInUI(user);
+            if (user && fbDb) {
+              try {
+                const ref = fsMod.doc(fbDb, 'users', user.uid);
+                const snap = await fsMod.getDoc(ref);
+                const localRaw = localStorage.getItem('chrono_matrix_v2');
+                if (snap.exists() && snap.data().chronoState) {
+                  localStorage.setItem('chrono_matrix_v2', JSON.stringify(snap.data().chronoState));
+                  if (window.__CHRONO_APPLY_CLOUD) window.__CHRONO_APPLY_CLOUD(snap.data().chronoState);
+                } else if (localRaw) {
+                  await fsMod.setDoc(ref, { chronoState: JSON.parse(localRaw), email: user.email || '' }, { merge: true });
+                }
+              } catch {}
+            }
+          });
+        } catch (err) {
+          statusMsg.textContent = 'Firebase init failed: ' + (err?.message || err);
+        }
+      }
+
+      document.getElementById('fb-save-config').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(cfgInput.value);
+          localStorage.setItem(FB_CFG_KEY, JSON.stringify(parsed));
+          statusMsg.textContent = 'Firebase config saved! Connecting...';
+          initFirebase();
+        } catch {
+          statusMsg.textContent = 'Invalid JSON config.';
+        }
+      });
+
+      document.getElementById('google-signin-btn').addEventListener('click', async () => {
+        if (!fbAuth || !fbMod) {
+          statusMsg.textContent = 'Paste your Firebase config JSON below first to connect Google Auth.';
+          return;
+        }
+        try {
+          const provider = new fbMod.authMod.GoogleAuthProvider();
+          await fbMod.authMod.signInWithPopup(fbAuth, provider);
+          statusMsg.textContent = '';
+        } catch (err) {
+          statusMsg.textContent = err?.message || 'Google sign-in failed.';
+        }
+      });
+
+      document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!fbAuth || !fbMod) {
+          statusMsg.textContent = 'Paste your Firebase config JSON below first.';
+          return;
+        }
+        const email = document.getElementById('auth-email').value.trim();
+        const pass = document.getElementById('auth-pass').value;
+        try {
+          await fbMod.authMod.signInWithEmailAndPassword(fbAuth, email, pass);
+          statusMsg.textContent = '';
+        } catch {
+          try {
+            await fbMod.authMod.createUserWithEmailAndPassword(fbAuth, email, pass);
+            statusMsg.textContent = '';
+          } catch (err) {
+            statusMsg.textContent = err?.message || 'Auth failed.';
+          }
+        }
+      });
+
+      document.getElementById('auth-logout-btn').addEventListener('click', async () => {
+        if (fbAuth && fbMod) await fbMod.authMod.signOut(fbAuth);
+        setSignedInUI(null);
+      });
+
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
