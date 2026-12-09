@@ -699,6 +699,52 @@
       height: calc(160 * var(--u));
     }
 
+    /* Panel Mode (focused User Dashboard without repeating the 3D landing intro) */
+    body.panel-mode .hero,
+    body.panel-mode .ticker-section,
+    body.panel-mode .timeline-statement,
+    body.panel-mode .loader {
+      display: none !important;
+    }
+
+    body.panel-mode .workspace-section {
+      padding-top: calc(104 * var(--u));
+      min-height: 100vh;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 820px) {
+      body.panel-mode .workspace-section {
+        padding-top: 72px;
+      }
+    }
+
+    .ws-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ws-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, .05);
+      color: #8d97a8;
+      border: 1px solid rgba(255, 255, 255, .07);
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .ws-chip.active {
+      background: #ffffff;
+      color: #111418;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
     /* Section 4 — Interactive Chrono Matrix Workspace */
     .timeline-statement,
     .workspace-section {
@@ -1260,6 +1306,7 @@
     </div>
 
     <div class="pill pill-right" id="pill-right">
+      <button type="button" class="login-link" id="view-intro-btn" style="display:none;">Intro</button>
       <button type="button" class="login-link" id="auth-open-btn">Sign Up</button>
       <div class="user-chip" id="user-chip" style="display:none;">
         <img class="user-avatar" id="user-avatar-img" alt="User avatar" style="display:none;" />
@@ -1267,7 +1314,7 @@
         <span id="user-email-label"></span>
         <button type="button" id="auth-logout-btn" title="Sign out" style="margin-left:4px;opacity:.65;font-size:12px;">✕</button>
       </div>
-      <a href="#workspace" class="try-btn">Enter Matrix</a>
+      <a href="#workspace" class="try-btn" id="enter-matrix-btn">Enter Matrix</a>
     </div>
   </header>
 
@@ -1420,15 +1467,26 @@
       <div class="bottom-spacer" style="height: calc(40 * var(--u));"></div>
     </section>
 
-    <!-- Section 4: Interactive Chrono Matrix Workspace -->
+    <!-- Section 4: Interactive Chrono Matrix User Panel -->
     <section class="workspace-section" id="workspace">
       <div class="workspace-shell">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+          <div>
+            <div id="ws-greeting" style="font-size:16px;font-weight:600;color:#ffffff;">Daily Command</div>
+            <div style="font-size:12px;color:#8d97a8;">Track rituals, inspect Apex compounding, log recovery, and archive daily thoughts.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:#8d97a8;">
+            <span class="ws-badge">Best Streak: <strong id="ws-best-streak">0d</strong></span>
+          </div>
+        </div>
+
         <div class="ws-top">
           <div class="ws-tabs" role="tablist">
-            <button type="button" class="ws-tab active" data-ws-tab="matrix">1. Ritual Matrix</button>
-            <button type="button" class="ws-tab" data-ws-tab="curve">2. 1% Trajectory</button>
-            <button type="button" class="ws-tab" data-ws-tab="sleep">3. Circadian Sleep</button>
-            <button type="button" class="ws-tab" data-ws-tab="tribunal">4. Tribunal <span id="ws-breach-count"></span></button>
+            <button type="button" class="ws-tab active" data-ws-tab="matrix">1. Matrix</button>
+            <button type="button" class="ws-tab" data-ws-tab="curve">2. Apex</button>
+            <button type="button" class="ws-tab" data-ws-tab="sleep">3. Sleep</button>
+            <button type="button" class="ws-tab" data-ws-tab="journal">4. Journal</button>
+            <button type="button" class="ws-tab" data-ws-tab="tribunal">5. Tribunal <span id="ws-breach-count"></span></button>
           </div>
           <div class="ws-stats">
             <span class="ws-badge">Today: <strong id="ws-daily-pct">0%</strong></span>
@@ -1438,6 +1496,21 @@
 
         <!-- Pillar 1: Ritual Matrix -->
         <div class="ws-panel active" id="ws-panel-matrix">
+          <div class="ws-filter-row">
+            <div id="ws-cat-filters" style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="ws-chip active" data-cat="All">All</button>
+              <button type="button" class="ws-chip" data-cat="Focus">Focus</button>
+              <button type="button" class="ws-chip" data-cat="Code">Code</button>
+              <button type="button" class="ws-chip" data-cat="Fitness">Fitness</button>
+              <button type="button" class="ws-chip" data-cat="Mind">Mind</button>
+              <button type="button" class="ws-chip" data-cat="Habit">Habit</button>
+              <button type="button" class="ws-chip" data-cat="Custom">Custom</button>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="ws-chip" data-days="7">7D</button>
+              <button type="button" class="ws-chip active" data-days="14">14D</button>
+            </div>
+          </div>
           <div class="ws-table-wrap">
             <table class="ws-table">
               <thead><tr id="ws-matrix-head"></tr></thead>
@@ -1458,32 +1531,42 @@
           </form>
         </div>
 
-            <!-- Pillar 2: 1% Trajectory -->
+        <!-- Pillar 2: Apex (Compounding Arc) -->
         <div class="ws-panel" id="ws-panel-curve">
           <div class="ws-grid-3">
             <div class="ws-card">
-              <div class="ws-card-label">Ideal (1.01^365)</div>
-              <div class="ws-card-val" style="color:#10b981;">37.78×</div>
+              <div class="ws-card-label" id="ws-apex-ideal-lbl">Ideal (1.01^90)</div>
+              <div class="ws-card-val" id="ws-apex-ideal-val" style="color:#10b981;">2.45×</div>
             </div>
             <div class="ws-card">
-              <div class="ws-card-label">Your 14-Day Pace</div>
+              <div class="ws-card-label">Your Pace</div>
               <div class="ws-card-val" id="ws-pace-val" style="color:#ff5512;">1.00×</div>
             </div>
             <div class="ws-card">
-              <div class="ws-card-label">Decay (0.99^365)</div>
-              <div class="ws-card-val" style="color:#f43f5e;">0.03×</div>
+              <div class="ws-card-label">What-If (<span id="ws-whatif-pct">80</span>%)</div>
+              <div class="ws-card-val" id="ws-whatif-val" style="color:#e9edf3;">1.72×</div>
             </div>
           </div>
           <div class="ws-card">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:#8d97a8;">
-              <span>90-Day Compounding Curve (Day 0 → Day 90)</span>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#8d97a8;">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span>Apex Horizon:</span>
+                <button type="button" class="ws-chip" data-horizon="30">30D</button>
+                <button type="button" class="ws-chip active" data-horizon="90">90D</button>
+                <button type="button" class="ws-chip" data-horizon="365">365D</button>
+              </div>
               <span style="display:flex;gap:12px;">
                 <span style="color:#10b981;">● 1.01× Ideal</span>
                 <span style="color:#ff5512;">● Your Pace</span>
+                <span style="color:#94a3b8;">● What-If</span>
                 <span style="color:#f43f5e;">● 0.99× Decay</span>
               </span>
             </div>
             <svg id="ws-curve-svg" viewBox="0 0 760 220" style="width:100%;height:220px;display:block;"></svg>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#8d97a8;">
+              <span>What-If Daily Consistency Simulator</span>
+              <input type="range" id="ws-whatif-slider" min="0" max="100" value="80" style="width:220px;accent-color:#ff5512;" />
+            </div>
           </div>
         </div>
 
@@ -1514,7 +1597,28 @@
           <div id="ws-sleep-list" style="display:grid;gap:8px;"></div>
         </div>
 
-        <!-- Pillar 4: Discipline Tribunal -->
+        <!-- Pillar 4: Daily Thoughts & Quote Archive -->
+        <div class="ws-panel" id="ws-panel-journal">
+          <form id="ws-journal-form" class="ws-card" style="margin-bottom:16px;display:grid;gap:10px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="font-size:14px;font-weight:600;color:#ffffff;">Log Today's Thought or Personal Quote</div>
+              <div style="display:flex;gap:6px;" id="ws-mood-pills">
+                <button type="button" class="ws-chip active" data-mood="Sharp">Sharp</button>
+                <button type="button" class="ws-chip" data-mood="Steady">Steady</button>
+                <button type="button" class="ws-chip" data-mood="Heavy">Heavy</button>
+              </div>
+            </div>
+            <textarea id="ws-journal-text" maxlength="320" rows="2" placeholder="How did today go? Write a reflection or quote to remember..." class="ws-input" style="width:100%;resize:vertical;"></textarea>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input type="text" id="ws-journal-tag" maxlength="40" placeholder="Author / tag (optional, e.g. Self, Deep Work)" class="ws-input" style="flex:1;min-width:160px;" />
+              <button type="submit" class="ws-btn">Save Thought</button>
+            </div>
+          </form>
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8d97a8;margin-bottom:10px;">Past Thoughts &amp; Quotes</div>
+          <div id="ws-journal-list" style="display:grid;gap:10px;"></div>
+        </div>
+
+        <!-- Pillar 5: Discipline Tribunal -->
         <div class="ws-panel" id="ws-panel-tribunal">
           <div id="ws-tribunal-list" style="display:grid;gap:12px;"></div>
           <div style="margin-top:16px;">
@@ -3208,6 +3312,9 @@
             { id: 's1', date: days[11], bed: '23:10', wake: '06:40', hrs: 7.5, quality: 'Deep' },
             { id: 's2', date: days[12], bed: '23:30', wake: '06:45', hrs: 7.25, quality: 'Restful' }
           ],
+          journal: [
+            { id: 'j1', date: days[12], text: 'Locked in 90 minutes of deep work before checking any messages.', tag: 'Self', mood: 'Sharp' }
+          ],
           sanctions: []
         };
       };
@@ -3215,9 +3322,16 @@
       let state;
       try {
         state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
+        if (!Array.isArray(state.journal)) state.journal = [];
       } catch {
         state = defaultState();
       }
+
+      let activeCat = 'All';
+      let activeDays = 14;
+      let apexHorizon = 90;
+      let whatIfPct = 80;
+      let activeMood = 'Sharp';
 
       const evaluateBreaches = () => {
         const d3 = lastNDays(3);
@@ -3251,6 +3365,7 @@
         state = {
           rituals: cloudState.rituals,
           sleep: Array.isArray(cloudState.sleep) ? cloudState.sleep : [],
+          journal: Array.isArray(cloudState.journal) ? cloudState.journal : [],
           sanctions: Array.isArray(cloudState.sanctions) ? cloudState.sanctions : []
         };
         render();
@@ -3271,31 +3386,44 @@
       const render = () => {
         evaluateBreaches();
         save();
-        const days = lastNDays(14);
+        const fullDays = lastNDays(14);
+        const days = fullDays.slice(-activeDays);
         const today = toKey();
         const lockedIds = new Set(state.sanctions.filter((s) => !s.served).map((s) => s.ritualId));
 
-        // Today %
+        // Today % & Best Streak
         const doneToday = state.rituals.filter((r) => r.history[today] === 'done').length;
         const pct = state.rituals.length ? Math.round((doneToday / state.rituals.length) * 100) : 0;
         document.getElementById('ws-daily-pct').textContent = `${pct}%`;
+
+        let bestStreak = 0;
+        state.rituals.forEach((r) => {
+          let st = 0;
+          let idx = fullDays.length - 1;
+          if (r.history[fullDays[idx]] !== 'done') idx--;
+          while (idx >= 0 && r.history[fullDays[idx]] === 'done') { st++; idx--; }
+          if (st > bestStreak) bestStreak = st;
+        });
+        const bestEl = document.getElementById('ws-best-streak');
+        if (bestEl) bestEl.textContent = `${bestStreak}d`;
 
         // Breach count
         const activeBreaches = state.sanctions.filter((s) => !s.served);
         document.getElementById('ws-breach-count').textContent = activeBreaches.length ? `(${activeBreaches.length})` : '';
 
-        // Matrix head & body
+        // Matrix head & body (filtered by activeCat)
         const head = document.getElementById('ws-matrix-head');
         head.innerHTML = '<th>Ritual</th>' + days.map((d) => `<th style="text-align:center;color:${d === today ? '#ff5512' : '#8d97a8'}">${d.slice(8)}</th>`).join('') + '<th style="text-align:right">Streak</th>';
 
+        const visibleRituals = activeCat === 'All' ? state.rituals : state.rituals.filter((r) => r.category === activeCat);
         const body = document.getElementById('ws-matrix-body');
         body.innerHTML = '';
-        state.rituals.forEach((r) => {
+        visibleRituals.forEach((r) => {
           const isLocked = lockedIds.has(r.id);
           let streak = 0;
-          let i = days.length - 1;
-          if (r.history[days[i]] !== 'done') i--;
-          while (i >= 0 && r.history[days[i]] === 'done') { streak++; i--; }
+          let i = fullDays.length - 1;
+          if (r.history[fullDays[i]] !== 'done') i--;
+          while (i >= 0 && r.history[fullDays[i]] === 'done') { streak++; i--; }
 
           const tr = document.createElement('tr');
           const tdName = document.createElement('td');
@@ -3357,20 +3485,26 @@
           body.appendChild(tr);
         });
 
-        // 1% Curve SVG
+        // Apex Compounding SVG
         let totalCells = 0, doneCells = 0;
-        days.forEach((d) => state.rituals.forEach((r) => { totalCells++; if (r.history[d] === 'done') doneCells++; }));
+        fullDays.forEach((d) => state.rituals.forEach((r) => { totalCells++; if (r.history[d] === 'done') doneCells++; }));
         const rate = totalCells ? doneCells / totalCells : 0;
         const factor = 0.99 + rate * 0.02;
-        document.getElementById('ws-pace-val').textContent = `${Math.pow(factor, 365).toFixed(2)}×`;
+        const whatIfFactor = 0.99 + (whatIfPct / 100) * 0.02;
+
+        document.getElementById('ws-apex-ideal-lbl').textContent = `Ideal (1.01^${apexHorizon})`;
+        document.getElementById('ws-apex-ideal-val').textContent = `${Math.pow(1.01, apexHorizon).toFixed(2)}×`;
+        document.getElementById('ws-pace-val').textContent = `${Math.pow(factor, apexHorizon).toFixed(2)}×`;
+        document.getElementById('ws-whatif-pct').textContent = String(whatIfPct);
+        document.getElementById('ws-whatif-val').textContent = `${Math.pow(whatIfFactor, apexHorizon).toFixed(2)}×`;
 
         const svg = document.getElementById('ws-curve-svg');
         const mkPts = (f) => {
           const pts = [];
-          const maxV = Math.pow(1.01, 90);
+          const maxV = Math.pow(1.01, apexHorizon);
           for (let k = 0; k <= 30; k++) {
             const x = 20 + (k / 30) * 720;
-            const val = Math.pow(f, (k / 30) * 90);
+            const val = Math.pow(f, (k / 30) * apexHorizon);
             const y = 200 - Math.min(1, val / maxV) * 180;
             pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
           }
@@ -3378,6 +3512,7 @@
         };
         svg.innerHTML = `
           <polyline fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 4" points="${mkPts(0.99)}" />
+          <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3" points="${mkPts(whatIfFactor)}" />
           <polyline fill="none" stroke="#ff5512" stroke-width="3" points="${mkPts(factor)}" />
           <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${mkPts(1.01)}" />
         `;
@@ -3418,6 +3553,58 @@
           card.append(info, right);
           sleepList.appendChild(card);
         });
+
+        // Journal (Daily Thoughts & Personal Quotes Archive)
+        const jList = document.getElementById('ws-journal-list');
+        jList.innerHTML = '';
+        if (!state.journal || state.journal.length === 0) {
+          const emptyJ = document.createElement('div');
+          emptyJ.className = 'ws-card';
+          emptyJ.style.color = '#8d97a8';
+          emptyJ.textContent = 'No thoughts archived yet. Write about your day above to start your personal log.';
+          jList.appendChild(emptyJ);
+        } else {
+          state.journal.slice().reverse().forEach((entry) => {
+            const card = document.createElement('div');
+            card.className = 'ws-card';
+
+            const top = document.createElement('div');
+            top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;';
+
+            const meta = document.createElement('div');
+            meta.style.cssText = 'font-size:12px;color:#8d97a8;display:flex;gap:8px;align-items:center;';
+            const dt = document.createElement('strong');
+            dt.style.color = '#ff5512';
+            dt.textContent = entry.date;
+            const mood = document.createElement('span');
+            mood.textContent = `· ${entry.mood || 'Steady'}`;
+            meta.append(dt, mood);
+            if (entry.tag) {
+              const tg = document.createElement('span');
+              tg.textContent = `· ${entry.tag}`;
+              meta.appendChild(tg);
+            }
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.title = 'Delete entry';
+            del.textContent = '×';
+            del.style.cssText = 'color:#8d97a8;font-size:15px;padding:2px 6px;';
+            del.addEventListener('click', () => {
+              state.journal = state.journal.filter((x) => x.id !== entry.id);
+              render();
+            });
+
+            top.append(meta, del);
+
+            const body = document.createElement('p');
+            body.style.cssText = 'font-size:14px;line-height:1.5;color:#f4f7fb;';
+            body.textContent = `“${entry.text}”`;
+
+            card.append(top, body);
+            jList.appendChild(card);
+          });
+        }
 
         // Tribunal (safe DOM rendering, no innerHTML on user strings)
         const tribList = document.getElementById('ws-tribunal-list');
@@ -3505,6 +3692,61 @@
 
       document.getElementById('ws-reset-btn').addEventListener('click', () => {
         state = defaultState();
+        render();
+      });
+
+      // Category filters, Day range, Apex horizon, What-If slider & Journal listeners
+      document.querySelectorAll('[data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-days]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeDays = Number(btn.dataset.days);
+          document.querySelectorAll('[data-days]').forEach((b) => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-horizon]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          apexHorizon = Number(btn.dataset.horizon);
+          document.querySelectorAll('[data-horizon]').forEach((b) => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      document.getElementById('ws-whatif-slider').addEventListener('input', (e) => {
+        whatIfPct = Number(e.target.value);
+        render();
+      });
+
+      document.querySelectorAll('[data-mood]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMood = btn.dataset.mood;
+          document.querySelectorAll('[data-mood]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.getElementById('ws-journal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txtEl = document.getElementById('ws-journal-text');
+        const tagEl = document.getElementById('ws-journal-tag');
+        const text = txtEl.value.trim();
+        if (!text) return;
+        state.journal.push({
+          id: `j-${Date.now()}`,
+          date: toKey(),
+          text,
+          tag: tagEl.value.trim(),
+          mood: activeMood
+        });
+        txtEl.value = '';
+        tagEl.value = '';
         render();
       });
 
@@ -3606,6 +3848,44 @@
         }, 400);
       };
 
+      // Panel Mode vs Landing Intro Mode
+      const PANEL_MODE_KEY = 'chrono_panel_mode';
+      const viewIntroBtn = document.getElementById('view-intro-btn');
+      const enterMatrixBtn = document.getElementById('enter-matrix-btn');
+      const heroCtaBtn = document.querySelector('.hero-cta');
+      const greetingEl = document.getElementById('ws-greeting');
+
+      const setPanelMode = (on) => {
+        document.body.classList.toggle('panel-mode', on);
+        if (viewIntroBtn) viewIntroBtn.style.display = on ? 'inline-block' : 'none';
+        if (enterMatrixBtn) enterMatrixBtn.style.display = on ? 'none' : 'inline-flex';
+        try { localStorage.setItem(PANEL_MODE_KEY, on ? 'panel' : 'intro'); } catch {}
+        if (on) window.scrollTo({ top: 0, behavior: 'auto' });
+      };
+
+      if (localStorage.getItem(PANEL_MODE_KEY) === 'panel') {
+        setPanelMode(true);
+      }
+
+      if (viewIntroBtn) {
+        viewIntroBtn.addEventListener('click', () => {
+          setPanelMode(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      if (enterMatrixBtn) {
+        enterMatrixBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          setPanelMode(true);
+        });
+      }
+      if (heroCtaBtn) {
+        heroCtaBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          setPanelMode(true);
+        });
+      }
+
       const setSignedInUI = (user) => {
         currentUser = user || null;
         if (user) {
@@ -3613,6 +3893,7 @@
           userChip.style.display = 'inline-flex';
           const email = user.email || user.displayName || 'Connected';
           emailLabel.textContent = email;
+          if (greetingEl) greetingEl.textContent = `Welcome back, ${user.displayName || email.split('@')[0]}`;
           if (user.photoURL) {
             avatarImg.src = user.photoURL;
             avatarImg.style.display = 'inline-block';
@@ -3623,9 +3904,11 @@
             avatarFallback.textContent = email.charAt(0).toUpperCase();
           }
           modal.style.display = 'none';
+          setPanelMode(true);
         } else {
           openBtn.style.display = 'inline-block';
           userChip.style.display = 'none';
+          if (greetingEl) greetingEl.textContent = 'Daily Command';
         }
       };
 
