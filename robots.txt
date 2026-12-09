@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chrono-matrix-nine.vercel.app/sitemap.xml

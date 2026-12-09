@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Chrono Matrix Logo: 5x5 boxes, 2-layer cubes, top layer missing 4 corners (B&W) -->
+  <rect width="64" height="64" rx="14" fill="#111418"/>
+  <!-- Bottom Layer (5x5 = 25 black/slate cubes, offset +2,+2 for 3D depth) -->
+  <g fill="#2e3440" stroke="#08080a" stroke-width="0.8">
+    <rect x="11" y="11" width="7" height="7" rx="1.4"/><rect x="20" y="11" width="7" height="7" rx="1.4"/><rect x="29" y="11" width="7" height="7" rx="1.4"/><rect x="38" y="11" width="7" height="7" rx="1.4"/><rect x="47" y="11" width="7" height="7" rx="1.4"/>
+    <rect x="11" y="20" width="7" height="7" rx="1.4"/><rect x="20" y="20" width="7" height="7" rx="1.4"/><rect x="29" y="20" width="7" height="7" rx="1.4"/><rect x="38" y="20" width="7" height="7" rx="1.4"/><rect x="47" y="20" width="7" height="7" rx="1.4"/>
+    <rect x="11" y="29" width="7" height="7" rx="1.4"/><rect x="20" y="29" width="7" height="7" rx="1.4"/><rect x="29" y="29" width="7" height="7" rx="1.4"/><rect x="38" y="29" width="7" height="7" rx="1.4"/><rect x="47" y="29" width="7" height="7" rx="1.4"/>
+    <rect x="11" y="38" width="7" height="7" rx="1.4"/><rect x="20" y="38" width="7" height="7" rx="1.4"/><rect x="29" y="38" width="7" height="7" rx="1.4"/><rect x="38" y="38" width="7" height="7" rx="1.4"/><rect x="47" y="38" width="7" height="7" rx="1.4"/>
+    <rect x="11" y="47" width="7" height="7" rx="1.4"/><rect x="20" y="47" width="7" height="7" rx="1.4"/><rect x="29" y="47" width="7" height="7" rx="1.4"/><rect x="38" y="47" width="7" height="7" rx="1.4"/><rect x="47" y="47" width="7" height="7" rx="1.4"/>
+  </g>
+  <!-- Top Layer (5x5 minus 4 corner cubes = 21 crisp white cubes) -->
+  <g fill="#ffffff" stroke="#111418" stroke-width="0.9">
+    <rect x="18" y="9" width="7" height="7" rx="1.4"/><rect x="27" y="9" width="7" height="7" rx="1.4"/><rect x="36" y="9" width="7" height="7" rx="1.4"/>
+    <rect x="9" y="18" width="7" height="7" rx="1.4"/><rect x="18" y="18" width="7" height="7" rx="1.4"/><rect x="27" y="18" width="7" height="7" rx="1.4"/><rect x="36" y="18" width="7" height="7" rx="1.4"/><rect x="45" y="18" width="7" height="7" rx="1.4"/>
+    <rect x="9" y="27" width="7" height="7" rx="1.4"/><rect x="18" y="27" width="7" height="7" rx="1.4"/><rect x="27" y="27" width="7" height="7" rx="1.4"/><rect x="36" y="27" width="7" height="7" rx="1.4"/><rect x="45" y="27" width="7" height="7" rx="1.4"/>
+    <rect x="9" y="36" width="7" height="7" rx="1.4"/><rect x="18" y="36" width="7" height="7" rx="1.4"/><rect x="27" y="36" width="7" height="7" rx="1.4"/><rect x="36" y="36" width="7" height="7" rx="1.4"/><rect x="45" y="36" width="7" height="7" rx="1.4"/>
+    <rect x="18" y="45" width="7" height="7" rx="1.4"/><rect x="27" y="45" width="7" height="7" rx="1.4"/><rect x="36" y="45" width="7" height="7" rx="1.4"/>
+  </g>
+</svg>

@@ -3,7 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chrono Matrix — Crafted for Discipline</title>
+  <title>Chrono Matrix — Minimalist Habit Tracker &amp; Compounding Discipline System</title>
+  <meta name="description" content="Chrono Matrix is a minimalist monochrome habit tracking and compounding discipline web app featuring a 14-day ritual matrix, 1% trajectory curve (37.78x), circadian sleep tracker, and discipline tribunal.">
+  <meta name="keywords" content="Chrono Matrix, habit tracker, compounding discipline, 1% better every day, ritual matrix, circadian sleep tracker, productivity app, minimalist habit system">
+  <meta name="author" content="Lakshay">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://chrono-matrix-nine.vercel.app/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#08080a">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chrono Matrix">
+  <meta property="og:title" content="Chrono Matrix — Minimalist Habit Tracker &amp; Compounding Discipline">
+  <meta property="og:description" content="Track daily rituals, visualize your 1% compounding trajectory, log circadian sleep, and enforce discipline with zero distractions.">
+  <meta property="og:url" content="https://chrono-matrix-nine.vercel.app/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Chrono Matrix — Crafted for Discipline">
+  <meta name="twitter:description" content="Minimalist monochrome habit tracking &amp; compounding discipline architecture.">
+
+  <!-- Structured Data for Google Search -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Chrono Matrix",
+      "url": "https://chrono-matrix-nine.vercel.app/",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Web",
+      "description": "Minimalist monochrome habit tracking and compounding discipline system with ritual matrix, 1% trajectory curve, circadian sleep tracker, and discipline tribunal.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
 
   <style>
     @font-face {
@@ -1189,8 +1226,25 @@
   <!-- Fixed Header -->
   <header class="site-header" id="site-header">
     <div class="pill pill-left" id="pill-left">
-      <a href="#top" class="logo" aria-label="Chrono Matrix home">
-        Chrono<span class="logo-dot" aria-hidden="true"></span>
+      <a href="#top" class="logo" aria-label="Chrono Matrix home" style="gap:8px;align-items:center;">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="transform:skewX(6deg);flex-shrink:0;border-radius:6px;">
+          <rect width="64" height="64" rx="14" fill="#111418"/>
+          <g fill="#2e3440" stroke="#08080a" stroke-width="0.8">
+            <rect x="11" y="11" width="7" height="7" rx="1.4"/><rect x="20" y="11" width="7" height="7" rx="1.4"/><rect x="29" y="11" width="7" height="7" rx="1.4"/><rect x="38" y="11" width="7" height="7" rx="1.4"/><rect x="47" y="11" width="7" height="7" rx="1.4"/>
+            <rect x="11" y="20" width="7" height="7" rx="1.4"/><rect x="20" y="20" width="7" height="7" rx="1.4"/><rect x="29" y="20" width="7" height="7" rx="1.4"/><rect x="38" y="20" width="7" height="7" rx="1.4"/><rect x="47" y="20" width="7" height="7" rx="1.4"/>
+            <rect x="11" y="29" width="7" height="7" rx="1.4"/><rect x="20" y="29" width="7" height="7" rx="1.4"/><rect x="29" y="29" width="7" height="7" rx="1.4"/><rect x="38" y="29" width="7" height="7" rx="1.4"/><rect x="47" y="29" width="7" height="7" rx="1.4"/>
+            <rect x="11" y="38" width="7" height="7" rx="1.4"/><rect x="20" y="38" width="7" height="7" rx="1.4"/><rect x="29" y="38" width="7" height="7" rx="1.4"/><rect x="38" y="38" width="7" height="7" rx="1.4"/><rect x="47" y="38" width="7" height="7" rx="1.4"/>
+            <rect x="11" y="47" width="7" height="7" rx="1.4"/><rect x="20" y="47" width="7" height="7" rx="1.4"/><rect x="29" y="47" width="7" height="7" rx="1.4"/><rect x="38" y="47" width="7" height="7" rx="1.4"/><rect x="47" y="47" width="7" height="7" rx="1.4"/>
+          </g>
+          <g fill="#ffffff" stroke="#111418" stroke-width="0.9">
+            <rect x="18" y="9" width="7" height="7" rx="1.4"/><rect x="27" y="9" width="7" height="7" rx="1.4"/><rect x="36" y="9" width="7" height="7" rx="1.4"/>
+            <rect x="9" y="18" width="7" height="7" rx="1.4"/><rect x="18" y="18" width="7" height="7" rx="1.4"/><rect x="27" y="18" width="7" height="7" rx="1.4"/><rect x="36" y="18" width="7" height="7" rx="1.4"/><rect x="45" y="18" width="7" height="7" rx="1.4"/>
+            <rect x="9" y="27" width="7" height="7" rx="1.4"/><rect x="18" y="27" width="7" height="7" rx="1.4"/><rect x="27" y="27" width="7" height="7" rx="1.4"/><rect x="36" y="27" width="7" height="7" rx="1.4"/><rect x="45" y="27" width="7" height="7" rx="1.4"/>
+            <rect x="9" y="36" width="7" height="7" rx="1.4"/><rect x="18" y="36" width="7" height="7" rx="1.4"/><rect x="27" y="36" width="7" height="7" rx="1.4"/><rect x="36" y="36" width="7" height="7" rx="1.4"/><rect x="45" y="36" width="7" height="7" rx="1.4"/>
+            <rect x="18" y="45" width="7" height="7" rx="1.4"/><rect x="27" y="45" width="7" height="7" rx="1.4"/><rect x="36" y="45" width="7" height="7" rx="1.4"/>
+          </g>
+        </svg>
+        <span>Chrono<span class="logo-dot" aria-hidden="true"></span></span>
       </a>
       <div class="hdr-controls">
         <span class="hdr-clock" id="hdr-clock">00:00:00</span>
