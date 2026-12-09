@@ -711,6 +711,89 @@
       padding-top: calc(104 * var(--u));
       min-height: 100vh;
       align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #panel-bg-canvas {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body.panel-mode #panel-bg-canvas {
+      display: block;
+    }
+
+    body.panel-mode .workspace-shell {
+      position: relative;
+      z-index: 1;
+      background: rgba(18, 21, 27, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(28px) saturate(135%);
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
+    }
+
+    /* Guided Landing Demo Cursor */
+    #demo-cursor {
+      position: absolute;
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    #demo-cursor.active {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .demo-pointer {
+      width: 20px;
+      height: 20px;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45));
+      transition: transform 0.16s ease;
+    }
+
+    #demo-cursor.clicking .demo-pointer {
+      transform: scale(0.82);
+    }
+
+    .demo-ripple {
+      position: absolute;
+      left: -6px;
+      top: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ff5512;
+      opacity: 0;
+      transform: scale(0.4);
+    }
+
+    #demo-cursor.clicking .demo-ripple {
+      animation: demoRipple 0.55s ease-out forwards;
+    }
+
+    @keyframes demoRipple {
+      0% { opacity: 0.9; transform: scale(0.4); }
+      100% { opacity: 0; transform: scale(1.7); }
+    }
+
+    .demo-label {
+      background: #ff5512;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(255, 85, 18, 0.35);
     }
 
     @media (max-width: 820px) {
@@ -1469,7 +1552,15 @@
 
     <!-- Section 4: Interactive Chrono Matrix User Panel -->
     <section class="workspace-section" id="workspace">
-      <div class="workspace-shell">
+      <canvas id="panel-bg-canvas" aria-hidden="true"></canvas>
+      <div class="workspace-shell" style="position:relative;">
+        <div id="demo-cursor" aria-hidden="true">
+          <span class="demo-ripple"></span>
+          <svg class="demo-pointer" viewBox="0 0 24 24" fill="#ffffff" stroke="#111418" stroke-width="1.5">
+            <path d="M4 3l15 9-6.5 1.8L9 20z" />
+          </svg>
+          <span class="demo-label" id="demo-cursor-label">Demo</span>
+        </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
           <div>
             <div id="ws-greeting" style="font-size:16px;font-weight:600;color:#ffffff;">Daily Command</div>
@@ -4013,6 +4104,139 @@
       });
 
       initFirebase();
+    })();
+
+    // 9. Panel Mode Blur-Glass Ambient Canvas + Landing Page Guided Cursor Tour
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const bgCanvas = document.getElementById('panel-bg-canvas');
+      if (bgCanvas && !reducedMotion) {
+        const ctx = bgCanvas.getContext('2d');
+        let bw = 0, bh = 0;
+        const resizeBg = () => {
+          bw = bgCanvas.width = window.innerWidth;
+          bh = bgCanvas.height = window.innerHeight;
+        };
+        resizeBg();
+        window.addEventListener('resize', resizeBg);
+
+        const orbs = Array.from({ length: 7 }, (_, i) => ({
+          x: Math.random() * 1400,
+          y: Math.random() * 900,
+          vx: (Math.random() - 0.5) * 38,
+          vy: (Math.random() - 0.5) * 32,
+          r: 140 + (i % 3) * 75,
+          color: i % 3 === 0 ? 'rgba(255, 85, 18, 0.22)' : i % 3 === 1 ? 'rgba(56, 189, 248, 0.16)' : 'rgba(148, 163, 184, 0.14)'
+        }));
+
+        let lastBgT = performance.now();
+        function drawPanelBg(now) {
+          requestAnimationFrame(drawPanelBg);
+          const dt = Math.min((now - lastBgT) / 1000, 0.08);
+          lastBgT = now;
+          if (!document.body.classList.contains('panel-mode') || window.__CHRONO_ANIM_ON === false) return;
+
+          ctx.clearRect(0, 0, bw, bh);
+          for (const o of orbs) {
+            o.x += o.vx * dt;
+            o.y += o.vy * dt;
+            if (o.x < -o.r) o.x = bw + o.r;
+            if (o.x > bw + o.r) o.x = -o.r;
+            if (o.y < -o.r) o.y = bh + o.r;
+            if (o.y > bh + o.r) o.y = -o.r;
+
+            const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+            grad.addColorStop(0, o.color);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(drawPanelBg);
+      }
+
+      // Guided Demo Cursor on Landing Page (walks through each section when user hasn't taken control)
+      const demoCursor = document.getElementById('demo-cursor');
+      const demoLabel = document.getElementById('demo-cursor-label');
+      const wsShell = document.querySelector('.workspace-shell');
+      const wsSection = document.getElementById('workspace');
+
+      if (!demoCursor || !wsShell || !wsSection || reducedMotion) return;
+
+      let userInteracted = false;
+      let wsInView = false;
+      let stepIdx = 0;
+
+      // Stop demo immediately if user clicks/interacts inside workspace
+      wsShell.addEventListener('pointerdown', () => {
+        userInteracted = true;
+        demoCursor.classList.remove('active');
+      });
+
+      new IntersectionObserver((entries) => {
+        wsInView = entries[0].isIntersecting;
+        if (!wsInView) demoCursor.classList.remove('active');
+      }, { threshold: 0.25 }).observe(wsSection);
+
+      const moveCursorTo = (el, labelText) => {
+        if (!el) return;
+        const sRect = wsShell.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const tx = Math.max(8, Math.min(sRect.width - 140, eRect.left - sRect.left + eRect.width * 0.5));
+        const ty = Math.max(8, eRect.top - sRect.top + eRect.height * 0.5);
+        demoLabel.textContent = labelText;
+        demoCursor.classList.add('active');
+        demoCursor.classList.remove('clicking');
+        demoCursor.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+        setTimeout(() => {
+          if (!userInteracted && wsInView && !document.body.classList.contains('panel-mode')) {
+            demoCursor.classList.add('clicking');
+          }
+        }, 700);
+      };
+
+      const DEMO_STEPS = [
+        () => {
+          const tab = document.querySelector('[data-ws-tab="matrix"]');
+          if (tab) { tab.click(); moveCursorTo(tab, '1. Daily Ritual Matrix'); }
+        },
+        () => {
+          const cells = document.querySelectorAll('#ws-panel-matrix .ws-cell-btn:not(.locked)');
+          const pick = cells.length ? cells[Math.floor(Math.random() * Math.min(cells.length, 10))] : null;
+          if (pick) moveCursorTo(pick, '1-tap habit check');
+        },
+        () => {
+          const tab = document.querySelector('[data-ws-tab="curve"]');
+          if (tab) { tab.click(); moveCursorTo(tab, '2. Apex 1% Compounding'); }
+        },
+        () => {
+          const hBtn = document.querySelector('[data-horizon="365"]');
+          if (hBtn) { hBtn.click(); moveCursorTo(hBtn, '365-Day 37.78× Arc'); }
+        },
+        () => {
+          const tab = document.querySelector('[data-ws-tab="sleep"]');
+          if (tab) { tab.click(); moveCursorTo(tab, '3. Circadian Sleep Log'); }
+        },
+        () => {
+          const tab = document.querySelector('[data-ws-tab="journal"]');
+          if (tab) { tab.click(); moveCursorTo(tab, '4. Daily Thoughts & Quotes'); }
+        },
+        () => {
+          const tab = document.querySelector('[data-ws-tab="tribunal"]');
+          if (tab) { tab.click(); moveCursorTo(tab, '5. Discipline Tribunal'); }
+        }
+      ];
+
+      setInterval(() => {
+        if (userInteracted || !wsInView || document.body.classList.contains('panel-mode') || window.__CHRONO_ANIM_ON === false) {
+          demoCursor.classList.remove('active');
+          return;
+        }
+        DEMO_STEPS[stepIdx % DEMO_STEPS.length]();
+        stepIdx++;
+      }, 2400);
     })();
   </script>
 </body>
